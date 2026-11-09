@@ -7,6 +7,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -101,9 +103,11 @@ class InfrastructureIntegrationTests {
 
     @Test
     void returnsProviderConfigurationErrorWithoutRequestingLogin() throws Exception {
+        var stayStartDate = LocalDate.now(ZoneOffset.UTC).plusDays(30);
         var ticketResponse = get(
                 "/api/v1/rome/attractions"
-                        + "?stayStartDate=2026-10-10&stayEndDate=2026-10-12");
+                        + "?stayStartDate=" + stayStartDate
+                        + "&stayEndDate=" + stayStartDate.plusDays(2));
         var locationResponse = get("/api/v1/rome/places");
 
         assertThat(ticketResponse.statusCode()).isEqualTo(503);
