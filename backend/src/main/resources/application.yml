@@ -8,6 +8,10 @@ spring:
     url: ${APP_MYSQL_JDBC_URL:jdbc:mysql://127.0.0.1:3307/attraction_booking}
     username: ${APP_MYSQL_USER:attraction}
     password: ${APP_MYSQL_PASSWORD:attraction_dev}
+    # The hosted MySQL sleeps when idle and drops connections while it wakes up.
+    # Keep retrying the first connection for up to 60 s instead of exiting at startup.
+    hikari:
+      initialization-fail-timeout: ${DB_STARTUP_RETRY_MS:60000}
   flyway:
     enabled: true
   jpa:
