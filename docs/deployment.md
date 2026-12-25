@@ -1,6 +1,6 @@
 # 前端部署记录
 
-最后更新：2026-08-23
+最后更新：2026-12-25
 
 ## 当前部署
 
@@ -8,9 +8,8 @@
 - 公开地址：<https://attraction-booking-intelligence.vercel.app/>
 - 部署来源：GitHub 私有仓库的 `main` 分支
 - 自动部署：`main` 分支每次推送都会触发 Vercel production 部署
-- 当前更新：本次 Rome MVP 前端改动将在推送后由 Vercel 自动构建和部署
 
-当前部署只包含静态 React 前端。Spring Boot 与 Railway MySQL 正在准备部署，页面也不依赖这些服务才能加载。
+Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并连接 Railway MySQL，见 [`backend-deployment.md`](backend-deployment.md)。首页、Methodology、条款和隐私页面不依赖后端；结果页和保存行程需要后端。
 
 ## Vercel 配置
 
@@ -31,7 +30,8 @@
 - [x] 已获得稳定 HTTPS 地址。
 - [x] 2026-08-23 本地后端 `./mvnw verify` 通过，共 33 个测试。
 - [x] 2026-08-23 前端 lint、format check、13 个单元测试、production build 和 7 个 Playwright 测试通过。
-- [ ] 本次提交推送后，在 Vercel 或 GitHub 确认新的 production deployment 状态。
+- [x] 2026-12-25 前端 lint、format check、75 个单元测试、production build 和 9 个 Playwright 测试在本地通过。
+- [ ] 最新提交推送后，在 Vercel 或 GitHub 确认新的 production deployment 状态。
 - [ ] 从独立网络完成线上主要页面、深层路由刷新和控制台 smoke test。
 
 只有在 Vercel 或 GitHub 明确显示新提交部署成功，并完成线上 smoke test 后，才把本次发布记录为已验证上线。
