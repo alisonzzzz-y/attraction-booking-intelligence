@@ -6,6 +6,7 @@ import { AttractionDetailsDialog } from '../features/attractions/AttractionDetai
 import { RomeResultsMap } from '../features/attractions/RomeResultsMap'
 import { flexibleDateCopy } from '../features/attractions/resultPresentation'
 import { useRomeResults } from '../features/attractions/useRomeResults'
+import { DeleteTrip } from '../features/trips/DeleteTrip'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useSavedTrip } from '../features/trips/useSavedTrip'
 import {
@@ -100,6 +101,9 @@ export function ResultsPage() {
         savedTrip.data?.attractionIds ??
         []
       }
+      onTripDeleted={() => {
+        setSearchParams(tripParams(tripPlan), { preventScrollReset: true })
+      }}
       onTripSaved={(trip) => {
         setSearchParams(tripParams(tripPlanFromSavedTrip(trip), trip.id), {
           preventScrollReset: true,
@@ -174,12 +178,14 @@ function tripParams(plan: TripPlan, tripId?: string) {
 function ResultsPageContent({
   datesChanged,
   initialAttractionIds,
+  onTripDeleted,
   onTripSaved,
   tripId,
   tripPlan,
 }: {
   datesChanged: boolean
   initialAttractionIds: string[]
+  onTripDeleted: () => void
   onTripSaved: (trip: SavedTrip) => void
   tripId?: string
   tripPlan: TripPlan
@@ -190,6 +196,7 @@ function ResultsPageContent({
     INITIAL_VISIBLE_ATTRACTION_COUNT,
   )
   const {
+    announce,
     favouriteAttractionIds,
     saveCurrentTrip,
     saveFeedback,
@@ -345,6 +352,17 @@ function ResultsPageContent({
                   : 'Save trip'}
             </button>
           </header>
+          {tripId ? (
+            <DeleteTrip
+              disabled={isSaving}
+              key={tripId}
+              onDeleted={() => {
+                onTripDeleted()
+                announce('Trip deleted. Its link no longer works.')
+              }}
+              tripId={tripId}
+            />
+          ) : null}
           {saveFeedback ? (
             <p className="result-save-feedback" role="status">
               {saveFeedback}

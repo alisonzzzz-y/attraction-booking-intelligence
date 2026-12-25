@@ -59,6 +59,22 @@
 - `Not available yet`：暂不提供
 - `Live prices, real-time availability and third-party booking links. For now, book through the official website of each attraction.`：实时价格、实时余票和第三方购票链接。目前请通过各景点官网预订。
 
+## 结果页、删除行程和找不到页面
+
+- `Why this order`：为什么这样排序
+- `Generated from our booking rules, without AI.`：由我们的预约规则生成，没有使用 AI。
+- `Written by AI from our checked official facts.`：由 AI 根据我们核对过的官方事实撰写。
+- `See the facts behind it`：查看依据
+- `Not compared`：未作比较（第三方票务没有价格时显示）
+- `Price not provided`：来源未提供价格
+- `We do not show a verified third-party option for this attraction. Please use the official website.`：我们没有为这个景点展示经过核对的第三方选项，请使用官网。
+- `Map position from Wikidata`：地图位置来自 Wikidata
+- `Delete saved trip`：删除已保存的行程
+- `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
+- `Yes, delete it` / `Keep trip`：确认删除 / 保留行程
+- `Trip deleted. Its link no longer works.`：行程已删除，原链接不再有效。
+- `Page not found.`：找不到页面。
+
 ## Methodology 页面
 
 - `A ticket fact needs evidence, context, and a clock.`：一条票务事实必须同时具备证据、上下文和时间信息。

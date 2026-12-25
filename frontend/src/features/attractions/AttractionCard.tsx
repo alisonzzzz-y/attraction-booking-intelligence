@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import type { RomePlace } from '../../shared/api/romePlaces'
+import type { MapPlace } from './romeMapReferences'
 import { bookingGuidance } from './bookingGuidance'
 import { LocalPhotoAttribution } from './AttractionPhotoGallery'
 import { localPhotosForAttraction } from './romeLocalPhotos'
@@ -31,7 +31,7 @@ export function AttractionCard({
   onOpen: () => void
   onSelect: () => void
   onToggleFavourite: () => void
-  places: RomePlace[]
+  places: MapPlace[]
   priority?: RomeBookingPriority
   priorityIsPending: boolean
   stayStartDate: string
@@ -113,7 +113,7 @@ export function AttractionCard({
           </span>
           <span>
             <small>Third-party options</small>
-            <strong>{price ?? 'Coming soon'}</strong>
+            <strong>{price ?? 'Not compared'}</strong>
           </span>
         </div>
 

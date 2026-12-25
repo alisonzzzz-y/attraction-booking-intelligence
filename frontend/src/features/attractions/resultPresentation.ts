@@ -1,6 +1,6 @@
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import type { RomePlace } from '../../shared/api/romePlaces'
+import type { MapPlace } from './romeMapReferences'
 import { romeAttractionOverview } from './romeAttractionOverviews'
 
 export function formatPrice(attraction: RomeAttraction) {
@@ -140,7 +140,7 @@ export function offeringTypeCopy(type: RomeAttraction['offeringType']) {
 
 export function attractionName(
   attraction: RomeAttraction | undefined,
-  places: RomePlace[],
+  places: MapPlace[],
   priority: RomeBookingPriority | undefined,
 ) {
   return (

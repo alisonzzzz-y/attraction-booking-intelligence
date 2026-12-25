@@ -553,40 +553,9 @@ p {
   background: white;
 }
 
-.map-preview-section {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.map-preview-section h1 {
-  max-width: 58rem;
-  font-size: clamp(2.25rem, 4.5vw, 4rem);
-}
-
-.map-preview-layout {
-  margin-top: 1.75rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.65fr);
-  gap: 1rem;
-}
-
-.map-frame {
-  min-height: 34rem;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-large);
-  background: var(--sage);
-  box-shadow: var(--shadow);
-}
-
-.map-canvas,
 .map-fallback {
   position: absolute;
   inset: 0;
-}
-
-.map-canvas {
-  min-height: 34rem;
 }
 
 .map-fallback {
@@ -2356,10 +2325,6 @@ body:has(.results-section) {
     grid-template-columns: 1fr;
   }
 
-  .map-preview-layout {
-    grid-template-columns: 1fr;
-  }
-
   .results-layout {
     grid-template-columns: 1fr;
   }
@@ -2680,4 +2645,38 @@ body:has(.results-section) {
 
 .booking-explanation li strong {
   display: inline;
+}
+
+/* Style required by the Google Maps attribution policy. */
+.google-maps-attribution {
+  color: #5e5e5e;
+  font:
+    normal 400 0.75rem Roboto,
+    sans-serif;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.result-delete-trip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.result-delete-trip p {
+  margin: 0;
+}
+
+.result-delete-trip .button {
+  min-height: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--forest);
+  background: white;
+  font-size: 0.8rem;
+  cursor: pointer;
 }

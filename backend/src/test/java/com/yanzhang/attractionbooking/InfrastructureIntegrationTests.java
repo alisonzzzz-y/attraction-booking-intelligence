@@ -80,6 +80,12 @@ class InfrastructureIntegrationTests {
         assertThat(jdbcTemplate.queryForObject("select count(*) from trips", Integer.class)).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject("select count(*) from saved_attractions", Integer.class))
                 .isEqualTo(2);
+
+        assertThat(sendJson("DELETE", "/api/v1/trips/" + tripId, "").statusCode()).isEqualTo(204);
+        assertThat(get("/api/v1/trips/" + tripId).statusCode()).isEqualTo(404);
+        assertThat(sendJson("DELETE", "/api/v1/trips/" + tripId, "").statusCode()).isEqualTo(404);
+        assertThat(jdbcTemplate.queryForObject("select count(*) from saved_attractions", Integer.class))
+                .isZero();
     }
 
     @Test

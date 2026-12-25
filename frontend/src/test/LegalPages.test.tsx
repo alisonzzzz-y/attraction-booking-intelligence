@@ -27,7 +27,9 @@ describe('legal pages', () => {
 
     expect(screen.getByText(/we store the city/)).toBeInTheDocument()
     expect(
-      screen.getByText(/Anyone who has the trip link can view and change/),
+      screen.getByText(
+        /Anyone who has the trip link can view, change and delete/,
+      ),
     ).toBeInTheDocument()
   })
 })

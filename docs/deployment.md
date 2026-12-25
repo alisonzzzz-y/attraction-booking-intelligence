@@ -6,7 +6,7 @@
 
 - 平台：Vercel
 - 公开地址：<https://attraction-booking-intelligence.vercel.app/>
-- 部署来源：GitHub 私有仓库的 `main` 分支
+- 部署来源：GitHub 公开仓库的 `main` 分支
 - 自动部署：`main` 分支每次推送都会触发 Vercel production 部署
 
 Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并连接 Railway MySQL，见 [`backend-deployment.md`](backend-deployment.md)。首页、Methodology、条款和隐私页面不依赖后端；结果页和保存行程需要后端。
@@ -30,7 +30,7 @@ Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并�
 - [x] 已获得稳定 HTTPS 地址。
 - [x] 2026-08-23 本地后端 `./mvnw verify` 通过，共 33 个测试。
 - [x] 2026-08-23 前端 lint、format check、13 个单元测试、production build 和 7 个 Playwright 测试通过。
-- [x] 2026-12-25 前端 lint、format check、82 个单元测试、production build 和 10 个 Playwright 测试在本地通过。
+- [x] 2026-12-25 前端 lint、format check、90 个单元测试、production build 和 10 个 Playwright 测试在本地通过。
 - [ ] 最新提交推送后，在 Vercel 或 GitHub 确认新的 production deployment 状态。
 - [ ] 从独立网络完成线上主要页面、深层路由刷新和控制台 smoke test。
 

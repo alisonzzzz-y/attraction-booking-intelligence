@@ -13,7 +13,9 @@ async function fetchCompletely(input: RequestInfo | URL, init: RequestInit) {
   const response = await fetch(input, init)
   if (!response.body) return response
 
-  return new Response(await response.arrayBuffer(), {
+  // Chromium gives a 204 an empty body, which the Response constructor rejects.
+  const body = await response.arrayBuffer()
+  return new Response(body.byteLength > 0 ? body : null, {
     headers: response.headers,
     status: response.status,
     statusText: response.statusText,

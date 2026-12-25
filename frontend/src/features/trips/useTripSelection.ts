@@ -43,6 +43,7 @@ export function useTripSelection(
   }
 
   return {
+    announce: setSaveFeedback,
     favouriteAttractionIds,
     saveCurrentTrip,
     saveFeedback,

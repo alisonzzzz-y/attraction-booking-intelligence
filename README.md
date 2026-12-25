@@ -105,6 +105,8 @@ The following endpoints will be available:
 - Create a saved trip: `POST http://localhost:8080/api/v1/trips`
 - Read a saved trip: `GET http://localhost:8080/api/v1/trips/{tripId}`
 - Replace a saved trip: `PUT http://localhost:8080/api/v1/trips/{tripId}`
+- Delete a saved trip: `DELETE http://localhost:8080/api/v1/trips/{tripId}`
+- Booking-order explanation: `http://localhost:8080/api/v1/rome/booking-explanation?stayStartDate=2026-09-10&stayEndDate=2026-09-12`
 
 The Viator Sandbox adapter remains disabled unless all three local variables below are set intentionally:
 
@@ -141,9 +143,9 @@ npm ci
 npm run dev
 ```
 
-The public home and methodology pages do not require the backend. The `/plan` page accepts exact dates of up to 31 days, or a flexible travel window, and keeps that choice in a shareable `/results` URL. The results page presents ten Rome attractions with the earliest booking target first and walk-in attractions last. Users can save attractions and reopen their current trip. Each details dialog keeps three evidence areas separate: official booking guidance, Google Places location facts, and Viator Sandbox ticket evidence. The official website is the primary purchase reference. A third-party link is shown only when a traceable provider URL exists. The qualitative labels are `Book first`, `Book soon`, `Can wait`, and `Ticket required`. The last one means that a ticket is needed but the official source does not say how early to book it. They are produced by versioned, deterministic rules from a manually reviewed official-policy catalogue. The priority rules do not claim a measured sell-out lead time. The frontend uses four standard booking-target formats: `Book by <date>`, `Sales from <date>`, `Walk in`, and `Check official source`. Their assumptions are explained in [booking-target-dates.md](docs/booking-target-dates.md). Google Places currently supplies nine component-level records, while Viator Sandbox supplies six verified product mappings. Either external provider can fail without erasing the official priority result or the other provider's evidence. `/map-preview` remains a fixed Colosseum connection test rather than a live attraction result.
+The public home and methodology pages do not require the backend. The `/plan` page accepts exact dates of up to 31 days, or a flexible travel window, and keeps that choice in a shareable `/results` URL. The results page presents ten Rome attractions with the earliest booking target first and walk-in attractions last. Users can save attractions, reopen their current trip and delete it. Each details dialog keeps three evidence areas separate: official booking guidance, Google Places location facts, and Viator Sandbox ticket evidence. The official website is the primary purchase reference. A third-party link is shown only when a traceable provider URL exists. The qualitative labels are `Book first`, `Book soon`, `Can wait`, and `Ticket required`. The last one means that a ticket is needed but the official source does not say how early to book it. They are produced by versioned, deterministic rules from a manually reviewed official-policy catalogue. The priority rules do not claim a measured sell-out lead time. The frontend uses four standard booking-target formats: `Book by <date>`, `Sales from <date>`, `Walk in`, and `Check official source`. Their assumptions are explained in [booking-target-dates.md](docs/booking-target-dates.md). Google Places currently supplies nine component-level records, while Viator Sandbox supplies six verified product mappings. Either external provider can fail without erasing the official priority result or the other provider's evidence.
 
-中文说明：首页和 methodology 页面不依赖后端。`/plan` 页面支持确定日期或最长 31 天的灵活日期范围，并把选择写入可分享的 `/results` URL。结果页按订票目标日期从早到晚展示 10 个 Rome 景点，无需预约的排在最后。用户可以收藏景点、保存并重新打开当前行程。详情弹窗严格分开三类证据：官方预约建议、Google Places 地点事实、Viator Sandbox 第三方票务证据。官方网站是首要购票参考；只有存在可追踪的 Provider URL 时才显示第三方链接。四个定性标签是 `Book first`（先订）、`Book soon`（尽快订）、`Can wait`（可以等等）和 `Ticket required`（需要门票，但官方没有说明应提前多久预订）。结论来自版本化的确定性规则和人工核对的官方政策目录。由于项目还没有可靠的历史余票观察，优先级规则不会声称经过测量的售罄提前期。前端统一使用四种订票目标格式：`Book by <日期>`、`Sales from <日期>`、`Walk in` 和 `Check official source`。规则与假设见 [booking-target-dates.md](docs/booking-target-dates.md)。Google Places 当前提供 9 条组件级地点记录，Viator Sandbox 当前提供 6 条经过核对的产品映射。任一外部 Provider 失败，都不会清空官方优先级或另一来源的证据。`/map-preview` 仍然只是固定 Colosseum 坐标的连接测试。
+中文说明：首页和 methodology 页面不依赖后端。`/plan` 页面支持确定日期或最长 31 天的灵活日期范围，并把选择写入可分享的 `/results` URL。结果页按订票目标日期从早到晚展示 10 个 Rome 景点，无需预约的排在最后。用户可以收藏景点，保存、重新打开或删除当前行程。详情弹窗严格分开三类证据：官方预约建议、Google Places 地点事实、Viator Sandbox 第三方票务证据。官方网站是首要购票参考；只有存在可追踪的 Provider URL 时才显示第三方链接。四个定性标签是 `Book first`（先订）、`Book soon`（尽快订）、`Can wait`（可以等等）和 `Ticket required`（需要门票，但官方没有说明应提前多久预订）。结论来自版本化的确定性规则和人工核对的官方政策目录。由于项目还没有可靠的历史余票观察，优先级规则不会声称经过测量的售罄提前期。前端统一使用四种订票目标格式：`Book by <日期>`、`Sales from <日期>`、`Walk in` 和 `Check official source`。规则与假设见 [booking-target-dates.md](docs/booking-target-dates.md)。Google Places 当前提供 9 条组件级地点记录，Viator Sandbox 当前提供 6 条经过核对的产品映射。任一外部 Provider 失败，都不会清空官方优先级或另一来源的证据。
 
 ## Tests and builds
 
@@ -154,7 +156,7 @@ cd backend
 ./mvnw verify
 ```
 
-When Docker is available, Testcontainers checks MySQL, both Flyway migrations, JPA schema validation, Actuator, and the Trip API persistence flow. Without Docker, the integration test class is skipped while the unit and contract tests still run.
+When Docker is available, Testcontainers checks MySQL, all Flyway migrations, JPA schema validation, Actuator, and the Trip API persistence flow. Without Docker, the integration test class is skipped while the unit and contract tests still run.
 
 Run the frontend checks with:
 
@@ -171,9 +173,9 @@ npm run test:e2e
 
 CI runs the backend verification, frontend lint check, unit test, and production build. The Playwright smoke test is currently kept as a local check to avoid downloading a browser during the first CI setup.
 
-The latest repeatable test results and the 13 constrained-Agent evaluation cases are recorded in [ai-agent-evaluation.md](docs/ai-agent-evaluation.md).
+The latest repeatable test results and the constrained-Agent evaluation cases are recorded in [ai-agent-evaluation.md](docs/ai-agent-evaluation.md).
 
-中文说明：最新的可重复测试结果和 13 个受约束 Agent evaluation cases 记录在 `docs/ai-agent-evaluation.md` 中。
+中文说明：最新的可重复测试结果和受约束 Agent evaluation cases 记录在 `docs/ai-agent-evaluation.md` 中。
 
 ## Data accuracy
 

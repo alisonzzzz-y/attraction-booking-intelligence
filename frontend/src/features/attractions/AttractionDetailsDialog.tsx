@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import type { RomePlace } from '../../shared/api/romePlaces'
+import type { MapPlace } from './romeMapReferences'
 import { AttractionEvidenceDetails } from './AttractionEvidenceDetails'
 import {
   attractionName,
@@ -19,7 +19,7 @@ export function AttractionDetailsDialog({
 }: {
   attraction?: RomeAttraction
   onClose: () => void
-  places: RomePlace[]
+  places: MapPlace[]
   priority?: RomeBookingPriority
   priorityIsPending: boolean
   stayStartDate: string

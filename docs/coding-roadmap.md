@@ -136,11 +136,18 @@ Part 15 也已完成，见第 4 节。
 
 ### Part 19：公开页面收尾与作品集材料
 
-状态：部分完成。
+状态：代码已完成（2026-12-25），联系方式待用户提供。线上 smoke test 和演示在部署后进行。
 
-已完成（2026-12-25）：首页和 Methodology 的当前状态文案、Terms of Use 和 Privacy Policy 页面，以及需求文档和部署文档中的冲突描述。
+结果：
 
-剩余范围：
+- 首页和 Methodology 的状态文案、条款页和隐私页已更新，文档中的冲突描述已修正。
+- 第三方票务不再写 “Coming soon”，改为 “Not compared” 和 “We do not show a verified third-party option”。
+- 在地图以外显示 Google 地址时，旁边标注 “Google Maps”。备用坐标改用 Wikidata（CC0），前端代码中不再保存 Google 的坐标和地址。
+- 保存的行程可以删除，需要二次确认。不设自动过期。
+- 移除没有入口的 `/map-preview` 测试页，并增加 “Page not found” 页面。
+- 项目约束写入 [`project-constraints.md`](project-constraints.md)。
+
+原范围：
 
 - 将第三方票务的 “Coming soon” 改为不作承诺的表述。
 - 核对地图以外的 Google Places 内容是否满足 attribution 要求。
@@ -185,6 +192,7 @@ Part 15 也已完成，见第 4 节。
 ## 6. 待确认事项
 
 1. Viator 和 Tiqets 在 2026-08-19 之后是否有新回复。如有，需要更新 [`api-access-notes.md`](api-access-notes.md) 并重新评估第 5 节。
-2. AI 模型每月的费用上限。Part 18 在公开环境启用模型前需要确定，在此之前只使用规则模板。
+2. 隐私页面使用的联系方式。公开邮箱或 GitHub 账号前需要用户确认。
+3. AI 模型每月的费用上限。Part 18 在公开环境启用模型前需要确定，在此之前只使用规则模板。
 
 已确认（2026-12-25）：不为后端休眠付费；公开环境可以启用 AI 模型；行程规划 chatbot 放在最后。

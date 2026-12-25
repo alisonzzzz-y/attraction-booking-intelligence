@@ -136,6 +136,26 @@ export async function createTrip(
   )
 }
 
+export async function deleteTrip(tripId: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetchWithTimeout(
+      apiUrl(`/api/v1/trips/${encodeURIComponent(tripId)}`),
+      { method: 'DELETE' },
+      TRIP_REQUEST_TIMEOUT_MS,
+    )
+  } catch (error) {
+    throw tripRequestError(error)
+  }
+  // 404 means the trip is already gone, which is what the traveller asked for.
+  if (!response.ok && response.status !== 404) {
+    throw new TripApiError(
+      'The trip could not be deleted. Please try again.',
+      response.status >= 500 ? 'temporary' : 'other',
+    )
+  }
+}
+
 export async function replaceTrip(
   tripId: string,
   tripPlan: TripPlan,

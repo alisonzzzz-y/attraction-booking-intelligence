@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RomePlace } from '../../shared/api/romePlaces'
+import type { MapPlace } from './romeMapReferences'
 import { loadGoogleMaps } from '../../shared/googleMaps/loadGoogleMaps'
 
 declare global {
@@ -12,7 +12,7 @@ type MapState = 'loading' | 'ready' | 'missing-key' | 'failed' | 'empty'
 type MapFailure = 'authentication' | 'loading' | null
 
 type RomeResultsMapProps = {
-  places: RomePlace[]
+  places: MapPlace[]
   apiKey?: string
   selectedAttractionId?: string
 }

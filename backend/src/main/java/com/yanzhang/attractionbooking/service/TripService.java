@@ -60,6 +60,13 @@ public class TripService {
         return TripDetails.from(tripRepository.save(trip));
     }
 
+    @Transactional
+    public void delete(String tripId) {
+        TripEntity trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
+        tripRepository.delete(trip);
+    }
+
     private void apply(TripEntity trip, SaveTripCommand command) {
         validate(command);
         List<String> attractionIds = new LinkedHashSet<>(command.attractionIds()).stream().toList();

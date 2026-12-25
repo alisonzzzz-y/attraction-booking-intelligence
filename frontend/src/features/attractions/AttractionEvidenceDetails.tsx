@@ -1,6 +1,6 @@
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import type { RomePlace } from '../../shared/api/romePlaces'
+import type { MapPlace } from './romeMapReferences'
 import { AttractionPhotoGallery } from './AttractionPhotoGallery'
 import {
   bookingGuidance,
@@ -24,7 +24,7 @@ export function AttractionEvidenceDetails({
   stayStartDate,
 }: {
   attraction?: RomeAttraction
-  places: RomePlace[]
+  places: MapPlace[]
   priority?: RomeBookingPriority
   priorityIsPending: boolean
   stayStartDate: string
@@ -145,7 +145,7 @@ export function AttractionEvidenceDetails({
                 <div className="result-third-party-option-heading">
                   <div>
                     <small>{attraction.source.provider}</small>
-                    <strong>{price ?? 'Price coming soon'}</strong>
+                    <strong>{price ?? 'Price not provided'}</strong>
                   </div>
                   <span>{attraction.source.environment}</span>
                 </div>
@@ -178,8 +178,8 @@ export function AttractionEvidenceDetails({
               </article>
             ) : (
               <p className="result-third-party-empty">
-                Third-party options are coming soon. We are still connecting
-                verified ticket providers for this attraction.
+                We do not show a verified third-party option for this
+                attraction. Please use the official website.
               </p>
             )}
           </section>
@@ -244,17 +244,31 @@ export function AttractionEvidenceDetails({
                         {places.map((place) => (
                           <div className="result-place" key={place.componentId}>
                             {places.length > 1 ? <h4>{place.name}</h4> : null}
-                            <dl className="result-facts result-location-facts">
-                              <div>
-                                <dt>Address</dt>
-                                <dd>
-                                  <strong>{place.formattedAddress}</strong>
-                                </dd>
-                              </div>
-                            </dl>
+                            {place.formattedAddress ? (
+                              <dl className="result-facts result-location-facts">
+                                <div>
+                                  <dt>Address</dt>
+                                  <dd>
+                                    <strong>{place.formattedAddress}</strong>
+                                  </dd>
+                                </div>
+                              </dl>
+                            ) : null}
                             <p className="result-source">
-                              Retrieved {formatRetrievedAt(place.retrievedAt)}{' '}
-                              UTC
+                              {place.retrievedAt ? (
+                                <>
+                                  <span
+                                    className="google-maps-attribution"
+                                    translate="no"
+                                  >
+                                    Google Maps
+                                  </span>
+                                  {' · '}Retrieved{' '}
+                                  {formatRetrievedAt(place.retrievedAt)} UTC
+                                </>
+                              ) : (
+                                'Map position from Wikidata'
+                              )}
                               {place.googleMapsUri ? (
                                 <>
                                   {' · '}

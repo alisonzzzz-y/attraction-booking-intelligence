@@ -48,6 +48,8 @@ Google Places Text Search 返回的候选已根据名称、城市和地址人工
 - Place ID 是外部映射，不是内部景点主键。
 - 两个规划组合必须保留组件级映射，不能把三个或两个地点伪装成一个 Google Place。
 - 地址、坐标、评分、开放时间、business status 和 Google Maps URI 在运行时使用精确 FieldMask 获取，不在本文件中长期保存。
+- 前端备用地图坐标来自 Wikidata（CC0，2026-12-25 读取），不使用 Google 坐标。Google 允许长期保存的只有 Place ID。
+- 在地图以外显示 Google 地址时，同一区域内必须有 “Google Maps” 标注。依据：[Places API policies](https://developers.google.com/maps/documentation/places/web-service/policies)（2026-12-25 核对）。账单地址在欧洲经济区时适用另一套条款，需要账号持有人自行确认。
 - Google Places 数据不是票务数据，不能据此生成价格、余票或预约紧迫度。
 - Place ID 需要定期重新核对；超过 12 个月时优先刷新。
 - Viator 或其他票务 Provider 的产品映射单独维护，不能根据名称自动假设对应关系。

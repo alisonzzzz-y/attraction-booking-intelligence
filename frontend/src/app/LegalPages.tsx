@@ -80,7 +80,8 @@ export function TermsPage() {
         <h2>Saved trip links</h2>
         <p>
           Trips are saved without an account. Anyone who has a trip link can
-          view and change that trip, so share it only with people you trust.
+          view, change and delete that trip, so share it only with people you
+          trust.
         </p>
       </section>
 
@@ -132,16 +133,17 @@ export function PrivacyPage() {
       <section>
         <h2>Who can see a saved trip</h2>
         <p>
-          Anyone who has the trip link can view and change the trip. The link is
-          not password protected.
+          Anyone who has the trip link can view, change and delete the trip. The
+          link is not password protected.
         </p>
       </section>
 
       <section>
         <h2>How long we keep it</h2>
         <p>
-          Saved trips do not currently expire, and there is no delete button
-          yet. Trips are not linked to your name or an account.
+          Saved trips do not expire. Open your trip link and select &quot;Delete
+          saved trip&quot; to remove a trip from our database. Trips are not
+          linked to your name or an account.
         </p>
       </section>
 

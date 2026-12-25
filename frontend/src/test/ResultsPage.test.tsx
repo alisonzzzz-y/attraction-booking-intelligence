@@ -727,6 +727,58 @@ describe('ResultsPage', () => {
     })
   })
 
+  it('deletes a saved trip only after confirmation', async () => {
+    const user = userEvent.setup()
+    const deletes: string[] = []
+    let failing = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (init?.method === 'DELETE') {
+          deletes.push(url)
+          return Promise.resolve(
+            failing
+              ? jsonResponse({}, 503)
+              : new Response(null, { status: 204 }),
+          )
+        }
+        return Promise.resolve(
+          url.endsWith('/api/v1/trips/trip-123')
+            ? jsonResponse(savedTripResponse('trip-123', ['pantheon']))
+            : successfulResponseFor(input),
+        )
+      }),
+    )
+
+    renderResults('/results?tripId=trip-123')
+    const deleteButton = { name: 'Delete saved trip' }
+    await user.click(await screen.findByRole('button', deleteButton))
+    await user.click(screen.getByRole('button', { name: 'Keep trip' }))
+    expect(deletes).toEqual([])
+
+    await user.click(screen.getByRole('button', deleteButton))
+    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The trip could not be deleted.',
+    )
+
+    failing = false
+    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }))
+    expect(
+      await screen.findByText('Trip deleted. Its link no longer works.'),
+    ).toBeInTheDocument()
+    expect(deletes).toEqual([
+      '/api/v1/trips/trip-123',
+      '/api/v1/trips/trip-123',
+    ])
+    expect(screen.queryByRole('button', deleteButton)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Save trip' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('2026-09-10')).toBeInTheDocument()
+  })
+
   it('uses the stored dates when an old trip link has different ones', async () => {
     vi.stubGlobal(
       'fetch',
@@ -960,6 +1012,10 @@ describe('ResultsPage', () => {
         'Piazza della Rotonda, 00186 Roma RM, Italy',
       ),
     ).toHaveLength(1)
+    expect(within(pantheonDialog).getByText('Google Maps')).toHaveAttribute(
+      'translate',
+      'no',
+    )
     expect(
       within(pantheonDialog).queryByText('Operational in Google Places'),
     ).not.toBeInTheDocument()
@@ -1309,7 +1365,7 @@ describe('ResultsPage', () => {
     ).toHaveLength(1)
     expect(
       within(dialog).getByText(
-        'Third-party options are coming soon. We are still connecting verified ticket providers for this attraction.',
+        'We do not show a verified third-party option for this attraction. Please use the official website.',
       ),
     ).toBeInTheDocument()
   })
@@ -1344,9 +1400,13 @@ describe('ResultsPage', () => {
       within(dialog).getByText('Published schedule found'),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByText('Supporting evidence'))
+    // The stored fallback is not Google data, so it has no address or
+    // Google Maps attribution.
     expect(
-      within(dialog).getByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
+      within(dialog).getByText(/Map position from Wikidata/),
     ).toBeInTheDocument()
+    expect(within(dialog).queryByText('Address')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText('Google Maps')).not.toBeInTheDocument()
   })
 
   it('does not infer booking priority from third-party ticket data', async () => {
