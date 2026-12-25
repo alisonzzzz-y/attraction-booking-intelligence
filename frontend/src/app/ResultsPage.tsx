@@ -8,7 +8,7 @@ import { flexibleDateCopy } from '../features/attractions/resultPresentation'
 import { useRomeResults } from '../features/attractions/useRomeResults'
 import { DeleteTrip } from '../features/trips/DeleteTrip'
 import { useTripSelection } from '../features/trips/useTripSelection'
-import { useSavedTrip } from '../features/trips/useSavedTrip'
+import { useForgetTrip, useSavedTrip } from '../features/trips/useSavedTrip'
 import {
   hasUnsavedDates,
   parseTripQuery,
@@ -26,6 +26,7 @@ export function ResultsPage() {
   const location = useLocation()
   const tripId = searchParams.get('tripId') ?? undefined
   const savedTrip = useSavedTrip(tripId)
+  const forgetTrip = useForgetTrip(tripId)
   const parsedTrip = parseTripQuery(searchParams)
 
   if (tripId && savedTrip.isPending) {
@@ -102,6 +103,7 @@ export function ResultsPage() {
         []
       }
       onTripDeleted={() => {
+        forgetTrip(tripId)
         setSearchParams(tripParams(tripPlan), { preventScrollReset: true })
       }}
       onTripSaved={(trip) => {

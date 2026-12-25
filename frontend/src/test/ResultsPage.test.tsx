@@ -772,9 +772,14 @@ describe('ResultsPage', () => {
       '/api/v1/trips/trip-123',
       '/api/v1/trips/trip-123',
     ])
-    expect(screen.queryByRole('button', deleteButton)).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Save trip' }),
+      await screen.findByRole('button', { name: 'Save trip' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('group', { name: 'Delete saved trip' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Trip deleted. Its link no longer works.'),
     ).toBeInTheDocument()
     expect(screen.getByText('2026-09-10')).toBeInTheDocument()
   })

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { deleteTrip } from '../../shared/api/trips'
 
@@ -11,14 +11,10 @@ export function DeleteTrip({
   onDeleted: () => void
   tripId: string
 }) {
-  const queryClient = useQueryClient()
   const [isConfirming, setIsConfirming] = useState(false)
   const removal = useMutation({
     mutationFn: () => deleteTrip(tripId),
-    onSuccess: () => {
-      onDeleted()
-      queryClient.removeQueries({ queryKey: ['trip', tripId] })
-    },
+    onSuccess: onDeleted,
   })
 
   if (!isConfirming) {
