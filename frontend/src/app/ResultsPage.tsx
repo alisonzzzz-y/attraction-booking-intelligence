@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AttractionCard } from '../features/attractions/AttractionCard'
 import { AttractionDetailsDialog } from '../features/attractions/AttractionDetailsDialog'
 import { RomeResultsMap } from '../features/attractions/RomeResultsMap'
@@ -7,7 +7,12 @@ import { flexibleDateCopy } from '../features/attractions/resultPresentation'
 import { useRomeResults } from '../features/attractions/useRomeResults'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useSavedTrip } from '../features/trips/useSavedTrip'
-import { parseTripQuery, type TripPlan } from '../features/trips/tripDates'
+import {
+  hasUnsavedDates,
+  parseTripQuery,
+  selectedAttractionIds,
+  type TripPlan,
+} from '../features/trips/tripDates'
 import { TripApiError, type SavedTrip } from '../shared/api/trips'
 
 const INITIAL_VISIBLE_ATTRACTION_COUNT = 10
@@ -16,6 +21,7 @@ const SLOW_TRIP_NOTICE_MS = 5_000
 
 export function ResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
   const tripId = searchParams.get('tripId') ?? undefined
   const savedTrip = useSavedTrip(tripId)
   const parsedTrip = parseTripQuery(searchParams)
@@ -59,11 +65,16 @@ export function ResultsPage() {
     )
   }
 
-  const tripPlan = savedTrip.data
-    ? tripPlanFromSavedTrip(savedTrip.data)
-    : parsedTrip.success
-      ? parsedTrip.data
-      : undefined
+  const datesChanged =
+    Boolean(savedTrip.data) &&
+    parsedTrip.success &&
+    hasUnsavedDates(searchParams)
+  const tripPlan =
+    savedTrip.data && !datesChanged
+      ? tripPlanFromSavedTrip(savedTrip.data)
+      : parsedTrip.success
+        ? parsedTrip.data
+        : undefined
 
   if (!tripPlan) {
     return (
@@ -82,10 +93,14 @@ export function ResultsPage() {
 
   return (
     <ResultsPageContent
-      initialAttractionIds={savedTrip.data?.attractionIds ?? []}
+      datesChanged={datesChanged}
+      initialAttractionIds={
+        selectedAttractionIds(location.state) ??
+        savedTrip.data?.attractionIds ??
+        []
+      }
       onTripSaved={(trip) => {
-        const nextParams = tripParams(trip)
-        setSearchParams(nextParams)
+        setSearchParams(tripParams(tripPlanFromSavedTrip(trip), trip.id))
       }}
       tripId={tripId}
       tripPlan={tripPlan}
@@ -128,15 +143,17 @@ function tripPlanFromSavedTrip(trip: SavedTrip): TripPlan {
   }
 }
 
-function tripParams(trip: SavedTrip) {
-  const plan = tripPlanFromSavedTrip(trip)
+function tripParams(plan: TripPlan, tripId?: string) {
   const params = new URLSearchParams({
     city: plan.city,
     dateMode: plan.dateMode,
     stayEndDate: plan.stayEndDate,
     stayStartDate: plan.stayStartDate,
-    tripId: trip.id,
   })
+
+  if (tripId) {
+    params.set('tripId', tripId)
+  }
 
   if (plan.dateMode === 'flexible') {
     params.set('travelMonth', plan.travelMonth!)
@@ -148,11 +165,13 @@ function tripParams(trip: SavedTrip) {
 }
 
 function ResultsPageContent({
+  datesChanged,
   initialAttractionIds,
   onTripSaved,
   tripId,
   tripPlan,
 }: {
+  datesChanged: boolean
   initialAttractionIds: string[]
   onTripSaved: (trip: SavedTrip) => void
   tripId?: string
@@ -222,12 +241,20 @@ function ResultsPageContent({
           </p>
           <Link
             className="button button-secondary results-change-dates"
-            to="/plan"
+            state={{ attractionIds: favouriteAttractionIds }}
+            to={`/plan?${tripParams(tripPlan, tripId)}`}
           >
             Change dates
           </Link>
         </div>
       </header>
+
+      {datesChanged ? (
+        <p className="results-planning-note" role="status">
+          <strong>These new dates are not saved yet.</strong> Select &quot;Save
+          changes&quot; to update your trip.
+        </p>
+      ) : null}
 
       {priorities.length > 0 ? (
         <p className="results-planning-note">

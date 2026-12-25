@@ -76,6 +76,55 @@ describe('PlanPage', () => {
     )
   })
 
+  it('starts from the current dates and keeps the saved trip when they change', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/plan?city=rome&dateMode=exact&stayStartDate=2026-09-01&stayEndDate=2026-09-05&tripId=trip-1',
+        ]}
+      >
+        <Routes>
+          <Route path="/plan" element={<PlanPage today="2026-08-19" />} />
+          <Route path="/results" element={<ResultsLocation />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByLabelText('Arrival date')).toHaveValue('2026-09-01')
+    const departure = screen.getByLabelText('Departure date')
+    expect(departure).toHaveValue('2026-09-05')
+    expect(
+      screen.getByText(/changing the dates of a saved trip/),
+    ).toBeInTheDocument()
+
+    await user.clear(departure)
+    await user.type(departure, '2026-09-08')
+    await user.click(
+      screen.getByRole('button', { name: 'Find Rome attractions' }),
+    )
+    expect(screen.getByText(/Results location:/)).toHaveTextContent(
+      '/results?city=rome&stayStartDate=2026-09-01&stayEndDate=2026-09-08&tripId=trip-1&unsavedDates=1',
+    )
+  })
+
+  it('starts from the current flexible window', () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/plan?city=rome&dateMode=flexible&stayStartDate=2026-10-01&stayEndDate=2026-10-09&travelMonth=2026-10&tripLengthDays=7&lengthFlexDays=2',
+        ]}
+      >
+        <PlanPage today="2026-08-19" />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByLabelText(/Flexible window/)).toBeChecked()
+    expect(screen.getByLabelText('Travel month')).toHaveValue('2026-10')
+    expect(screen.getByLabelText('7 days')).toBeChecked()
+    expect(screen.getByLabelText('±2 days')).toBeChecked()
+  })
+
   it('rejects a stay longer than thirty-one days', async () => {
     const user = userEvent.setup()
     render(

@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { romeCalendarDate } from '../features/attractions/bookingGuidance'
-import type { TripDateMode } from '../features/trips/tripDates'
+import {
+  addTripToQuery,
+  parseTripQuery,
+  selectedAttractionIds,
+  type TripDateMode,
+} from '../features/trips/tripDates'
 
 const MAX_STAY_DAYS = 31
 const FLEXIBLE_MONTH_COUNT = 8
@@ -51,16 +56,52 @@ export function PlanPage({
   today?: string
 }) {
   const navigate = useNavigate()
-  const [dateMode, setDateMode] = useState<TripDateMode>('exact')
-  const [stayStartDate, setStayStartDate] = useState('')
-  const [stayEndDate, setStayEndDate] = useState('')
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const tripId = searchParams.get('tripId') ?? undefined
+  const parsedPlan = parseTripQuery(searchParams)
+  const currentPlan = parsedPlan.success ? parsedPlan.data : undefined
+  const currentExactPlan =
+    currentPlan?.dateMode === 'exact' ? currentPlan : undefined
+
+  const [dateMode, setDateMode] = useState<TripDateMode>(
+    currentPlan?.dateMode ?? 'exact',
+  )
+  const [stayStartDate, setStayStartDate] = useState(
+    currentExactPlan?.stayStartDate ?? '',
+  )
+  const [stayEndDate, setStayEndDate] = useState(
+    currentExactPlan?.stayEndDate ?? '',
+  )
   const availableFlexibleMonths = flexibleMonths(today)
   const [travelMonth, setTravelMonth] = useState(
-    availableFlexibleMonths[0]?.value ?? today.slice(0, 7),
+    availableFlexibleMonths.find(
+      (month) => month.value === currentPlan?.travelMonth,
+    )?.value ??
+      availableFlexibleMonths[0]?.value ??
+      today.slice(0, 7),
   )
-  const [tripLengthDays, setTripLengthDays] = useState(5)
-  const [lengthFlexDays, setLengthFlexDays] = useState(1)
+  const [tripLengthDays, setTripLengthDays] = useState<number>(
+    FLEXIBLE_TRIP_LENGTHS.find(
+      (days) => days === currentPlan?.tripLengthDays,
+    ) ?? 5,
+  )
+  const [lengthFlexDays, setLengthFlexDays] = useState<number>(
+    FLEXIBLE_LENGTH_OPTIONS.find(
+      (days) => days === currentPlan?.lengthFlexDays,
+    ) ?? 1,
+  )
   const [error, setError] = useState('')
+
+  function openResults(query: URLSearchParams) {
+    if (tripId) {
+      addTripToQuery(query, tripId)
+    }
+    const attractionIds = selectedAttractionIds(location.state)
+    navigate(`/results?${query.toString()}`, {
+      state: attractionIds ? { attractionIds } : undefined,
+    })
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -86,7 +127,7 @@ export function PlanPage({
         tripLengthDays: String(tripLengthDays),
         lengthFlexDays: String(lengthFlexDays),
       })
-      navigate(`/results?${query.toString()}`)
+      openResults(query)
       return
     }
 
@@ -119,7 +160,7 @@ export function PlanPage({
       stayStartDate,
       stayEndDate,
     })
-    navigate(`/results?${query.toString()}`)
+    openResults(query)
   }
 
   return (
@@ -134,6 +175,13 @@ export function PlanPage({
       </div>
 
       <form className="plan-form" onSubmit={submit} noValidate>
+        {tripId ? (
+          <p className="form-helper">
+            You are changing the dates of a saved trip. Your selected
+            attractions stay with it, and nothing changes until you save on the
+            next page.
+          </p>
+        ) : null}
         <fieldset className="date-mode-fieldset">
           <legend>How certain are your dates?</legend>
           <div className="date-mode-options">

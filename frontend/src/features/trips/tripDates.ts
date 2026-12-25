@@ -60,3 +60,26 @@ export function parseTripQuery(params: URLSearchParams) {
     lengthFlexDays: number('lengthFlexDays'),
   })
 }
+
+// Marks new dates that have not been saved to an existing trip yet. Without it,
+// the stored trip wins, so an old shared link cannot bring back earlier dates.
+// 标记尚未保存到原行程的新日期；没有标记时以服务端保存的行程为准。
+const UNSAVED_DATES_PARAM = 'unsavedDates'
+
+export function hasUnsavedDates(params: URLSearchParams) {
+  return params.get(UNSAVED_DATES_PARAM) === '1'
+}
+
+export function addTripToQuery(params: URLSearchParams, tripId: string) {
+  params.set('tripId', tripId)
+  params.set(UNSAVED_DATES_PARAM, '1')
+}
+
+// Router state that carries the current selection through the date form.
+export function selectedAttractionIds(state: unknown): string[] | undefined {
+  if (typeof state !== 'object' || state === null) return undefined
+  const ids = (state as { attractionIds?: unknown }).attractionIds
+  return Array.isArray(ids) && ids.every((id) => typeof id === 'string')
+    ? ids
+    : undefined
+}

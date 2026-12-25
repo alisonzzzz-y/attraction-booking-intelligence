@@ -7,8 +7,9 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PlanPage } from '../app/PlanPage'
 import { ResultsPage } from '../app/ResultsPage'
 
 const resultsRoute =
@@ -395,7 +396,10 @@ function renderResults(route = resultsRoute) {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[route]}>
-        <ResultsPage />
+        <Routes>
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/plan" element={<PlanPage />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -608,6 +612,90 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByRole('button', { name: 'Remove Pantheon' }),
     ).toBeInTheDocument()
+  })
+
+  it('updates the same trip after its dates are changed', async () => {
+    const user = userEvent.setup()
+    const requests: { url: string; method: string; body?: string }[] = []
+    let stored = savedTripResponse('trip-123', ['pantheon'])
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url.includes('/api/v1/trips')) {
+          requests.push({
+            url,
+            method: init?.method ?? 'GET',
+            body: init?.body as string | undefined,
+          })
+          if (init?.method === 'PUT') {
+            stored = { ...stored, ...JSON.parse(init.body as string) }
+          }
+          return Promise.resolve(jsonResponse(stored))
+        }
+        return Promise.resolve(successfulResponseFor(input))
+      }),
+    )
+
+    renderResults('/results?tripId=trip-123')
+    await user.click(
+      await screen.findByRole('button', { name: 'Save Borghese Gallery' }),
+    )
+    await user.click(screen.getByRole('link', { name: 'Change dates' }))
+
+    const departure = screen.getByLabelText('Departure date')
+    expect(departure).toHaveValue('2026-09-12')
+    await user.clear(departure)
+    await user.type(departure, '2026-09-15')
+    await user.click(
+      screen.getByRole('button', { name: 'Find Rome attractions' }),
+    )
+
+    expect(
+      await screen.findByText('These new dates are not saved yet.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('2026-09-15')).toBeInTheDocument()
+    expect(screen.getByText('2 selected for this trip')).toBeInTheDocument()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Save changes' }),
+    )
+    expect(
+      await screen.findByText('Trip saved with 2 attractions.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('These new dates are not saved yet.'),
+    ).not.toBeInTheDocument()
+
+    const writes = requests.filter((request) => request.method !== 'GET')
+    expect(writes).toHaveLength(1)
+    expect(writes[0]).toMatchObject({
+      method: 'PUT',
+      url: '/api/v1/trips/trip-123',
+    })
+    expect(JSON.parse(writes[0].body!)).toMatchObject({
+      stayEndDate: '2026-09-15',
+      attractionIds: ['pantheon', 'borghese-gallery'],
+    })
+  })
+
+  it('uses the stored dates when an old trip link has different ones', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          String(input).endsWith('/api/v1/trips/trip-123')
+            ? jsonResponse(savedTripResponse('trip-123', ['pantheon']))
+            : successfulResponseFor(input),
+        ),
+      ),
+    )
+
+    renderResults(
+      '/results?city=rome&stayStartDate=2026-08-20&stayEndDate=2026-08-22&tripId=trip-123',
+    )
+    expect(await screen.findByText('2026-09-10')).toBeInTheDocument()
+    expect(screen.queryByText('2026-08-20')).not.toBeInTheDocument()
   })
 
   it('saves selected attractions through the Trip API', async () => {
