@@ -31,8 +31,10 @@ Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并�
 - [x] 2026-08-23 本地后端 `./mvnw verify` 通过，共 33 个测试。
 - [x] 2026-08-23 前端 lint、format check、13 个单元测试、production build 和 7 个 Playwright 测试通过。
 - [x] 2026-12-25 前端 lint、format check、96 个单元测试、production build 和 10 个 Playwright 测试在本地通过。
-- [ ] 最新提交推送后，在 Vercel 或 GitHub 确认新的 production deployment 状态。
-- [ ] 从独立网络完成线上主要页面、深层路由刷新和控制台 smoke test。
+- [x] 2026-12-25 提交 `9fc38b0` 的 CI 通过，新功能已在公开地址确认可用。
+- [x] 2026-12-25 完成线上主要页面、直接打开深层路由和控制台 smoke test（使用开发机网络）。
+- [ ] 修复线上 Google 地图。控制台报 `BillingNotEnabledMapError`，页面出现错误弹窗。Places 和 Viator 接口返回 503，与当前未启用这两个来源的配置一致，不影响其他内容。
+- [ ] 从另一个网络重复一次 smoke test。
 
 只有在 Vercel 或 GitHub 明确显示新提交部署成功，并完成线上 smoke test 后，才把本次发布记录为已验证上线。
 
