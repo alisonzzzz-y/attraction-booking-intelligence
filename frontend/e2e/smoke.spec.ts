@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-01T10:00:00Z'))
+  // Automated tests must not use the public OpenStreetMap server.
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+    }),
+  )
   await page.route('**/api/v1/rome/booking-priorities?**', async (route) => {
     await route.fulfill({
       contentType: 'application/json',
@@ -184,6 +191,11 @@ test('renders the verified Colosseum group without treating a guided tour as bas
   await expect(page.getByLabel('Selected map location')).toContainText(
     'Colosseum · Roman Forum · Palatine Hill',
   )
+  await expect(page.locator('.results-map-pin')).toHaveCount(13)
+  await expect(page.locator('.results-map-pin-selected')).toHaveCount(3)
+  await expect(
+    page.getByRole('link', { name: 'OpenStreetMap contributors' }),
+  ).toBeVisible()
 })
 
 test('renders the Vatican Museums and Sistine Chapel as one verified ticket group', async ({

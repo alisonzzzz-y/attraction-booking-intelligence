@@ -236,7 +236,7 @@ Provider 接入后需要补充：
 - 地图只显示当前筛选结果，marker 使用内部景点标识关联列表卡片。
 - 点击 marker 时突出对应景点卡片；点击卡片时让地图聚焦对应 marker。
 - 地图 marker 不自行表达预约紧迫度事实，颜色和图标只使用已经计算完成的内部状态。
-- 地图加载失败时列表仍然可用，不能让 Google Maps 故障阻断核心查询。
+- 地图加载失败时列表仍然可用，不能让地图故障阻断核心查询。
 
 #### 景点决策卡片
 
@@ -533,7 +533,9 @@ flowchart TD
 
 ### 12.5 Google Maps Platform 接入边界
 
-第一版计划使用两个独立能力：
+2026-12-25 更新：结果页地图改用 Leaflet 和 OpenStreetMap，不再使用 Maps JavaScript API，见 [ADR 0007](decisions/0007-openstreetmap-results-map.md)。下文关于 Places API 的约束仍然有效。
+
+第一版原计划使用两个独立能力：
 
 | 能力 | MVP 用途 | 不负责 |
 | --- | --- | --- |
@@ -545,7 +547,7 @@ flowchart TD
 - 内部 `Attraction` 继续是主实体，Google Place ID 只是外部来源映射，不能让 Google DTO 进入业务模块。
 - 可以长期保存 Place ID，但 Google 建议对超过 12 个月的 Place ID 进行刷新。
 - Places content 的缓存、展示和 attribution 必须遵守当前政策；除允许例外外，不能把响应当作永久自有数据存储。
-- 如果 Places 数据显示在地图上，使用 Google Map 并保留自动 attribution；如果脱离地图展示，必须按政策显示 Google Maps attribution。
+- Places 数据不得显示在 OpenStreetMap 地图上。脱离地图展示时，必须按政策显示 Google Maps attribution。
 - 网站需要公开 Terms of Use 和 Privacy Policy，并纳入 Google 要求的条款链接。
 - Google Maps Platform 需要启用 billing。地图加载与不同 Places 字段可能触发不同 SKU，因此 production 不使用 `*` FieldMask。
 - Routes API 不进入 MVP。它以后可以为图形化行程提供景点间通行时间，但不能阻塞当前景点发现和预约决策。
@@ -646,17 +648,17 @@ flowchart TD
 1. 用户可以选择 Rome 和一个合法的停留日期范围。
 2. 系统只查询经过授权且已经验证的 Provider。
 3. 至少一个目标景点能够返回可重复验证的真实或明确标记的 Sandbox 事实。
-4. 结果页能展示约 10 个经过映射的 Rome 景点，并支持列表与 Google Map marker 联动。
-5. Google Map 加载失败时，景点列表、票务信息和外部入口仍然可用。
+4. 结果页能展示约 10 个经过映射的 Rome 景点，并支持列表与地图 marker 联动。
+5. 地图加载失败时，景点列表、票务信息和外部入口仍然可用。
 6. 每个预约紧迫度都能展开查看证据、置信度和规则依据；证据不足时显示 `Unknown`。
 7. 开放、关闭、评分和票务事实都显示各自来源和适用时间，缺失字段不由 AI 补全。
 8. 页面显示 Provider、数据环境和获取时间。
 9. `Unknown`、`Unavailable` 和 `Request failed` 显示不同结果。
 10. 官方链接和购买链接清楚区分，购买链接只在 Provider 明确允许时出现。
-11. Provider key 和 Places 服务端凭据不出现在前端、Git、日志或错误响应中；浏览器地图 key 具有域名和 API restrictions。
+11. Provider key 和 Places 服务端凭据不出现在前端、Git、日志或错误响应中。地图不需要 key。
 12. 关键状态映射和预约紧迫度规则有自动化测试。
 13. 手机和桌面浏览器都能完成核心流程。
-14. Google Maps attribution、Terms of Use 和 Privacy Policy 满足公开页面要求。
+14. OpenStreetMap 和 Google Maps attribution、Terms of Use 和 Privacy Policy 满足公开页面要求。
 15. README 和 Methodology 与实际功能一致。
 
 ## 16. 已确认选择与剩余产品决策
@@ -671,7 +673,7 @@ flowchart TD
 6. 第一版不需要账号，但支持匿名保存行程。持有行程链接的人可以查看、修改并删除该行程。
 7. 受约束的 AI 解释已接入结果页，只能解释已核对的事实，不能决定排序。按天行程草稿的最小版本已完成，草稿需要用户确认后才会改变已选景点。
 8. 一次停留最多 31 个自然日（2026-12-25 确认）。
-9. 第一版已接入 Google Maps Platform，结果页使用列表与地图联动；Routes API 留到行程规划阶段。
+9. 结果页使用列表与地图联动，地图来自 OpenStreetMap；Routes API 留到行程规划阶段。
 10. Rome MVP 首批景点使用第 2.4 节的 10 项清单，其中两个是规划组合；Trevi Fountain 作为“外围免费、内部区域收费”的访问范围对照项。
 
 仍待确认的选择：

@@ -9,6 +9,7 @@
 - 官方规则、第三方票务数据和本项目的规划估算分开展示。订票目标日期是规划估算，不是官方截止日期或售罄预测。
 - 未知、请求失败和售罄是三种不同状态，不能互相替代。
 - AI 只能使用服务端提供的事实，不能生成价格、余票、预约规则、网址或优先级。详细规则见 [`mvp-data-truth-statement.md`](mvp-data-truth-statement.md)。
+- 结果页地图使用 OpenStreetMap，必须始终显示 “OpenStreetMap contributors” 署名，不得预先或批量下载地图图片。地图上只使用 Wikidata 坐标，不使用 Google Places 数据。
 - Google Places 的地址和坐标不长期保存。在地图以外显示时，旁边必须有 “Google Maps” 标注。
 
 ## 架构

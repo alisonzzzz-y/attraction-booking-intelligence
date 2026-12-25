@@ -20,7 +20,7 @@ Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并�
 | Build Command | `npm run build`（Vercel 自动识别） |
 | Output Directory | `dist` |
 | Install Command | `npm install`（Vercel 自动识别） |
-| Environment Variables | 前端如显示 Google Map，需要单独配置受 HTTP referrer 限制的浏览器 key；不得配置服务端 secret |
+| Environment Variables | `VITE_API_BASE_URL`。地图使用 OpenStreetMap，不需要 key；不得配置服务端 secret |
 
 `frontend/vercel.json` 将所有路径重写到 `index.html`，因此 React Router 的深层路由可以由静态托管服务处理。
 

@@ -86,11 +86,15 @@ export function TermsPage() {
       </section>
 
       <section>
-        <h2>Google Maps</h2>
+        <h2>Maps</h2>
         <p>
-          This site includes Google Maps features and content. Your use of them
-          is subject to the current versions of the <GoogleMapsTermsLink /> and
-          the <GooglePrivacyLink />.
+          The map uses data and images from{' '}
+          <ExternalLink href="https://www.openstreetmap.org/copyright">
+            OpenStreetMap contributors
+          </ExternalLink>
+          . Some location links and details come from Google Maps. Your use of
+          Google Maps is subject to the current versions of the{' '}
+          <GoogleMapsTermsLink /> and the <GooglePrivacyLink />.
         </p>
       </section>
 
@@ -151,8 +155,7 @@ export function PrivacyPage() {
         <h2>Cookies and tracking</h2>
         <p>
           Our own code does not set cookies, use browser storage or run
-          advertising or analytics tools. Google Maps may use cookies or similar
-          technology when a map loads.
+          advertising or analytics tools.
         </p>
       </section>
 
@@ -160,9 +163,18 @@ export function PrivacyPage() {
         <h2>Services we rely on</h2>
         <ul>
           <li>
-            Google Maps loads in your browser on pages with a map. Google
-            receives technical data such as your IP address and handles it under
-            the <GooglePrivacyLink />.
+            Map images load in your browser from OpenStreetMap when you open the
+            results page. OpenStreetMap receives technical data such as your IP
+            address, this site&apos;s address and the map area shown. It handles
+            them under the{' '}
+            <ExternalLink href="https://osmfoundation.org/wiki/Privacy_Policy">
+              OpenStreetMap Foundation Privacy Policy
+            </ExternalLink>
+            .
+          </li>
+          <li>
+            Links to Google Maps open Google&apos;s own website, which is
+            covered by the <GooglePrivacyLink />.
           </li>
           <li>
             An AI model from OpenAI may write the short &quot;Why this

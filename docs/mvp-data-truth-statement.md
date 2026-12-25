@@ -75,7 +75,7 @@
 
 ## 8. 失败与 partial failure
 
-- Google Maps 失败时，票务列表仍可显示，但地点增强信息标记为不可用。
+- 地图或 Google Places 失败时，票务列表仍可显示，但地点增强信息标记为不可用。
 - Viator 失败时，景点目录和 Google 地点信息仍可显示，但票务区域标记为暂时无法确认。
 - 一个 Provider 失败不能把其他来源的事实清空。
 - 错误日志不得记录 API key、完整认证 header 或用户敏感信息。

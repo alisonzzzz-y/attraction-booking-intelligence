@@ -1,171 +1,126 @@
+import type { Map as LeafletMap, Marker } from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'react'
 import type { MapPlace } from './romeMapReferences'
-import { loadGoogleMaps } from '../../shared/googleMaps/loadGoogleMaps'
 
-declare global {
-  interface Window {
-    gm_authFailure?: () => void
-  }
-}
-
-type MapState = 'loading' | 'ready' | 'missing-key' | 'failed' | 'empty'
-type MapFailure = 'authentication' | 'loading' | null
+type MapState = 'loading' | 'ready' | 'failed'
 
 type RomeResultsMapProps = {
   places: MapPlace[]
-  apiKey?: string
   selectedAttractionId?: string
 }
 
-type MapPosition = { lat: number; lng: number }
+type ResultsMapMarker = { attractionId: string; marker: Marker }
 
-type ResultsMapInstance = {
-  panTo(position: MapPosition): void
+// The exact address and visible credit are required by the OpenStreetMap tile
+// policy: https://operations.osmfoundation.org/policies/tiles/
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+
+const SELECTED_PIN_CLASS = 'results-map-pin-selected'
+
+function centreOf(places: MapPlace[]): [number, number] {
+  const total = places.reduce(
+    (sum, { location }) => [
+      sum[0] + location.latitude,
+      sum[1] + location.longitude,
+    ],
+    [0, 0],
+  )
+  return [total[0] / places.length, total[1] / places.length]
 }
-
-type ResultsMapMarker = {
-  attractionId: string
-  marker: {
-    map: unknown
-    zIndex?: number | null
-  }
-  pin: {
-    scale?: number | null
-  }
-}
-
-const DEFAULT_PIN_SCALE = 0.8
-const SELECTED_PIN_SCALE = 1.3
 
 export function RomeResultsMap({
   places,
-  apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
   selectedAttractionId,
 }: RomeResultsMapProps) {
   const mapElementRef = useRef<HTMLDivElement>(null)
-  const mapInstanceRef = useRef<ResultsMapInstance | null>(null)
-  const mapMarkersRef = useRef<ResultsMapMarker[]>([])
+  const mapRef = useRef<LeafletMap | null>(null)
+  const markersRef = useRef<ResultsMapMarker[]>([])
   const [mapState, setMapState] = useState<MapState>('loading')
-  const [mapFailure, setMapFailure] = useState<MapFailure>(null)
-  const visibleMapState: MapState =
-    places.length === 0 ? 'empty' : apiKey ? mapState : 'missing-key'
   const selectedPlaces = places.filter(
     (place) => place.attractionId === selectedAttractionId,
   )
 
   useEffect(() => {
-    if (places.length === 0 || !apiKey || !mapElementRef.current) return
+    if (places.length === 0) return
 
     let isActive = true
-    const markers: ResultsMapMarker[] = []
-    const previousAuthenticationFailure = window.gm_authFailure
-    const handleAuthenticationFailure = () => {
-      if (isActive) {
-        setMapFailure('authentication')
-        setMapState('failed')
-      }
-    }
 
-    window.gm_authFailure = handleAuthenticationFailure
-
-    loadGoogleMaps(apiKey)
-      .then(({ maps, marker: markerLibrary }) => {
+    import('leaflet')
+      .then(({ default: L }) => {
         if (!isActive || !mapElementRef.current) return
 
-        const center = places.reduce(
-          (position, place) => ({
-            lat: position.lat + place.location.latitude / places.length,
-            lng: position.lng + place.location.longitude / places.length,
-          }),
-          { lat: 0, lng: 0 },
-        )
-        const map = new maps.Map(mapElementRef.current, {
-          center,
+        const map = L.map(mapElementRef.current, {
+          center: centreOf(places),
+          // One finger and the mouse wheel keep scrolling the page.
+          dragging: !L.Browser.mobile,
+          scrollWheelZoom: false,
           zoom: 13,
-          mapId: 'DEMO_MAP_ID',
-          mapTypeControl: false,
-          streetViewControl: false,
-          fullscreenControl: false,
+          zoomControl: false,
         })
-        mapInstanceRef.current = map
+        map.attributionControl.setPrefix(false)
+        L.control.zoom({ position: 'bottomleft' }).addTo(map)
 
-        places.forEach((place) => {
-          const pin = new markerLibrary.PinElement({
-            scale: DEFAULT_PIN_SCALE,
+        let hasTile = false
+        L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 })
+          .on('tileload', () => {
+            hasTile = true
+            setMapState('ready')
           })
-          const marker = new markerLibrary.AdvancedMarkerElement({
-            map,
-            position: {
-              lat: place.location.latitude,
-              lng: place.location.longitude,
+          .on('tileerror', () => {
+            if (!hasTile) setMapState('failed')
+          })
+          .addTo(map)
+
+        markersRef.current = places.map((place) => ({
+          attractionId: place.attractionId,
+          marker: L.marker(
+            [place.location.latitude, place.location.longitude],
+            {
+              icon: L.divIcon({
+                className: 'results-map-pin',
+                html: '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 0a12 12 0 0 0-12 12c0 9 12 22 12 22s12-13 12-22A12 12 0 0 0 12 0Z"/><circle cx="12" cy="12" r="4.5"/></svg>',
+                iconAnchor: [12, 34],
+                iconSize: [24, 34],
+              }),
+              // Markers have no action of their own, so they are not tab stops.
+              keyboard: false,
+              title: place.name,
             },
-            title: place.name,
-            content: pin,
-          })
-
-          markers.push({
-            attractionId: place.attractionId,
-            marker,
-            pin,
-          })
-        })
-
-        mapMarkersRef.current = markers
+          ).addTo(map),
+        }))
+        mapRef.current = map
         setMapState('ready')
       })
       .catch(() => {
-        if (isActive) {
-          setMapFailure('loading')
-          setMapState('failed')
-        }
+        if (isActive) setMapState('failed')
       })
 
     return () => {
       isActive = false
-      mapInstanceRef.current = null
-      mapMarkersRef.current = []
-      markers.forEach(({ marker }) => {
-        marker.map = null
-      })
-      if (window.gm_authFailure === handleAuthenticationFailure) {
-        window.gm_authFailure = previousAuthenticationFailure
-      }
+      mapRef.current?.remove()
+      mapRef.current = null
+      markersRef.current = []
     }
-  }, [apiKey, places])
+  }, [places])
 
   useEffect(() => {
     if (mapState !== 'ready') return
 
-    mapMarkersRef.current.forEach(({ attractionId, marker, pin }) => {
+    markersRef.current.forEach(({ attractionId, marker }) => {
       const isSelected = attractionId === selectedAttractionId
-      pin.scale = isSelected ? SELECTED_PIN_SCALE : DEFAULT_PIN_SCALE
-      marker.zIndex = isSelected ? 10 : 1
+      marker.getElement()?.classList.toggle(SELECTED_PIN_CLASS, isSelected)
+      marker.setZIndexOffset(isSelected ? 1000 : 0)
     })
-  }, [mapState, selectedAttractionId])
-
-  useEffect(() => {
-    if (
-      mapState !== 'ready' ||
-      !selectedAttractionId ||
-      !mapInstanceRef.current
-    ) {
-      return
-    }
 
     const placesToFocus = places.filter(
       (place) => place.attractionId === selectedAttractionId,
     )
-    if (placesToFocus.length === 0) return
-
-    const center = placesToFocus.reduce(
-      (position, place) => ({
-        lat: position.lat + place.location.latitude / placesToFocus.length,
-        lng: position.lng + place.location.longitude / placesToFocus.length,
-      }),
-      { lat: 0, lng: 0 },
-    )
-
-    mapInstanceRef.current.panTo(center)
+    if (placesToFocus.length > 0) {
+      mapRef.current?.panTo(centreOf(placesToFocus))
+    }
   }, [mapState, places, selectedAttractionId])
 
   return (
@@ -183,34 +138,25 @@ export function RomeResultsMap({
           aria-label="Map showing verified Rome attraction locations"
           className="results-map-canvas"
           ref={mapElementRef}
+          role="group"
         />
-        {visibleMapState === 'ready' ? null : (
+        {places.length === 0 ? (
           <div className="map-fallback results-map-fallback" role="status">
-            {visibleMapState === 'loading' ? (
+            <div>
+              <strong>No verified marker is available.</strong>
+              <p>No location conclusion is inferred from this state.</p>
+            </div>
+          </div>
+        ) : mapState === 'ready' ? null : (
+          <div className="map-fallback results-map-fallback" role="status">
+            {mapState === 'loading' ? (
               <p>Loading verified locations...</p>
-            ) : null}
-            {visibleMapState === 'missing-key' ? (
-              <div>
-                <strong>Map view is not configured here.</strong>
-                <p>The verified location facts remain available in the list.</p>
-              </div>
-            ) : null}
-            {visibleMapState === 'failed' ? (
+            ) : (
               <div>
                 <strong>The map could not be loaded.</strong>
-                <p>
-                  {mapFailure === 'authentication'
-                    ? `Google Maps rejected ${window.location.origin}.`
-                    : 'The verified location facts remain available in the list.'}
-                </p>
+                <p>The verified location facts remain available in the list.</p>
               </div>
-            ) : null}
-            {visibleMapState === 'empty' ? (
-              <div>
-                <strong>No verified marker is available.</strong>
-                <p>No location conclusion is inferred from this state.</p>
-              </div>
-            ) : null}
+            )}
           </div>
         )}
       </div>

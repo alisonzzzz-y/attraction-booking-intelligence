@@ -2233,6 +2233,32 @@ body:has(.results-section) {
   min-height: 24rem;
 }
 
+/* Keeps Leaflet's own layers below the selection label and the fallback. */
+.results-map-canvas {
+  z-index: 0;
+  background: var(--sage);
+}
+
+.results-map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #c5221f;
+  stroke: white;
+  stroke-width: 1;
+  transform-origin: 50% 100%;
+  transition: transform 160ms ease;
+}
+
+.results-map-pin circle {
+  fill: white;
+}
+
+.results-map-pin-selected svg {
+  fill: var(--forest);
+  transform: scale(1.5);
+}
+
 .site-footer {
   width: 100%;
   min-height: 14rem;

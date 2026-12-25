@@ -5,7 +5,7 @@ import { fetchRomeBookingPriorities } from '../../shared/api/romeBookingPrioriti
 import { fetchRomePlaces } from '../../shared/api/romePlaces'
 import { orderByBookingTarget, provisionalOrder } from './bookingGuidance'
 import { romeCatalogueIds } from './romeAttractionOverviews'
-import { mergeRomeMapPlaces } from './romeMapReferences'
+import { mergeRomeMapPlaces, ROME_MAP_REFERENCES } from './romeMapReferences'
 
 export function useRomeResults({
   enabled,
@@ -44,7 +44,6 @@ export function useRomeResults({
     )
     const attractions = ticketQuery.data?.attractions ?? []
     const places = placeQuery.data?.attractions ?? []
-    const mapPlaces = mergeRomeMapPlaces(places)
     const orderedAttractionIds = [
       ...new Set([
         ...priorities.map((priority) => priority.attractionId),
@@ -58,15 +57,18 @@ export function useRomeResults({
     const priorityById = new Map(
       priorities.map((priority) => [priority.attractionId, priority]),
     )
-    const placesByAttractionId = new Map<string, typeof mapPlaces>()
-    for (const place of mapPlaces) {
+    const placesByAttractionId = new Map<
+      string,
+      ReturnType<typeof mergeRomeMapPlaces>
+    >()
+    for (const place of mergeRomeMapPlaces(places)) {
       const current = placesByAttractionId.get(place.attractionId) ?? []
       placesByAttractionId.set(place.attractionId, [...current, place])
     }
 
     return {
       attractionById,
-      mapPlaces,
+      mapPlaces: ROME_MAP_REFERENCES,
       orderedAttractionIds,
       placesByAttractionId,
       priorities,
