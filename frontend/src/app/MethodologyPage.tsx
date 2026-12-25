@@ -90,6 +90,28 @@ export function MethodologyPage() {
 
       <section
         className="page-section boundary-section"
+        aria-labelledby="order-title"
+      >
+        <div>
+          <p className="eyebrow">Booking order</p>
+          <h2 id="order-title">The earliest booking target comes first.</h2>
+        </div>
+        <div>
+          <p>
+            Results are ordered by how long before your stay we suggest booking.
+            Places you can visit without a reservation come last. If two targets
+            match, the stricter official rule goes first.
+          </p>
+          <p>
+            Most lead times are our own planning estimates, not official
+            deadlines or sell-out forecasts. &quot;Ticket required&quot; means
+            the official source confirms a ticket but not how early to book it.
+          </p>
+        </div>
+      </section>
+
+      <section
+        className="page-section boundary-section"
         aria-labelledby="boundary-title"
       >
         <div>

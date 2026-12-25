@@ -194,8 +194,10 @@ function ResultsPageContent({
 
       {priorities.length > 0 ? (
         <p className="results-planning-note">
-          Targets use the first day of your travel window. Availability is not
-          confirmed, so check the official source before booking.
+          Earliest booking target first; places you can walk into come last.
+          Targets are planning estimates based on the first day of your travel
+          window. Availability is not confirmed, so check the official source
+          before booking.
         </p>
       ) : null}
 

@@ -662,7 +662,24 @@ describe('ResultsPage', () => {
     expect(screen.getAllByText('Book first')).toHaveLength(3)
     expect(screen.getByText('Book soon')).toBeInTheDocument()
     expect(screen.getAllByText('Can wait')).toHaveLength(3)
-    expect(screen.getAllByText('Check official source')).toHaveLength(3)
+    expect(screen.getAllByText('Ticket required')).toHaveLength(3)
+    expect(screen.queryByText('Check official source')).not.toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole('article')
+        .map((card) => within(card).getByRole('heading').textContent),
+    ).toEqual([
+      'Vatican Museums and Sistine Chapel',
+      'Colosseum, Roman Forum and Palatine Hill',
+      'Borghese Gallery',
+      'Domus Aurea',
+      'Pantheon',
+      "Castel Sant'Angelo",
+      'Capitoline Museums',
+      "St. Peter's Basilica",
+      'Baths of Caracalla',
+      'Trevi Fountain',
+    ])
     expect(screen.queryByText('Verified Rome mapping')).not.toBeInTheDocument()
     expect(screen.queryByText('Official rules')).not.toBeInTheDocument()
     expect(screen.queryByText('Environment')).not.toBeInTheDocument()

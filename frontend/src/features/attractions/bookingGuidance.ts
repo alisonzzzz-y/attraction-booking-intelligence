@@ -13,6 +13,40 @@ const targetDaysBeforeVisit: Record<string, number> = {
   'capitoline-museums': 3,
 }
 
+const COLOSSEUM_ID = 'colosseum-archaeological-park'
+const COLOSSEUM_RELEASE_DAYS = 30
+const DEFAULT_TARGET_DAYS = 14
+
+function targetLeadDays(attractionId: string) {
+  return attractionId === COLOSSEUM_ID
+    ? COLOSSEUM_RELEASE_DAYS
+    : (targetDaysBeforeVisit[attractionId] ?? DEFAULT_TARGET_DAYS)
+}
+
+const priorityRank: Record<RomeBookingPriority['priority'], number> = {
+  BOOK_FIRST: 0,
+  BOOK_SOON: 1,
+  UNKNOWN: 2,
+  CAN_WAIT: 3,
+}
+
+// Every target counts back from the same first stay day, so a longer lead time
+// always means an earlier target. Using lead time rather than the displayed date
+// keeps the order stable once overdue targets have all moved to today.
+// 所有目标都从同一个停留首日倒推，因此提前天数越多，目标日期越早。
+export function orderByBookingTarget(priorities: RomeBookingPriority[]) {
+  return [...priorities].sort((left, right) => {
+    const leftWaits = left.priority === 'CAN_WAIT'
+    const rightWaits = right.priority === 'CAN_WAIT'
+    if (leftWaits !== rightWaits) return leftWaits ? 1 : -1
+    if (leftWaits) return 0
+    return (
+      targetLeadDays(right.attractionId) - targetLeadDays(left.attractionId) ||
+      priorityRank[left.priority] - priorityRank[right.priority]
+    )
+  })
+}
+
 export type BookingGuidance = {
   summary: string
   note: string
@@ -56,8 +90,8 @@ function releaseFor(
   attractionId: string,
   visitDate: string,
 ): BookingGuidance['release'] {
-  if (attractionId === 'colosseum-archaeological-park') {
-    const date = shiftDays(visitDate, -30)
+  if (attractionId === COLOSSEUM_ID) {
+    const date = shiftDays(visitDate, -COLOSSEUM_RELEASE_DAYS)
     return {
       date,
       approximate: false,
@@ -118,10 +152,7 @@ export function bookingGuidance(
   }
 
   const release = releaseFor(priority.attractionId, stayStartDate)
-  const leadDays =
-    priority.attractionId === 'colosseum-archaeological-park'
-      ? 30
-      : (targetDaysBeforeVisit[priority.attractionId] ?? 14)
+  const leadDays = targetLeadDays(priority.attractionId)
   const originalTargetDate = shiftDays(stayStartDate, -leadDays)
   const targetDate = [
     originalTargetDate,
@@ -134,7 +165,7 @@ export function bookingGuidance(
   const caveat =
     'This is a planning target, not a sell-out forecast or an official deadline. Book only after your visit date is released; a missing date does not mean sold out.'
   const basis =
-    priority.attractionId === 'colosseum-archaeological-park'
+    priority.attractionId === COLOSSEUM_ID
       ? 'The official standard ticket window opens 30 days before the visit. Aim to book on the opening date; the exact release time and special admission days must be checked with the operator.'
       : `ABI uses a ${leadDays}-day planning buffer for this attraction. It is a planning rule, not a measured demand prediction.`
   const releaseNote = release?.approximate

@@ -53,7 +53,7 @@ export function priorityCopy(priority: RomeBookingPriority['priority']) {
     case 'CAN_WAIT':
       return 'Can wait'
     default:
-      return 'Check official source'
+      return 'Ticket required'
   }
 }
 

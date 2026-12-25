@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchRomeAttractions } from '../../shared/api/romeAttractions'
 import { fetchRomeBookingPriorities } from '../../shared/api/romeBookingPriorities'
 import { fetchRomePlaces } from '../../shared/api/romePlaces'
+import { orderByBookingTarget } from './bookingGuidance'
 import { mergeRomeMapPlaces } from './romeMapReferences'
 
 export function useRomeResults({
@@ -34,7 +35,9 @@ export function useRomeResults({
   })
 
   return useMemo(() => {
-    const priorities = priorityQuery.data?.priorities ?? []
+    const priorities = orderByBookingTarget(
+      priorityQuery.data?.priorities ?? [],
+    )
     const attractions = ticketQuery.data?.attractions ?? []
     const places = placeQuery.data?.attractions ?? []
     const mapPlaces = mergeRomeMapPlaces(places)

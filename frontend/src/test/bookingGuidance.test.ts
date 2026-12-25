@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   bookingGuidance,
+  orderByBookingTarget,
   romeCalendarDate,
 } from '../features/attractions/bookingGuidance'
 import type { RomeBookingPriority } from '../shared/api/romeBookingPriorities'
@@ -169,5 +170,50 @@ describe('date-aware booking targets', () => {
         /^(Book by \d{1,2} [A-Z][a-z]{2} \d{4}|Sales from \d{1,2} [A-Z][a-z]{2} \d{4}|Walk in|Check official source)$/,
       )
     }
+  })
+})
+
+describe('booking order', () => {
+  const order = (priorities: RomeBookingPriority[]) =>
+    orderByBookingTarget(priorities).map((item) => item.attractionId)
+
+  it('puts the earliest target first and walk-in attractions last', () => {
+    expect(
+      order([
+        attraction('trevi-fountain', 'FREE_GENERAL_ENTRY'),
+        attraction('capitoline-museums'),
+        attraction('domus-aurea', 'TIMED_RESERVATION_REQUIRED'),
+        colosseum,
+        attraction('vatican-museums-sistine-chapel'),
+      ]),
+    ).toEqual([
+      'vatican-museums-sistine-chapel',
+      'colosseum-archaeological-park',
+      'domus-aurea',
+      'capitoline-museums',
+      'trevi-fountain',
+    ])
+  })
+
+  it('breaks equal targets by official priority, then keeps the source order', () => {
+    expect(
+      order([
+        attraction('castel-sant-angelo'),
+        attraction('pantheon'),
+        attraction('unlisted-ticketed-site'),
+        attraction('domus-aurea', 'TIMED_RESERVATION_REQUIRED'),
+      ]),
+    ).toEqual([
+      'domus-aurea',
+      'unlisted-ticketed-site',
+      'castel-sant-angelo',
+      'pantheon',
+    ])
+  })
+
+  it('does not change the list it receives', () => {
+    const priorities = [attraction('pantheon'), colosseum]
+    orderByBookingTarget(priorities)
+    expect(priorities[0].attractionId).toBe('pantheon')
   })
 })
