@@ -538,6 +538,78 @@ describe('ResultsPage', () => {
     ).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('recovers a saved trip when the sleeping backend fails at first', async () => {
+    let tripRequests = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        if (String(input).endsWith('/api/v1/trips/trip-123')) {
+          tripRequests += 1
+          return Promise.resolve(
+            tripRequests === 1
+              ? jsonResponse({}, 503)
+              : jsonResponse(savedTripResponse('trip-123', ['pantheon'])),
+          )
+        }
+        return Promise.resolve(successfulResponseFor(input))
+      }),
+    )
+
+    renderResults('/results?tripId=trip-123')
+    expect(screen.getByText('Loading saved trip...')).toBeInTheDocument()
+    expect(
+      await screen.findByRole(
+        'button',
+        { name: 'Remove Pantheon' },
+        { timeout: 3_000 },
+      ),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(tripRequests).toBe(2)
+  })
+
+  it('says a trip was not found only when the API returns 404', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse({}, 404)))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderResults('/results?tripId=missing')
+    expect(
+      await screen.findByRole('heading', { name: 'Saved trip not found.' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Try again' }),
+    ).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets the user retry a trip that could not be loaded', async () => {
+    const user = userEvent.setup()
+    let failing = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        if (String(input).endsWith('/api/v1/trips/trip-123')) {
+          return Promise.resolve(
+            failing
+              ? jsonResponse({}, 400)
+              : jsonResponse(savedTripResponse('trip-123', ['pantheon'])),
+          )
+        }
+        return Promise.resolve(successfulResponseFor(input))
+      }),
+    )
+
+    renderResults('/results?tripId=trip-123')
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    expect(
+      screen.getByText(/It does not mean your trip was deleted/),
+    ).toBeInTheDocument()
+    failing = false
+    await user.click(retry)
+    expect(
+      await screen.findByRole('button', { name: 'Remove Pantheon' }),
+    ).toBeInTheDocument()
+  })
+
   it('saves selected attractions through the Trip API', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn((input: RequestInfo | URL) => {

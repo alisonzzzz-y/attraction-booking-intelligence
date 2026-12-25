@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AttractionCard } from '../features/attractions/AttractionCard'
 import { AttractionDetailsDialog } from '../features/attractions/AttractionDetailsDialog'
@@ -8,10 +8,11 @@ import { useRomeResults } from '../features/attractions/useRomeResults'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useSavedTrip } from '../features/trips/useSavedTrip'
 import { parseTripQuery, type TripPlan } from '../features/trips/tripDates'
-import type { SavedTrip } from '../shared/api/trips'
+import { TripApiError, type SavedTrip } from '../shared/api/trips'
 
 const INITIAL_VISIBLE_ATTRACTION_COUNT = 10
 const LOAD_MORE_ATTRACTION_COUNT = 8
+const SLOW_TRIP_NOTICE_MS = 5_000
 
 export function ResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -20,27 +21,40 @@ export function ResultsPage() {
   const parsedTrip = parseTripQuery(searchParams)
 
   if (tripId && savedTrip.isPending) {
-    return (
-      <section className="page-section results-section">
-        <div className="result-state" role="status">
-          <strong>Loading saved trip...</strong>
-        </div>
-      </section>
-    )
+    return <SavedTripLoading />
   }
 
   if (tripId && savedTrip.isError) {
+    const notFound =
+      savedTrip.error instanceof TripApiError &&
+      savedTrip.error.failure === 'not-found'
+
     return (
       <section className="page-section results-section">
-        <h1>Saved trip unavailable.</h1>
+        <h1>
+          {notFound
+            ? 'Saved trip not found.'
+            : 'We could not load your trip yet.'}
+        </h1>
         <p className="intro">
-          {savedTrip.error instanceof Error
-            ? savedTrip.error.message
-            : 'The saved trip could not be loaded.'}
+          {notFound
+            ? 'No trip matches this link. Check that the whole link was copied.'
+            : 'This looks like a connection or server problem. It does not mean your trip was deleted.'}
         </p>
-        <Link className="button button-secondary" to="/plan">
-          Plan a Rome stay
-        </Link>
+        <div className="hero-actions">
+          {notFound ? null : (
+            <button
+              className="button button-primary"
+              onClick={() => savedTrip.refetch()}
+              type="button"
+            >
+              Try again
+            </button>
+          )}
+          <Link className="button button-secondary" to="/plan">
+            Plan a Rome stay
+          </Link>
+        </div>
       </section>
     )
   }
@@ -76,6 +90,29 @@ export function ResultsPage() {
       tripId={tripId}
       tripPlan={tripPlan}
     />
+  )
+}
+
+function SavedTripLoading() {
+  const [isSlow, setIsSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_TRIP_NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <section className="page-section results-section">
+      <div className="result-state" role="status">
+        <strong>Loading saved trip...</strong>
+        {isSlow ? (
+          <p>
+            The server may be waking up after a quiet period. This can take up
+            to two minutes, and we will keep trying.
+          </p>
+        ) : null}
+      </div>
+    </section>
   )
 }
 
