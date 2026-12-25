@@ -2680,3 +2680,77 @@ body:has(.results-section) {
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+.day-planner > * + * {
+  margin-top: 0.75rem;
+}
+
+.day-planner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.day-planner .button {
+  min-height: 0;
+  margin-top: 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 6px;
+  color: var(--forest);
+  background: white;
+  font-size: 0.8rem;
+}
+
+.day-planner .button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.day-planner-days {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.day-planner-days ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.day-planner-days li button {
+  padding: 0;
+  border: 0;
+  color: var(--forest);
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.day-planner-days small {
+  display: block;
+  color: var(--muted);
+}
+
+.day-planner-chat {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.day-planner-chat textarea {
+  width: 100%;
+  max-width: 36rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 1rem;
+}

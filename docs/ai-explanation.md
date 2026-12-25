@@ -1,6 +1,6 @@
 # Constrained Rome booking explanations
 
-`GET /api/v1/rome/booking-explanation` explains the existing Rome booking order for one validated stay window. It is not an open chat endpoint and it does not accept a traveller-written prompt.
+`GET /api/v1/rome/booking-explanation` explains the existing Rome booking order for one validated stay window. It does not accept a traveller-written prompt. Day-plan drafts are described below.
 
 ## Safety contract
 
@@ -11,6 +11,17 @@
 5. The server returns only the verified fact package to the model, then asks for a short explanation.
 6. The server rejects a model response containing numbers, URLs, prices, availability, inventory, or sell-out claims. It also rejects a response that names attractions in a different order from the results page. It returns a rule-based template instead.
 7. The results page shows the text under "Why this order", says whether AI or the rules wrote it, and lists the facts. It hides the text when the request fails or the facts are in a different order from the page.
+
+## Day-plan drafts
+
+`POST /api/v1/rome/itinerary-drafts` is the only endpoint that accepts traveller text.
+
+- Without messages, or without a model, the rules draft the plan.
+- The server sends verified facts first, then the traveller's messages as user input. The model has no tools.
+- The model can return only dates, attraction IDs and one request category in a strict JSON format. It cannot return sentences, so it has no field for a price, a link or a new place.
+- The server rejects a plan with a date outside the stay, an unknown attraction, a closed day, a repeated attraction or too many stops in a day.
+- One conversation has at most 6 messages of 300 characters. All visitors together can send 30 chat requests an hour. The monthly token limit also applies.
+- Messages and drafts are not stored or logged. A draft changes the selection only after the traveller confirms.
 
 The response always identifies whether `mode` is `MODEL` or `TEMPLATE_FALLBACK`. A model failure never removes the booking order or turns missing data into a ticket conclusion.
 
@@ -31,7 +42,7 @@ AI_MONTHLY_TOKEN_LIMIT=your_monthly_limit
 
 One accepted explanation is reused for all visitors until the facts change or the server restarts. After a failure, the server waits five minutes before it tries the model again.
 
-Do not set `OPENAI_API_KEY` in Vercel or any `VITE_*` variable. The browser calls the project backend; it never receives the model key. If the key is absent, the endpoint remains available with `TEMPLATE_FALLBACK`.
+Do not set `OPENAI_API_KEY` in Vercel or any `VITE_*` variable. The browser calls the project backend; it never receives the model key. If the key or the monthly limit is absent, the backend still starts and uses the rules.
 
 ## 中文说明
 
@@ -46,6 +57,17 @@ Do not set `OPENAI_API_KEY` in Vercel or any `VITE_*` variable. The browser call
 5. 服务端只把经过验证的事实包返回给模型，然后要求它生成简短解释。
 6. 模型输出只要包含数字、网址、价格、余票、库存或售罄判断，或者景点出现的顺序与结果页不同，服务端就会拒绝该输出，并返回规则化模板说明。
 7. 结果页在 “Why this order” 中显示解释，标明由 AI 还是规则生成，并列出依据。请求失败或顺序与页面不一致时，不显示解释。
+
+## 按天行程草稿
+
+`POST /api/v1/rome/itinerary-drafts` 是唯一接收用户文字的接口。
+
+- 没有消息或没有模型时，由规则生成草稿。
+- 服务端先发送已核对的事实，再把用户消息作为用户输入发送。模型没有工具。
+- 模型只能按严格的 JSON 格式返回日期、景点 ID 和一个问题类别，不能返回句子，因此没有字段可以写价格、链接或新地点。
+- 日期超出停留范围、景点未知、当天闭馆、景点重复或单日景点过多时，服务端拒绝该草稿。
+- 每段对话最多 6 条消息，每条 300 字符。所有访客合计每小时最多 30 次聊天请求，同时受每月用量上限约束。
+- 消息和草稿不存储、不写入日志。用户确认后，草稿才会改变已选景点。
 
 响应会明确标注 `mode` 是 `MODEL` 还是 `TEMPLATE_FALLBACK`。模型失败不会让预约顺序消失，也不会把缺失数据变成票务结论。
 
@@ -66,4 +88,4 @@ AI_MONTHLY_TOKEN_LIMIT=你的每月上限
 
 一条通过检查的解释会供所有访客共用，直到事实变化或服务重启。模型失败后，服务端等待 5 分钟再重试。
 
-不要在 Vercel 或任何 `VITE_*` 变量中设置 `OPENAI_API_KEY`。浏览器只会调用本项目后端，永远不会获得模型密钥。如果未配置该密钥，接口仍可用，但会返回 `TEMPLATE_FALLBACK`。
+不要在 Vercel 或任何 `VITE_*` 变量中设置 `OPENAI_API_KEY`。浏览器只会调用本项目后端，永远不会获得模型密钥。如果未配置密钥或每月上限，后端仍能正常启动，并使用规则生成内容。

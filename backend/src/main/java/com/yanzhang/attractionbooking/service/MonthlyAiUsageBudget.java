@@ -35,6 +35,11 @@ public class MonthlyAiUsageBudget implements AiUsageBudget {
     }
 
     @Override
+    public boolean isConfigured() {
+        return monthlyTokenLimit > 0;
+    }
+
+    @Override
     public boolean reserve(long tokens) {
         if (tokens <= 0 || tokens > monthlyTokenLimit) {
             return false;

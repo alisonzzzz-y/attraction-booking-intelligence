@@ -106,6 +106,7 @@ The following endpoints will be available:
 - Read a saved trip: `GET http://localhost:8080/api/v1/trips/{tripId}`
 - Replace a saved trip: `PUT http://localhost:8080/api/v1/trips/{tripId}`
 - Delete a saved trip: `DELETE http://localhost:8080/api/v1/trips/{tripId}`
+- Draft a day plan: `POST http://localhost:8080/api/v1/rome/itinerary-drafts`
 - Booking-order explanation: `http://localhost:8080/api/v1/rome/booking-explanation?stayStartDate=2026-09-10&stayEndDate=2026-09-12`
 
 The Viator Sandbox adapter remains disabled unless all three local variables below are set intentionally:
@@ -180,6 +181,10 @@ The latest repeatable test results and the constrained-Agent evaluation cases ar
 ## Data accuracy
 
 Ticket evidence in this repository comes from authorised Viator Sandbox requests when the adapter is explicitly enabled, while automated tests use a local stub. Fixture, sandbox, or test-container data must never be described as real-time information. AI may explain structured facts, but it must not invent them.
+
+The results page can also draft a day plan that avoids published closing days. The rules do this without AI. When model mode is configured, travellers can ask for changes in their own words, and the server checks every plan before showing it.
+
+中文说明：结果页可以生成按天行程草稿，并避开已公布的闭馆日，这一步不需要 AI。配置模型后，用户可以用自己的话提出修改，服务端会先检查每份草稿再展示。
 
 The Rome explanation endpoint does not accept an open-ended traveller prompt. When optional model mode is enabled, the server requires the model to call `get_rome_booking_facts`, validates the requested city and dates, then supplies only the deterministic booking-priority facts. Responses that contain prices, availability, URLs, or unsupported detail are rejected and replaced with the template fallback. See [ai-explanation.md](docs/ai-explanation.md).
 

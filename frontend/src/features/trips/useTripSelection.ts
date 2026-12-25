@@ -38,6 +38,13 @@ export function useTripSelection(
     setSaveFeedback('')
   }
 
+  function replaceSelection(attractionIds: string[]) {
+    setFavouriteAttractionIds(attractionIds)
+    setSaveFeedback(
+      'Your selection now matches the draft. Save the trip to keep it.',
+    )
+  }
+
   function saveCurrentTrip() {
     saveTrip.mutate()
   }
@@ -45,6 +52,7 @@ export function useTripSelection(
   return {
     announce: setSaveFeedback,
     favouriteAttractionIds,
+    replaceSelection,
     saveCurrentTrip,
     saveFeedback,
     saveError: saveTrip.error,

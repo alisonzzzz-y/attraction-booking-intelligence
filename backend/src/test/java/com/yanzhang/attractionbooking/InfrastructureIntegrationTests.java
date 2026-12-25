@@ -89,6 +89,27 @@ class InfrastructureIntegrationTests {
     }
 
     @Test
+    void draftsADayPlanWithoutSavingAnything() throws Exception {
+        String body = """
+                {"stayStartDate":"2027-06-20","stayEndDate":"2027-06-25","stopsPerDay":2,
+                 "selectedAttractionIds":["pantheon"],"messages":[%s],"currentDays":[]}
+                """;
+        int tripsBefore = jdbcTemplate.queryForObject("select count(*) from trips", Integer.class);
+
+        var response = sendJson("POST", "/api/v1/rome/itinerary-drafts", body.formatted(""));
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"source\":\"RULES\"", "\"attractionId\":\"pantheon\"");
+        assertThat(jdbcTemplate.queryForObject("select count(*) from trips", Integer.class)).isEqualTo(tripsBefore);
+        assertThat(sendJson(
+                                "POST",
+                                "/api/v1/rome/itinerary-drafts",
+                                body.formatted("\"" + "a".repeat(301) + "\""))
+                        .statusCode())
+                .isEqualTo(400);
+    }
+
+    @Test
     void neverExceedsTheMonthlyModelLimit() {
         YearMonth month = YearMonth.of(2031, 1);
 

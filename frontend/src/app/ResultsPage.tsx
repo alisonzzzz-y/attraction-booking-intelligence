@@ -4,9 +4,13 @@ import { AttractionCard } from '../features/attractions/AttractionCard'
 import { BookingExplanation } from '../features/attractions/BookingExplanation'
 import { AttractionDetailsDialog } from '../features/attractions/AttractionDetailsDialog'
 import { RomeResultsMap } from '../features/attractions/RomeResultsMap'
-import { flexibleDateCopy } from '../features/attractions/resultPresentation'
+import {
+  attractionName,
+  flexibleDateCopy,
+} from '../features/attractions/resultPresentation'
 import { useRomeResults } from '../features/attractions/useRomeResults'
 import { DeleteTrip } from '../features/trips/DeleteTrip'
+import { DayPlanner } from '../features/itinerary/DayPlanner'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useForgetTrip, useSavedTrip } from '../features/trips/useSavedTrip'
 import {
@@ -200,6 +204,7 @@ function ResultsPageContent({
   const {
     announce,
     favouriteAttractionIds,
+    replaceSelection,
     saveCurrentTrip,
     saveFeedback,
     saveError,
@@ -284,6 +289,25 @@ function ResultsPageContent({
       {priorities.length > 0 ? (
         <BookingExplanation
           attractionIds={priorities.map((priority) => priority.attractionId)}
+          stayEndDate={tripPlan.stayEndDate}
+          stayStartDate={tripPlan.stayStartDate}
+        />
+      ) : null}
+
+      {priorities.length > 0 ? (
+        <DayPlanner
+          attractionName={(attractionId) =>
+            attractionName(
+              attractionById.get(attractionId),
+              placesByAttractionId.get(attractionId) ?? [],
+              priorityById.get(attractionId),
+            )
+          }
+          datesAreFixed={tripPlan.dateMode === 'exact'}
+          key={`${tripPlan.stayStartDate}-${tripPlan.stayEndDate}`}
+          onOpenDetails={setDetailAttractionId}
+          onUse={replaceSelection}
+          selectedAttractionIds={favouriteAttractionIds}
           stayEndDate={tripPlan.stayEndDate}
           stayStartDate={tripPlan.stayStartDate}
         />

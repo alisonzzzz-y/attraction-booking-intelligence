@@ -27,6 +27,9 @@ describe('legal pages', () => {
 
     expect(screen.getByText(/we store the city/)).toBeInTheDocument()
     expect(
+      screen.getByText(/the messages you send go to OpenAI/),
+    ).toBeInTheDocument()
+    expect(
       screen.getByText(
         /Anyone who has the trip link can view, change and delete/,
       ),

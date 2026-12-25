@@ -59,6 +59,21 @@
 - `Not available yet`：暂不提供
 - `Live prices, real-time availability and third-party booking links. For now, book through the official website of each attraction.`：实时价格、实时余票和第三方购票链接。目前请通过各景点官网预订。
 
+## 按天行程草稿
+
+- `Day plan`：按天行程
+- `Arrange your selected attractions by day, avoiding their published closing days. A draft does not change your trip.`：把已选景点按天安排，并避开已公布的闭馆日。草稿不会改变你的行程。
+- `Attractions per day`：每天景点数
+- `Draft a day plan` / `Start a new draft`：生成草稿 / 重新生成
+- `Arranged by our rules, without AI.`：由我们的规则安排，没有使用 AI。
+- `Arranged by AI, then checked against published closing days.`：由 AI 安排，并已对照公布的闭馆日检查。
+- `This draft does not check tickets, opening hours, visit length or travel time. Confirm each visit on the official website.`：草稿不检查门票、开放时段、参观时长或路程时间，请在官网逐一确认。
+- `Your messages are sent to OpenAI to arrange the plan, and we do not store them. Do not include personal information.`：你的消息会发送给 OpenAI 用于安排行程，我们不会保存。请不要填写个人信息。
+- `The AI planner could not give a valid plan. The draft above has not changed.`：AI 没有给出有效的安排，上面的草稿没有变化。
+- `Use these attractions`：使用这些景点
+- `Replaces your current selection. The day order is not saved.`：会替换当前已选景点，按天的顺序不会保存。
+- `Choose exact dates to arrange these attractions by day.`：请选择确切日期，再按天安排景点。
+
 ## 结果页、删除行程和找不到页面
 
 - `Why this order`：为什么这样排序

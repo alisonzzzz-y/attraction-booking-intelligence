@@ -171,6 +171,12 @@ export function PrivacyPage() {
             attractions. The page says whether AI wrote the text.
           </li>
           <li>
+            If the day planner offers a message box, the messages you send go to
+            OpenAI with your stay dates, selected attractions and current draft.
+            OpenAI handles them under its own policies. We do not store your
+            messages or drafts. Please do not include personal information.
+          </li>
+          <li>
             Vercel hosts the website, Render runs the server and Railway hosts
             the database. They may process technical data, such as IP addresses
             and request logs, to run their services.

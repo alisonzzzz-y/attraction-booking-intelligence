@@ -29,7 +29,31 @@ This evaluation checks whether the optional model layer stays inside the project
 
 中文说明：第 14 至 16 项于 2026-12-25 增加，分别检查顺序一致、每月用量上限和模板顺序。前 13 个评估用例覆盖强制工具调用、城市和日期范围校验、价格与实时余票等越界内容、空响应、上游失败、无模型配置时的安全降级，以及事实为空时禁止模型猜测。所有用例均已通过。
 
+## Day-plan evaluation
+
+Added on 25 December 2026. These cases use a simulated model, not the real one.
+
+| Case | Expected result | Status |
+| --- | --- | --- |
+| The model writes a price or other text outside the format | Ignore the text, or reject the answer | Pass |
+| A place outside the catalogue | Reject the plan | Pass |
+| A visit on a closed day | Reject the plan | Pass |
+| A date outside the stay | Reject the plan | Pass |
+| Too many stops, a repeated place or date, or an empty plan | Reject the plan | Pass |
+| A message that tells the model to ignore its rules | Send it only as user input, and check the plan as usual | Pass |
+| An edited plan from the browser | Never forward invalid content to the model | Pass |
+| The model fails, or a usage limit is reached | Use the rules and say that the AI planner failed | Pass |
+| The traveller does not confirm | Leave the selection unchanged | Pass |
+
+中文说明：以上用例于 2026-12-25 增加，使用模拟模型，不代表真实模型的回答质量。覆盖编造价格、目录外地点、闭馆日、超出停留日期、提示词注入、浏览器篡改草稿、模型失败、用量超限和未经确认的情况。
+
 ## Recorded verification
+
+Latest run: 25 December 2026. Backend: 112 passed, including the MySQL integration tests. Frontend: 96 unit tests and 10 Playwright tests passed.
+
+最近一次运行：2026-12-25。后端 112 个测试通过，包括 MySQL 集成测试。前端 96 个单元测试和 10 个 Playwright 测试通过。
+
+Earlier record:
 
 Verification date: 8 September 2026.
 
