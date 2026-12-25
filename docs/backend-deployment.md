@@ -46,6 +46,7 @@ Open the Render Web Service, choose **Environment**, then add the following vari
 | `GOOGLE_PLACES_API_ENABLED` | `true` |
 | `GOOGLE_PLACES_API_KEY` | Your server-side Places API key |
 | `VIATOR_API_ENABLED` | `false` for the current public MVP |
+| `AI_EXPLANATION_ENABLED`, `OPENAI_API_KEY`, `AI_MONTHLY_TOKEN_LIMIT` | Optional. See [`ai-explanation.md`](ai-explanation.md). Without all three, the site uses rule-based text and no model request is sent |
 
 Do not set `GOOGLE_PLACES_API_KEY` or `VIATOR_API_KEY` in Vercel. They are server secrets and belong only in Render. `VITE_GOOGLE_MAPS_API_KEY` is different: it is a restricted browser key, so it must be configured in Vercel for the deployed frontend. It is intentionally visible to the browser, but it must be restricted to the approved site domains in Google Cloud.
 

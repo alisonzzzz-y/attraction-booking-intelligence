@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AttractionCard } from '../features/attractions/AttractionCard'
+import { BookingExplanation } from '../features/attractions/BookingExplanation'
 import { AttractionDetailsDialog } from '../features/attractions/AttractionDetailsDialog'
 import { RomeResultsMap } from '../features/attractions/RomeResultsMap'
 import { flexibleDateCopy } from '../features/attractions/resultPresentation'
@@ -269,6 +270,14 @@ function ResultsPageContent({
           window. Availability is not confirmed, so check the official source
           before booking.
         </p>
+      ) : null}
+
+      {priorities.length > 0 ? (
+        <BookingExplanation
+          attractionIds={priorities.map((priority) => priority.attractionId)}
+          stayEndDate={tripPlan.stayEndDate}
+          stayStartDate={tripPlan.stayStartDate}
+        />
       ) : null}
 
       {priorityIsPending ? (

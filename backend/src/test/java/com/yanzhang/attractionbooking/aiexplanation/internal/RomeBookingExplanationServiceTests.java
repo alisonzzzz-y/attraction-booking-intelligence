@@ -14,13 +14,20 @@ import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingPolicy;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialOpeningDays;
 import com.yanzhang.attractionbooking.bookingpriority.RomeBookingPriorityQuery;
+import com.yanzhang.attractionbooking.repository.RomeOfficialBookingEvidenceRepository;
+import com.yanzhang.attractionbooking.service.BookingPriorityCalculator;
 import com.yanzhang.attractionbooking.service.RomeBookingExplanationService;
+import com.yanzhang.attractionbooking.service.RomeBookingPriorityService;
 import com.yanzhang.attractionbooking.service.TemplateBookingExplanation;
 import java.net.URI;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -71,9 +78,78 @@ class RomeBookingExplanationServiceTests {
                 LocalDate.of(2026, 9, 10), LocalDate.of(2026, 9, 12));
 
         assertEquals(BookingExplanation.Mode.TEMPLATE_FALLBACK, explanation.mode());
-        assertTrue(explanation.summary().contains("official guidance requires a timed reservation"));
+        assertEquals("Start with Colosseum, which has the earliest booking target.", explanation.summary());
         assertEquals(1, explanation.facts().size());
         assertEquals("TIMED_RESERVATION_REQUIRED", explanation.facts().getFirst().officialPolicy());
+    }
+
+    @Test
+    void asksTheModelOnceForTheSameFactsAndRestsAfterAFailure() {
+        AtomicInteger calls = new AtomicInteger();
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-25T10:00:00Z"));
+        BookingExplanationModelClient modelClient = facts -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new AiExplanationClientException("temporary failure");
+            }
+            return "Start with Colosseum.";
+        };
+        RomeBookingExplanationService service = new RomeBookingExplanationService(
+                (startDate, endDate) -> List.of(assessment()),
+                new TemplateBookingExplanation(),
+                Optional.of(modelClient),
+                clock);
+
+        assertEquals(BookingExplanation.Mode.TEMPLATE_FALLBACK, explain(service, 10).mode());
+        assertEquals(BookingExplanation.Mode.TEMPLATE_FALLBACK, explain(service, 11).mode());
+        assertEquals(1, calls.get());
+
+        clock.now = clock.now.plusSeconds(301);
+        assertEquals(BookingExplanation.Mode.MODEL, explain(service, 12).mode());
+        assertEquals(BookingExplanation.Mode.MODEL, explain(service, 13).mode());
+        assertEquals(2, calls.get());
+    }
+
+    @Test
+    void describesTheRealCatalogueInTheSameOrderAsTheResultsPage() {
+        RomeBookingExplanationService service = new RomeBookingExplanationService(
+                new RomeBookingPriorityService(
+                        new RomeOfficialBookingEvidenceRepository(), new BookingPriorityCalculator()),
+                new TemplateBookingExplanation(),
+                Optional.empty());
+
+        assertEquals(
+                "Start with Vatican Museums and Sistine Chapel, which has the earliest booking target."
+                        + " Then book Colosseum, Roman Forum and Palatine Hill, followed by Borghese Gallery."
+                        + " Leave St. Peter's Basilica, Baths of Caracalla and Trevi Fountain until last,"
+                        + " because an ordinary visit does not need advance booking.",
+                explain(service, 10).summary());
+    }
+
+    private static BookingExplanation explain(RomeBookingExplanationService service, int day) {
+        return service.explain(LocalDate.of(2026, 9, day), LocalDate.of(2026, 9, 15));
+    }
+
+    private static final class MutableClock extends Clock {
+        private Instant now;
+
+        private MutableClock(Instant now) {
+            this.now = now;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
     }
 
     @Test

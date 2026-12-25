@@ -116,9 +116,9 @@ Part 15 也已完成，见第 4 节。
 
 ### Part 18：将 AI 解释接入结果页
 
-状态：待开始。Part 15 的排序规则已经确定。
+状态：功能已完成（2026-12-25）。公开环境目前使用规则模板。启用模型还需要在 Render 设置密钥和 `AI_MONTHLY_TOKEN_LIMIT`，步骤见 [`ai-explanation.md`](ai-explanation.md)。
 
-问题：`GET /api/v1/rome/booking-explanation` 已经完成，但前端没有调用，用户无法看到。
+原问题：`GET /api/v1/rome/booking-explanation` 已经完成，但前端没有调用，用户无法看到。
 
 范围：
 

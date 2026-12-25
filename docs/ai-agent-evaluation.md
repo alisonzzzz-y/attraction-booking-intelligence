@@ -23,8 +23,11 @@ This evaluation checks whether the optional model layer stays inside the project
 | AGENT-EVAL-11 | The client accepts a boundary-safe model response. | Mark the response as `MODEL` and preserve official facts. | Pass |
 | AGENT-EVAL-12 | The client rejects an unsafe model response. | Return `TEMPLATE_FALLBACK` without losing official facts. | Pass |
 | AGENT-EVAL-13 | The booking-priority query returns no facts. | Stop instead of asking the model to guess. | Pass |
+| AGENT-EVAL-14 | The model names attractions in a different order from the page. | Reject the response. | Pass |
+| AGENT-EVAL-15 | The monthly token limit is reached. | Send no request and use the template. | Pass |
+| AGENT-EVAL-16 | The template describes the real catalogue. | Match the results page order. | Pass |
 
-中文说明：13 个评估用例覆盖强制工具调用、城市和日期范围校验、价格与实时余票等越界内容、空响应、上游失败、无模型配置时的安全降级，以及事实为空时禁止模型猜测。所有用例均已通过。
+中文说明：第 14 至 16 项于 2026-12-25 增加，分别检查顺序一致、每月用量上限和模板顺序。前 13 个评估用例覆盖强制工具调用、城市和日期范围校验、价格与实时余票等越界内容、空响应、上游失败、无模型配置时的安全降级，以及事实为空时禁止模型猜测。所有用例均已通过。
 
 ## Recorded verification
 

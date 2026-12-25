@@ -29,15 +29,24 @@ class RomeBookingPriorityServiceTests {
                     Clock.fixed(Instant.parse("2026-08-22T02:00:00Z"), ZoneOffset.UTC)));
 
     @Test
-    void returnsTenRomeAssessmentsSortedByBookingPriority() {
+    void returnsTenRomeAssessmentsInBookingOrder() {
         List<BookingPriorityAssessment> assessments = service.assess(
                 LocalDate.of(2026, 9, 10), LocalDate.of(2026, 9, 15));
 
         assertEquals(10, assessments.size());
-        assertEquals("colosseum-archaeological-park", assessments.get(0).attractionId());
-        assertEquals(BookingPriority.BOOK_FIRST, assessments.get(0).priority());
-        assertEquals("borghese-gallery", assessments.get(1).attractionId());
-        assertEquals("domus-aurea", assessments.get(2).attractionId());
+        assertEquals(
+                List.of(
+                        "vatican-museums-sistine-chapel",
+                        "colosseum-archaeological-park",
+                        "borghese-gallery",
+                        "domus-aurea",
+                        "castel-sant-angelo",
+                        "pantheon",
+                        "capitoline-museums",
+                        "st-peters-basilica",
+                        "baths-of-caracalla",
+                        "trevi-fountain"),
+                assessments.stream().map(BookingPriorityAssessment::attractionId).toList());
         assertTrue(assessments.stream()
                 .allMatch(assessment -> assessment.officialEvidence().sourceUrl().isAbsolute()));
         assertTrue(assessments.stream()

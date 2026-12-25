@@ -16,6 +16,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -36,6 +37,7 @@ class OpenAiBookingExplanationClientContractTests {
     private final AtomicReference<Scenario> scenario = new AtomicReference<>(Scenario.VALID);
     private final AtomicReference<String> finalSummary =
             new AtomicReference<>("This order follows the supplied official booking facts.");
+    private final RecordingBudget budget = new RecordingBudget();
     private HttpServer server;
 
     @BeforeEach
@@ -113,6 +115,50 @@ class OpenAiBookingExplanationClientContractTests {
     }
 
     @Test
+    void rejectsASummaryThatChangesTheBookingOrder() {
+        finalSummary.set("Start with Pantheon, then book Colosseum.");
+
+        AiExplanationClientException exception =
+                assertThrows(AiExplanationClientException.class, () -> client().explain(facts()));
+
+        assertEquals("The explanation model changed the booking order", exception.getMessage());
+    }
+
+    @Test
+    void sendsNothingWhenTheMonthlyLimitIsReached() {
+        budget.allows = false;
+
+        assertThrows(AiExplanationClientException.class, () -> client().explain(facts()));
+
+        assertEquals(0, requestCount.get());
+    }
+
+    @Test
+    void replacesTheReservationWithTheReportedUsage() {
+        client().explain(facts());
+
+        assertEquals(2, budget.reservations);
+        assertEquals(List.of(321L), budget.settled);
+    }
+
+    private static final class RecordingBudget implements AiUsageBudget {
+        private boolean allows = true;
+        private int reservations;
+        private final List<Long> settled = new ArrayList<>();
+
+        @Override
+        public boolean reserve(long tokens) {
+            reservations++;
+            return allows;
+        }
+
+        @Override
+        public void settle(long reservedTokens, long usedTokens) {
+            settled.add(usedTokens);
+        }
+    }
+
+    @Test
     void rejectsAnEmptyModelAnswer() {
         scenario.set(Scenario.EMPTY_FINAL_RESPONSE);
 
@@ -137,9 +183,12 @@ class OpenAiBookingExplanationClientContractTests {
     private OpenAiBookingExplanationClient client() {
         URI baseUrl = URI.create("http://localhost:" + server.getAddress().getPort() + "/v1");
         return new OpenAiBookingExplanationClient(
-                RestClient.builder(),
-                objectMapper,
-                new AiExplanationProperties(true, baseUrl, "test-server-key", "gpt-5.6", Duration.ofSeconds(2)));
+                new OpenAiResponsesClient(
+                        RestClient.builder(),
+                        new AiExplanationProperties(
+                                true, baseUrl, "test-server-key", "gpt-5.6", Duration.ofSeconds(2)),
+                        budget),
+                objectMapper);
     }
 
     private void handleResponse(HttpExchange exchange) throws IOException {
@@ -183,6 +232,7 @@ class OpenAiBookingExplanationClientContractTests {
         }
         respond(exchange, objectMapper.writeValueAsString(Map.of(
                 "id", "resp_final",
+                "usage", Map.of("total_tokens", 321),
                 "output", List.of(Map.of(
                         "type", "message",
                         "content", List.of(Map.of("type", "output_text", "text", finalSummary.get())))))));
@@ -202,7 +252,17 @@ class OpenAiBookingExplanationClientContractTests {
                         "The operator requires a timed reservation.",
                         "Secure this before lower-priority visits.",
                         "rome-v1",
-                        LocalDate.of(2026, 8, 25))));
+                        LocalDate.of(2026, 8, 25)),
+                        new BookingExplanationFact(
+                                "pantheon",
+                                "Pantheon",
+                                "UNKNOWN",
+                                "CHECK_OFFICIAL_SOURCE",
+                                "TICKET_REQUIRED_TIMING_UNKNOWN",
+                                "A ticket is for a chosen time slot.",
+                                "Check the official ticket page.",
+                                "rome-v1",
+                                LocalDate.of(2026, 8, 25))));
     }
 
     private static void respond(HttpExchange exchange, String body) throws IOException {

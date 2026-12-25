@@ -32,7 +32,7 @@ Booking targets now use four standard formats: `Book by <date>`, `Sales from <da
 | 其他需票且无专门配置的景点 | 提前 14 天 | 暂定通用规划缓冲，明确标注估算 |
 | 普通入场无需预订或免费、外围免费 | 不设置强制订票日期 | 保留普通参观和可选付费项目的区别 |
 
-这些天数是本次按用户要求设定的可调整产品默认值，不是从官方票务页或历史样本统计得到的事实。没有季节、节假日或热门程度的模型。需要时在 `frontend/src/features/attractions/bookingGuidance.ts` 调整并升级规则版本。
+这些天数是本次按用户要求设定的可调整产品默认值，不是从官方票务页或历史样本统计得到的事实。没有季节、节假日或热门程度的模型。需要时同时调整 `BookingPlanningTargets.java` 和 `frontend/src/features/attractions/bookingGuidance.ts`，并升级规则版本。
 
 ## 结果页顺序
 
@@ -41,7 +41,7 @@ Booking targets now use four standard formats: `Book by <date>`, `Sales from <da
 - 提前天数相同时，依次比较官方优先级和后端返回的顺序。
 - `CAN_WAIT` 景点（免费、无需预约或可选付费区域）排在最后。
 - 官方优先级为 `UNKNOWN` 的景点使用标签 `Ticket required`，仍按提前天数排序。
-- 排序只在前端进行，不改变后端返回的官方优先级、置信度和依据。
+- 后端按同一规则返回景点，并通过 `planningLeadDays` 提供提前天数。前端保留一份相同的数值，只用于等待后端期间的初始排列。排序不改变官方优先级、置信度和依据。
 
 当前顺序为：梵蒂冈博物馆、斗兽场、博尔盖塞美术馆、金宫、圣天使堡、万神殿、卡比托利欧博物馆，然后是圣彼得大教堂、卡拉卡拉浴场和特莱维喷泉。
 

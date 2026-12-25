@@ -18,10 +18,15 @@ class AiExplanationConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "ai-explanation", name = "enabled", havingValue = "true")
+    OpenAiResponsesClient openAiResponsesClient(
+            RestClient.Builder restClientBuilder, AiExplanationProperties properties, AiUsageBudget budget) {
+        return new OpenAiResponsesClient(restClientBuilder, properties, budget);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "ai-explanation", name = "enabled", havingValue = "true")
     BookingExplanationModelClient bookingExplanationModelClient(
-            RestClient.Builder restClientBuilder,
-            ObjectMapper objectMapper,
-            AiExplanationProperties properties) {
-        return new OpenAiBookingExplanationClient(restClientBuilder, objectMapper, properties);
+            OpenAiResponsesClient responses, ObjectMapper objectMapper) {
+        return new OpenAiBookingExplanationClient(responses, objectMapper);
     }
 }

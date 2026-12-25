@@ -1,5 +1,6 @@
 package com.yanzhang.attractionbooking.controller;
 
+import com.yanzhang.attractionbooking.bookingpriority.BookingPlanningTargets;
 import com.yanzhang.attractionbooking.bookingpriority.BookingPriorityAssessment;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialAttractionDetails;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
@@ -50,6 +51,7 @@ public class RomeBookingPriorityController {
             String priority,
             String confidence,
             String timing,
+            Integer planningLeadDays,
             String action,
             String explanation,
             OfficialEvidenceView officialEvidence,
@@ -64,12 +66,18 @@ public class RomeBookingPriorityController {
                     assessment.priority().name(),
                     assessment.confidence().name(),
                     assessment.timing().name(),
+                    leadDaysOrNull(assessment),
                     assessment.action(),
                     assessment.explanation(),
                     OfficialEvidenceView.from(assessment.officialEvidence(), stayStartDate, stayEndDate),
                     assessment.ruleVersion(),
                     assessment.calculatedAt());
         }
+    }
+
+    private static Integer leadDaysOrNull(BookingPriorityAssessment assessment) {
+        var leadDays = BookingPlanningTargets.leadDays(assessment);
+        return leadDays.isPresent() ? leadDays.getAsInt() : null;
     }
 
     record OfficialEvidenceView(

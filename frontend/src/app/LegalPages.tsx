@@ -163,6 +163,12 @@ export function PrivacyPage() {
             the <GooglePrivacyLink />.
           </li>
           <li>
+            An AI model from OpenAI may write the short &quot;Why this
+            order&quot; text. It receives the stay dates and our checked
+            official facts. It does not receive your trip link or selected
+            attractions. The page says whether AI wrote the text.
+          </li>
+          <li>
             Vercel hosts the website, Render runs the server and Railway hosts
             the database. They may process technical data, such as IP addresses
             and request logs, to run their services.

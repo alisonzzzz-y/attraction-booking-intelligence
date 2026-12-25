@@ -448,6 +448,45 @@ function savedTripResponse(
   }
 }
 
+const bookingOrderNames = [
+  ['vatican-museums-sistine-chapel', 'Vatican Museums and Sistine Chapel'],
+  ['colosseum-archaeological-park', 'Colosseum, Roman Forum and Palatine Hill'],
+  ['borghese-gallery', 'Borghese Gallery'],
+  ['domus-aurea', 'Domus Aurea'],
+  ['castel-sant-angelo', "Castel Sant'Angelo"],
+  ['pantheon', 'Pantheon'],
+  ['capitoline-museums', 'Capitoline Museums'],
+  ['st-peters-basilica', "St. Peter's Basilica"],
+  ['baths-of-caracalla', 'Baths of Caracalla'],
+  ['trevi-fountain', 'Trevi Fountain'],
+]
+
+function stubWithExplanation(
+  mode: 'MODEL' | 'TEMPLATE_FALLBACK',
+  order = bookingOrderNames,
+) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: RequestInfo | URL) =>
+      Promise.resolve(
+        String(input).includes('/booking-explanation?')
+          ? jsonResponse({
+              mode,
+              summary: 'Start with the Vatican Museums.',
+              facts: order.map(([attractionId, attractionName]) => ({
+                attractionId,
+                attractionName,
+                factualBasis: `Checked rule for ${attractionName}.`,
+                checkedOn: '2026-12-22',
+              })),
+              boundaryNotice: 'No live availability.',
+            })
+          : successfulResponseFor(input),
+      ),
+    ),
+  )
+}
+
 function responseWithAdditionalAttractions(input: RequestInfo | URL) {
   const url = String(input)
 
@@ -1537,6 +1576,71 @@ describe('ResultsPage', () => {
     expect(await screen.findByText('Sales from 20 Jun 2027')).toBeVisible()
     expect(screen.getByText('Book by 21 May 2027')).toBeVisible()
     expect(screen.getAllByText('Book by 13 Jul 2027')).toHaveLength(2)
+  })
+
+  it.each([
+    ['MODEL', 'Written by AI from our checked official facts.'],
+    ['TEMPLATE_FALLBACK', 'Generated from our booking rules, without AI.'],
+  ] as const)(
+    'labels where the explanation came from: %s',
+    async (mode, label) => {
+      const user = userEvent.setup()
+      stubWithExplanation(mode)
+      renderResults()
+
+      const explanation = await screen.findByRole('region', {
+        name: 'Why this order',
+      })
+      expect(explanation).toHaveTextContent('Start with the Vatican Museums.')
+      expect(explanation).toHaveTextContent(label)
+      await user.click(within(explanation).getByText('See the facts behind it'))
+      expect(
+        within(explanation)
+          .getAllByRole('listitem')
+          .map((item) => within(item).getByText(/:$/).textContent),
+      ).toEqual(
+        screen
+          .getAllByRole('article')
+          .map((card) => `${within(card).getByRole('heading').textContent}:`),
+      )
+    },
+  )
+
+  it('hides an explanation that describes a different order', async () => {
+    stubWithExplanation('MODEL', [...bookingOrderNames].reverse())
+    renderResults()
+
+    await screen.findByText('10 attractions in booking order')
+    await waitFor(() =>
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(([input]) =>
+            String(input).includes('/booking-explanation?'),
+          ),
+      ).toBe(true),
+    )
+    expect(screen.queryByText('Why this order')).not.toBeInTheDocument()
+  })
+
+  it('keeps the booking order when the explanation fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          String(input).includes('/booking-explanation?')
+            ? jsonResponse({}, 503)
+            : successfulResponseFor(input),
+        ),
+      ),
+    )
+    renderResults()
+
+    expect(
+      await screen.findByText('10 attractions in booking order'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Why this order')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows closing days within the stay and flags an old official check', async () => {

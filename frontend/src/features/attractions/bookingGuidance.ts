@@ -3,7 +3,10 @@ import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities
 export const PLANNING_RULE_VERSION = 'rome-planning-targets-v2'
 
 // Product planning buffers, not observed sell-out times or official deadlines.
-// 产品规划缓冲天数，不是历史售罄预测或官方截止日期。
+// The backend sends the same values as planningLeadDays, and its value wins.
+// This copy orders the list before the backend answers; keep it in step with
+// BookingPlanningTargets.java.
+// 产品规划缓冲天数，不是历史售罄预测或官方截止日期。以后端返回值为准。
 const targetDaysBeforeVisit: Record<string, number> = {
   'vatican-museums-sistine-chapel': 60,
   'borghese-gallery': 30,
@@ -17,7 +20,11 @@ const COLOSSEUM_ID = 'colosseum-archaeological-park'
 const COLOSSEUM_RELEASE_DAYS = 30
 const DEFAULT_TARGET_DAYS = 14
 
-function targetLeadDays(attractionId: string) {
+function targetLeadDays({
+  attractionId,
+  planningLeadDays,
+}: Pick<RomeBookingPriority, 'attractionId' | 'planningLeadDays'>) {
+  if (planningLeadDays != null) return planningLeadDays
   return attractionId === COLOSSEUM_ID
     ? COLOSSEUM_RELEASE_DAYS
     : (targetDaysBeforeVisit[attractionId] ?? DEFAULT_TARGET_DAYS)
@@ -41,7 +48,7 @@ export function orderByBookingTarget(priorities: RomeBookingPriority[]) {
     if (leftWaits !== rightWaits) return leftWaits ? 1 : -1
     if (leftWaits) return 0
     return (
-      targetLeadDays(right.attractionId) - targetLeadDays(left.attractionId) ||
+      targetLeadDays(right) - targetLeadDays(left) ||
       priorityRank[left.priority] - priorityRank[right.priority]
     )
   })
@@ -173,7 +180,7 @@ export function bookingGuidance(
   }
 
   const release = releaseFor(priority.attractionId, stayStartDate)
-  const leadDays = targetLeadDays(priority.attractionId)
+  const leadDays = targetLeadDays(priority)
   const originalTargetDate = shiftDays(stayStartDate, -leadDays)
   const targetDate = [
     originalTargetDate,

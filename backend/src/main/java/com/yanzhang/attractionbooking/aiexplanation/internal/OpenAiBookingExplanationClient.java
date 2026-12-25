@@ -1,20 +1,14 @@
 package com.yanzhang.attractionbooking.aiexplanation.internal;
 
+import com.yanzhang.attractionbooking.aiexplanation.BookingExplanationFact;
 import com.yanzhang.attractionbooking.service.BookingExplanationFacts;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.http.HttpClient;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestClientResponseException;
 
 /**
  * A deliberately narrow Responses API client. The model must call the single booking-facts tool
@@ -32,67 +26,39 @@ final class OpenAiBookingExplanationClient implements BookingExplanationModelCli
             get_rome_booking_facts, and you must call it before answering. Treat its returned
             fields as the only facts. Do not use web search or outside knowledge. Do not generate
             or infer prices, ticket availability, capacity, sell-out dates, booking rules, or
-            priorities. After the tool result, write one plain-English sentence of at most 25 words
-            that only says the order follows the supplied official booking facts. Do not include
-            numbers, dates, URLs, or attraction names.
+            priorities. The facts are already in booking order. After the tool result, write two or
+            three short plain-English sentences, at most 60 words in total, that tell the traveller
+            what to book first and which places can wait. Mention attractions only by the exact
+            names supplied, and only in the supplied order. Do not include digits, dates, or URLs.
             """;
 
-    private final RestClient restClient;
-    private final ObjectMapper objectMapper;
-    private final AiExplanationProperties properties;
+    private static final int MAX_OUTPUT_TOKENS = 800;
 
-    OpenAiBookingExplanationClient(
-            RestClient.Builder builder, ObjectMapper objectMapper, AiExplanationProperties properties) {
-        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(properties.responseTimeout()).build());
-        requestFactory.setReadTimeout(properties.responseTimeout());
-        this.restClient = builder.baseUrl(properties.baseUrl().toString())
-                .requestFactory(requestFactory)
-                .defaultHeaders(headers -> headers.setBearerAuth(properties.requiredApiKey()))
-                .build();
+    private final OpenAiResponsesClient responses;
+    private final ObjectMapper objectMapper;
+
+    OpenAiBookingExplanationClient(OpenAiResponsesClient responses, ObjectMapper objectMapper) {
+        this.responses = responses;
         this.objectMapper = objectMapper;
-        this.properties = properties;
     }
 
     @Override
     public String explain(BookingExplanationFacts facts) {
-        JsonNode firstResponse = create(firstRequest(facts));
+        JsonNode firstResponse = responses.create(firstRequest(facts), MAX_OUTPUT_TOKENS);
         ToolCall toolCall = requiredBookingFactsToolCall(firstResponse, facts);
-        JsonNode finalResponse = create(finalRequest(firstResponse, toolCall, facts));
-        return validatedSummary(finalResponse);
-    }
-
-    private JsonNode create(Map<String, Object> request) {
-        try {
-            JsonNode response = restClient.post()
-                    .uri("/responses")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(request)
-                    .retrieve()
-                    .body(JsonNode.class);
-            if (response == null) {
-                throw new AiExplanationClientException("The explanation model returned an empty response");
-            }
-            return response;
-        } catch (RestClientResponseException | ResourceAccessException exception) {
-            throw new AiExplanationClientException("The explanation model is temporarily unavailable");
-        } catch (RestClientException exception) {
-            throw new AiExplanationClientException("The explanation model returned an invalid response");
-        }
+        JsonNode finalResponse = responses.create(finalRequest(firstResponse, toolCall, facts), MAX_OUTPUT_TOKENS);
+        return validatedSummary(finalResponse, facts);
     }
 
     private Map<String, Object> firstRequest(BookingExplanationFacts facts) {
         return Map.of(
-                "model", properties.model(),
                 "instructions", INSTRUCTIONS,
                 "input", "Explain the booking order for Rome from " + facts.stayStartDate()
                         + " to " + facts.stayEndDate() + ".",
                 "tools", List.of(bookingFactsTool()),
                 "tool_choice", "required",
                 "parallel_tool_calls", false,
-                "max_output_tokens", 160,
-                "include", List.of("reasoning.encrypted_content"),
-                "store", false);
+                "include", List.of("reasoning.encrypted_content"));
     }
 
     private Map<String, Object> finalRequest(
@@ -109,13 +75,10 @@ final class OpenAiBookingExplanationClient implements BookingExplanationModelCli
         input.add(Map.of("type", "function_call_output", "call_id", toolCall.callId(),
                 "output", serialiseFacts(facts)));
         return Map.of(
-                "model", properties.model(),
                 "instructions", INSTRUCTIONS,
                 "input", input,
                 "tools", List.of(bookingFactsTool()),
-                "tool_choice", "none",
-                "max_output_tokens", 120,
-                "store", false);
+                "tool_choice", "none");
     }
 
     private ToolCall requiredBookingFactsToolCall(JsonNode response, BookingExplanationFacts expectedFacts) {
@@ -153,19 +116,32 @@ final class OpenAiBookingExplanationClient implements BookingExplanationModelCli
         }
     }
 
-    private String validatedSummary(JsonNode response) {
-        String text = response.path("output").findValues("content").stream()
-                .flatMap(content -> java.util.stream.StreamSupport.stream(content.spliterator(), false))
-                .filter(item -> "output_text".equals(item.path("type").asText()))
-                .map(item -> item.path("text").asText())
-                .filter(value -> !value.isBlank())
-                .findFirst()
-                .orElseThrow(() -> new AiExplanationClientException("The explanation model returned no text"));
-        String normalised = text.replaceAll("\\s+", " ").trim();
-        if (normalised.length() > 280 || FORBIDDEN_MODEL_DETAIL.matcher(normalised).find()) {
+    private String validatedSummary(JsonNode response, BookingExplanationFacts facts) {
+        String normalised = OpenAiResponsesClient.outputText(response).replaceAll("\\s+", " ").trim();
+        if (normalised.length() > 480 || FORBIDDEN_MODEL_DETAIL.matcher(normalised).find()) {
             throw new AiExplanationClientException("The explanation model exceeded the booking-fact boundary");
         }
+        requireBookingOrder(normalised, facts);
         return normalised;
+    }
+
+    /** The text must not suggest a different order from the one on the page. */
+    private static void requireBookingOrder(String summary, BookingExplanationFacts facts) {
+        int previousPosition = -1;
+        for (BookingExplanationFact fact : facts.facts()) {
+            int position = summary.indexOf(fact.attractionName());
+            if (position < 0) {
+                continue;
+            }
+            if (position < previousPosition) {
+                throw new AiExplanationClientException("The explanation model changed the booking order");
+            }
+            previousPosition = position;
+        }
+        String firstName = facts.facts().getFirst().attractionName();
+        if (previousPosition >= 0 && !summary.contains(firstName)) {
+            throw new AiExplanationClientException("The explanation model skipped the first booking");
+        }
     }
 
     private String serialiseFacts(BookingExplanationFacts facts) {

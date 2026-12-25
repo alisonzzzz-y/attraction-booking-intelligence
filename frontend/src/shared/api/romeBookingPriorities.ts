@@ -44,6 +44,8 @@ const bookingPrioritySchema = z.object({
     'AFTER_HIGHER_PRIORITY_TICKETS',
     'CHECK_OFFICIAL_SOURCE',
   ]),
+  // Absent from older backends; null when no advance booking is needed.
+  planningLeadDays: z.number().int().nonnegative().nullish(),
   action: z.string().min(1),
   explanation: z.string().min(1),
   officialEvidence: officialEvidenceSchema,

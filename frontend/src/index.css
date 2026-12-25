@@ -2668,3 +2668,16 @@ body:has(.results-section) {
     transition-duration: 0.01ms !important;
   }
 }
+
+.booking-explanation details {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.booking-explanation summary {
+  cursor: pointer;
+}
+
+.booking-explanation li strong {
+  display: inline;
+}

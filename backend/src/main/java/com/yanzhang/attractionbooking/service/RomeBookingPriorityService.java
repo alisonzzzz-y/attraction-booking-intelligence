@@ -1,11 +1,11 @@
 package com.yanzhang.attractionbooking.service;
 
+import com.yanzhang.attractionbooking.bookingpriority.BookingPlanningTargets;
 import com.yanzhang.attractionbooking.bookingpriority.BookingPriorityAssessment;
 import com.yanzhang.attractionbooking.bookingpriority.RomeBookingPriorityQuery;
 import com.yanzhang.attractionbooking.repository.RomeOfficialBookingEvidenceRepository;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +29,7 @@ public class RomeBookingPriorityService implements RomeBookingPriorityQuery {
         validate(stayStartDate, stayEndDate);
         return repository.findAll().stream()
                 .map(calculator::assess)
-                .sorted(Comparator.comparingInt(assessment -> assessment.priority().ordinal()))
+                .sorted(BookingPlanningTargets.BOOKING_ORDER)
                 .toList();
     }
 

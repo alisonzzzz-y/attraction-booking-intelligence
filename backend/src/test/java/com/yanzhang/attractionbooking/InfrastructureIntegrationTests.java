@@ -3,11 +3,13 @@ package com.yanzhang.attractionbooking;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yanzhang.attractionbooking.repository.AiUsageRepository;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +34,9 @@ class InfrastructureIntegrationTests {
     @Autowired
     JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    AiUsageRepository aiUsageRepository;
+
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
     @LocalServerPort
@@ -43,7 +48,8 @@ class InfrastructureIntegrationTests {
                 "select count(*) from flyway_schema_history where success = true",
                 Integer.class);
 
-        assertThat(migrationCount).isEqualTo(2);
+        assertThat(migrationCount).isEqualTo(3);
+        assertThat(tableExists("ai_usage_monthly")).isEqualTo(1);
         assertThat(tableExists("trips")).isEqualTo(1);
         assertThat(tableExists("saved_attractions")).isEqualTo(1);
     }
@@ -74,6 +80,19 @@ class InfrastructureIntegrationTests {
         assertThat(jdbcTemplate.queryForObject("select count(*) from trips", Integer.class)).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject("select count(*) from saved_attractions", Integer.class))
                 .isEqualTo(2);
+    }
+
+    @Test
+    void neverExceedsTheMonthlyModelLimit() {
+        YearMonth month = YearMonth.of(2031, 1);
+
+        assertThat(aiUsageRepository.addWithinLimit(month, 600, 1000)).isTrue();
+        assertThat(aiUsageRepository.addWithinLimit(month, 600, 1000)).isFalse();
+        aiUsageRepository.adjust(month, -400);
+        assertThat(aiUsageRepository.addWithinLimit(month, 600, 1000)).isTrue();
+        assertThat(jdbcTemplate.queryForObject(
+                        "select tokens from ai_usage_monthly where usage_month = '2031-01'", Long.class))
+                .isEqualTo(800);
     }
 
     @Test
