@@ -52,6 +52,12 @@ function priority(
       policy,
       factualBasis: `Verified official booking rule for ${attractionName}.`,
       details: { overview: `Official introduction to ${attractionName}.` },
+      openingDays: {
+        summary: 'Open Tuesday to Sunday.',
+        closedDuringStay: ['2026-09-11'],
+        sourceUrl: `https://official.example/${attractionId}/hours`,
+        checkedOn: '2026-08-21',
+      },
       sourceUrl: `https://official.example/${attractionId}`,
       bookingUrl: `https://booking.example/${attractionId}`,
       checkedOn: '2026-08-21',
@@ -95,6 +101,13 @@ const priorityResponse = {
       'ADVANCE_BOOKING_RECOMMENDED',
     ),
     priority(
+      'castel-sant-angelo',
+      "Castel Sant'Angelo",
+      'BOOK_SOON',
+      'BEFORE_FINALISING_DAILY_PLAN',
+      'ADVANCE_BOOKING_RECOMMENDED',
+    ),
+    priority(
       'st-peters-basilica',
       "St. Peter's Basilica",
       'CAN_WAIT',
@@ -125,13 +138,6 @@ const priorityResponse = {
     priority(
       'pantheon',
       'Pantheon',
-      'UNKNOWN',
-      'CHECK_OFFICIAL_SOURCE',
-      'TICKET_REQUIRED_TIMING_UNKNOWN',
-    ),
-    priority(
-      'castel-sant-angelo',
-      "Castel Sant'Angelo",
       'UNKNOWN',
       'CHECK_OFFICIAL_SOURCE',
       'TICKET_REQUIRED_TIMING_UNKNOWN',
@@ -823,9 +829,9 @@ describe('ResultsPage', () => {
       await screen.findByText('10 attractions in booking order'),
     ).toBeInTheDocument()
     expect(screen.getAllByText('Book first')).toHaveLength(3)
-    expect(screen.getByText('Book soon')).toBeInTheDocument()
+    expect(screen.getAllByText('Book soon')).toHaveLength(2)
     expect(screen.getAllByText('Can wait')).toHaveLength(3)
-    expect(screen.getAllByText('Ticket required')).toHaveLength(3)
+    expect(screen.getAllByText('Ticket required')).toHaveLength(2)
     expect(screen.queryByText('Check official source')).not.toBeInTheDocument()
     expect(
       screen
@@ -836,8 +842,8 @@ describe('ResultsPage', () => {
       'Colosseum, Roman Forum and Palatine Hill',
       'Borghese Gallery',
       'Domus Aurea',
-      'Pantheon',
       "Castel Sant'Angelo",
+      'Pantheon',
       'Capitoline Museums',
       "St. Peter's Basilica",
       'Baths of Caracalla',
@@ -1531,6 +1537,41 @@ describe('ResultsPage', () => {
     expect(await screen.findByText('Sales from 20 Jun 2027')).toBeVisible()
     expect(screen.getByText('Book by 21 May 2027')).toBeVisible()
     expect(screen.getAllByText('Book by 13 Jul 2027')).toHaveLength(2)
+  })
+
+  it('shows closing days within the stay and flags an old official check', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(successfulResponseFor(input)),
+      ),
+    )
+
+    renderResults()
+    await screen.findByText('10 attractions in booking order')
+    await user.click(
+      screen.getByRole('button', { name: 'View details for Pantheon' }),
+    )
+    const openingDays = await screen.findByRole('region', {
+      name: 'Opening days',
+    })
+    expect(openingDays).toHaveTextContent(
+      'Closed during your stay: 11 Sept 2026',
+    )
+    expect(
+      within(openingDays).getByRole('link', { name: /checked 21 Aug 2026/ }),
+    ).toHaveAttribute('href', 'https://official.example/pantheon/hours')
+    expect(screen.queryByText(/more than 90 days ago/)).not.toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Close details for Pantheon' }),
+    )
+    vi.setSystemTime(new Date('2026-11-20T10:00:00Z'))
+    await user.click(
+      screen.getByRole('button', { name: 'View details for Pantheon' }),
+    )
+    expect(await screen.findByText(/more than 90 days ago/)).toBeInTheDocument()
   })
 
   it('does not request evidence without a complete Rome query', () => {

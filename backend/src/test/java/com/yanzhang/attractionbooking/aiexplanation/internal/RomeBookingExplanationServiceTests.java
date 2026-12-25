@@ -12,6 +12,7 @@ import com.yanzhang.attractionbooking.bookingpriority.BookingTiming;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialAttractionDetails;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingPolicy;
+import com.yanzhang.attractionbooking.bookingpriority.OfficialOpeningDays;
 import com.yanzhang.attractionbooking.bookingpriority.RomeBookingPriorityQuery;
 import com.yanzhang.attractionbooking.service.RomeBookingExplanationService;
 import com.yanzhang.attractionbooking.service.TemplateBookingExplanation;
@@ -19,6 +20,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -100,6 +102,14 @@ class RomeBookingExplanationServiceTests {
                 OfficialBookingPolicy.TIMED_RESERVATION_REQUIRED,
                 "The official operator requires a timed reservation.",
                 details,
+                new OfficialOpeningDays(
+                        "Open every day.",
+                        Set.of(),
+                        OfficialOpeningDays.SundayRule.SAME_AS_OTHER_WEEKS,
+                        Set.of(),
+                        Set.of(),
+                        URI.create("https://example.test/hours"),
+                        LocalDate.of(2026, 8, 25)),
                 URI.create("https://example.test/source"),
                 URI.create("https://example.test/book"),
                 LocalDate.of(2026, 8, 25));

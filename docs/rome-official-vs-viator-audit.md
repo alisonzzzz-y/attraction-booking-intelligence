@@ -1,7 +1,7 @@
 # Rome Official Ticket Audit / 罗马官方票务核对
 
-状态：官方来源、购票入口与 Viator Sandbox 候选核对 v0.5
-核对日期：2026-08-25
+状态：官方来源、购票入口与 Viator Sandbox 候选核对 v0.6
+核对日期：2026-08-25；官方规则和闭馆日于 2026-12-25 重新核对，见第 2.2 节
 范围：Rome MVP 首批 10 项景点
 
 ## 1. 核对目的
@@ -47,6 +47,46 @@ The application now keeps an official evidence page separate from the booking bu
 Some official systems use a shared portal rather than a page for one attraction. For those entries, the button opens the verified official ticket system, and the visitor still selects the attraction there.
 
 部分官方系统使用的是共享售票门户，而不是单个景点的固定页面。对于这些入口，按钮会打开已核验的官方票务系统，用户仍需在门户内选择对应景点。
+
+## 2.2 重新核对记录（2026-12-25）
+
+本节取代第 2.1 节中的来源和购票入口。应用中的每个景点单独记录核对日期。
+
+核对方式分两种：
+
+- **直接读取**：当天打开官方页面，核对日期为 2026-12-25。
+- **存档**：斗兽场、国家博物馆管理局和博尔盖塞的网站从本机连接超时，因此读取公共网页存档中的官方原文，核对日期使用存档日期，不写成当天。
+
+| 景点 | 核对日期与方式 | 预约规则 | 固定闭馆日 | 来源 |
+| --- | --- | --- | --- | --- |
+| 斗兽场、古罗马广场和帕拉蒂尼山 | 2026-12-22，存档 | 必须预约时段，参观前 30 天开售 | 1 月 1 日、12 月 25 日 | [官方开放时间与票务页](https://colosseo.it/en/opening-times-and-tickets/) |
+| 博尔盖塞美术馆 | 2026-11-24，存档 | 所有访客都需要指定日期和时段的门票，参观最长两小时 | 周一、1 月 1 日、12 月 25 日 | [官方参观页](https://galleriaborghese.cultura.gov.it/en/visita/) |
+| 金宫 | 2026-12-22，存档 | 按固定时段安排参观 | 周一至周四、每月第一个周日、1 月 1 日、12 月 25 日 | [官方开放时间与票务页](https://colosseo.it/en/opening-times-and-tickets/) |
+| 卡比托利欧博物馆 | 2026-12-25，直接读取 | 可当天购票，官网强烈建议在线购买 | 5 月 1 日、12 月 25 日 | [票务页](https://www.museicapitolini.org/en/biglietti-e-prenotazioni/tickets-and-videoguides)、[开放时间](https://www.museicapitolini.org/en/informazioni_pratiche/orari_e_indirizzi) |
+| 圣彼得大教堂 | 2026-12-25，直接读取 | 普通入场免费，付费预约可选 | 未公布每周闭馆日 | [官方 FAQ](https://www.basilicasanpietro.va/en/faq/is-it-possible-to-book-entrance-to-st-peter-s-basilica)、[开放时间](https://www.basilicasanpietro.va/en/opening-hours) |
+| 卡拉卡拉浴场 | 2026-12-25，直接读取 | 可在线或现场购票，页面没有要求普通参观预约 | 周一、12 月 25 日 | [罗马考古监管局](https://soprintendenzaspecialeroma.it/luoghi/terme-di-caracalla/) |
+| 特莱维喷泉 | 2026-12-25，直接读取 | 外围免费，非罗马居民进入内部区域需购票 | 内部区域每天开放，部分周一时间有变 | [官方许愿池网站](https://fontanaditrevi.roma.it/) |
+| 梵蒂冈博物馆和西斯廷教堂 | 2026-12-25，直接读取 | 需要门票，官网提供在线预约，但没有建议提前多久 | 周日（多数月份的最后一个周日除外）和梵蒂冈节日 | [票价页](https://www.museivaticani.va/content/museivaticani/en/organizza-visita/tariffe-e-biglietti.html)、[开放日历](https://www.museivaticani.va/content/museivaticani/en/info/orari-musei-vaticani.html) |
+| 万神殿 | 2026-10-29，存档 | 门票对应所选时段，前一月中旬开售，没有免排队入场 | 1 月 1 日、12 月 25 日 | [官方页面](https://direzionemuseiroma.cultura.gov.it/en/pantheon/) |
+| 圣天使堡 | 2026-12-18，存档 | 官方建议每天都提前预订，周末和节假日尤其如此 | 周一、1 月 1 日、12 月 25 日 | [官方页面（意大利语）](https://direzionemuseiroma.cultura.gov.it/museo-nazionale-di-castel-santangelo/) |
+
+与 8 月相比的变化：
+
+1. 圣天使堡从 `UNKNOWN` 改为 `BOOK_SOON`，因为官方明确建议提前预订。
+2. 梵蒂冈和万神殿仍为 `UNKNOWN`。两者都没有给出提前预订的建议。
+3. 博尔盖塞的旧网址 `galleriaborghese.it` 已跳转到文化部网站，购票入口改为 Musei Italiani 平台。
+4. 万神殿、圣天使堡和卡拉卡拉浴场的按钮改为官方页面链接的景点专用购票页，不再打开平台首页。
+5. 万神殿全价票从 2026 年 7 月 1 日起为 €7。应用不展示官方票价，这里只作记录。
+
+没有写入应用的内容：
+
+- 圣天使堡在 2026 年每月第一个周一下午特别开放。应用仍把周一当作闭馆日，因为这是限期安排。
+- 罢工、施工、宗教活动和临时闭馆。应用提示用户以官网为准。
+- 每天的开放时刻。多数景点按季节调整，应用只使用开放日。
+
+梵蒂冈的闭馆日历公布到 2027 年底。2027 年以后的日期只按固定节日和周日规则计算，需要在新日历公布后更新。
+
+核对周期为 90 天。超过 90 天未核对的规则会在景点详情中提示用户。
 
 ## 3. 发现的主要差异
 

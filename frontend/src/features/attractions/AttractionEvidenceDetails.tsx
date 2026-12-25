@@ -2,7 +2,11 @@ import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import type { RomePlace } from '../../shared/api/romePlaces'
 import { AttractionPhotoGallery } from './AttractionPhotoGallery'
-import { bookingGuidance } from './bookingGuidance'
+import {
+  bookingGuidance,
+  formatPlanningDate,
+  needsRecheck,
+} from './bookingGuidance'
 import { romeAttractionOverview } from './romeAttractionOverviews'
 import {
   attractionName,
@@ -39,6 +43,7 @@ export function AttractionEvidenceDetails({
   const overviewSource = priority?.officialEvidence.details?.overview
     ? priority.officialEvidence.sourceUrl
     : localOverview?.sourceUrl
+  const openingDays = priority?.officialEvidence.openingDays
   const guidance = priority
     ? bookingGuidance(priority, stayStartDate)
     : undefined
@@ -81,6 +86,14 @@ export function AttractionEvidenceDetails({
                   <strong>{guidance?.summary}</strong>
                   <p>{guidance?.note}</p>
                 </div>
+                {needsRecheck(priority.officialEvidence.checkedOn) ? (
+                  <p className="result-provider-fallback" role="note">
+                    We last checked this official rule on{' '}
+                    {formatPlanningDate(priority.officialEvidence.checkedOn)},
+                    more than 90 days ago. It may have changed, so confirm it on
+                    the official site.
+                  </p>
+                ) : null}
                 <a
                   className="official-booking-button"
                   href={priority.officialEvidence.bookingUrl}
@@ -99,6 +112,28 @@ export function AttractionEvidenceDetails({
               </p>
             )}
           </section>
+
+          {openingDays ? (
+            <section
+              className="result-attraction-overview"
+              aria-label="Opening days"
+            >
+              <h3>Opening days</h3>
+              <p>{openingDays.summary}</p>
+              {openingDays.closedDuringStay.length > 0 ? (
+                <p>
+                  <strong>Closed during your stay: </strong>
+                  {openingDays.closedDuringStay
+                    .map(formatPlanningDate)
+                    .join(', ')}
+                </p>
+              ) : null}
+              <a href={openingDays.sourceUrl} target="_blank" rel="noreferrer">
+                Official opening days, checked{' '}
+                {formatPlanningDate(openingDays.checkedOn)}
+              </a>
+            </section>
+          ) : null}
 
           <section
             className="result-third-party-options"

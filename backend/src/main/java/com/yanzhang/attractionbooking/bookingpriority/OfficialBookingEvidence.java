@@ -10,6 +10,7 @@ public record OfficialBookingEvidence(
         OfficialBookingPolicy policy,
         String factualBasis,
         OfficialAttractionDetails details,
+        OfficialOpeningDays openingDays,
         URI sourceUrl,
         URI bookingUrl,
         LocalDate checkedOn) {
@@ -26,6 +27,7 @@ public record OfficialBookingEvidence(
             throw new IllegalArgumentException("A factual basis is required");
         }
         Objects.requireNonNull(details, "Official attraction details are required");
+        Objects.requireNonNull(openingDays, "Official opening days are required");
         Objects.requireNonNull(sourceUrl, "Official source URL is required");
         Objects.requireNonNull(bookingUrl, "Official booking URL is required");
         Objects.requireNonNull(checkedOn, "Evidence check date is required");

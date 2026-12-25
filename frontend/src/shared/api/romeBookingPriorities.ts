@@ -19,6 +19,15 @@ const officialEvidenceSchema = z.object({
       overview: z.string().min(1),
     })
     .optional(),
+  // Optional so the page keeps working while an older backend is still live.
+  openingDays: z
+    .object({
+      summary: z.string().min(1),
+      closedDuringStay: z.array(z.iso.date()),
+      sourceUrl: z.url(),
+      checkedOn: z.iso.date(),
+    })
+    .optional(),
   sourceUrl: z.url(),
   bookingUrl: z.url(),
   checkedOn: z.iso.date(),

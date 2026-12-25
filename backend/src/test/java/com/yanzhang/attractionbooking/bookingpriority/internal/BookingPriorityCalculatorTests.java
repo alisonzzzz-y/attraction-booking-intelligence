@@ -9,6 +9,7 @@ import com.yanzhang.attractionbooking.bookingpriority.BookingTiming;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialAttractionDetails;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingPolicy;
+import com.yanzhang.attractionbooking.bookingpriority.OfficialOpeningDays;
 import com.yanzhang.attractionbooking.service.BookingPriorityCalculator;
 import java.net.URI;
 import java.time.Clock;
@@ -16,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BookingPriorityCalculatorTests {
@@ -82,6 +84,14 @@ class BookingPriorityCalculatorTests {
                         List.of("Test admission"),
                         "Official test ticket",
                         "This is a test recommendation."),
+                new OfficialOpeningDays(
+                        "Open every day.",
+                        Set.of(),
+                        OfficialOpeningDays.SundayRule.SAME_AS_OTHER_WEEKS,
+                        Set.of(),
+                        Set.of(),
+                        URI.create("https://example.test/hours"),
+                        LocalDate.of(2026, 8, 25)),
                 URI.create("https://example.org/official-ticket-page"),
                 URI.create("https://example.org/official-booking-page"),
                 LocalDate.of(2026, 8, 21));

@@ -61,6 +61,13 @@ export function provisionalOrder(attractionIds: string[]) {
   )
 }
 
+const RULE_REVIEW_DAYS = 90
+
+// Official rules are checked by hand, so say when a check is getting old.
+export function needsRecheck(checkedOn: string, now = new Date()) {
+  return shiftDays(checkedOn, RULE_REVIEW_DAYS) < romeCalendarDate(now)
+}
+
 export type BookingGuidance = {
   summary: string
   note: string
@@ -109,8 +116,8 @@ function releaseFor(
     return {
       date,
       approximate: false,
-      sourceUrl: 'https://colosseo.it/en/visit/orari-e-biglietti/',
-      checkedOn: '2026-09-16',
+      sourceUrl: 'https://colosseo.it/en/opening-times-and-tickets/',
+      checkedOn: '2026-12-22',
     }
   }
   if (attractionId === 'pantheon') {
@@ -120,8 +127,8 @@ function releaseFor(
     return {
       date,
       approximate: true,
-      sourceUrl: 'https://direzionemuseiroma.cultura.gov.it/pantheon/',
-      checkedOn: '2026-09-16',
+      sourceUrl: 'https://direzionemuseiroma.cultura.gov.it/en/pantheon/',
+      checkedOn: '2026-10-29',
     }
   }
   return undefined

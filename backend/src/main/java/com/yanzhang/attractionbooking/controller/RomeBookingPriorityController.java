@@ -3,6 +3,7 @@ package com.yanzhang.attractionbooking.controller;
 import com.yanzhang.attractionbooking.bookingpriority.BookingPriorityAssessment;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialAttractionDetails;
 import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
+import com.yanzhang.attractionbooking.bookingpriority.OfficialOpeningDays;
 import com.yanzhang.attractionbooking.bookingpriority.RomeBookingPriorityQuery;
 import java.net.URI;
 import java.time.Instant;
@@ -33,7 +34,7 @@ public class RomeBookingPriorityController {
                 stayStartDate,
                 stayEndDate,
                 service.assess(stayStartDate, stayEndDate).stream()
-                        .map(BookingPriorityView::from)
+                        .map(assessment -> BookingPriorityView.from(assessment, stayStartDate, stayEndDate))
                         .toList());
     }
 
@@ -55,7 +56,8 @@ public class RomeBookingPriorityController {
             String ruleVersion,
             Instant calculatedAt) {
 
-        static BookingPriorityView from(BookingPriorityAssessment assessment) {
+        static BookingPriorityView from(
+                BookingPriorityAssessment assessment, LocalDate stayStartDate, LocalDate stayEndDate) {
             return new BookingPriorityView(
                     assessment.attractionId(),
                     assessment.attractionName(),
@@ -64,7 +66,7 @@ public class RomeBookingPriorityController {
                     assessment.timing().name(),
                     assessment.action(),
                     assessment.explanation(),
-                    OfficialEvidenceView.from(assessment.officialEvidence()),
+                    OfficialEvidenceView.from(assessment.officialEvidence(), stayStartDate, stayEndDate),
                     assessment.ruleVersion(),
                     assessment.calculatedAt());
         }
@@ -75,19 +77,36 @@ public class RomeBookingPriorityController {
             String policy,
             String factualBasis,
             OfficialAttractionDetailsView details,
+            OpeningDaysView openingDays,
             URI sourceUrl,
             URI bookingUrl,
             LocalDate checkedOn) {
 
-        static OfficialEvidenceView from(OfficialBookingEvidence evidence) {
+        static OfficialEvidenceView from(
+                OfficialBookingEvidence evidence, LocalDate stayStartDate, LocalDate stayEndDate) {
             return new OfficialEvidenceView(
                     "OFFICIAL_OPERATOR",
                     evidence.policy().name(),
                     evidence.factualBasis(),
                     OfficialAttractionDetailsView.from(evidence.details()),
+                    OpeningDaysView.from(evidence.openingDays(), stayStartDate, stayEndDate),
                     evidence.sourceUrl(),
                     evidence.bookingUrl(),
                     evidence.checkedOn());
+        }
+    }
+
+    /** Planned closures, limited to the days of the requested stay. */
+    record OpeningDaysView(
+            String summary, List<LocalDate> closedDuringStay, URI sourceUrl, LocalDate checkedOn) {
+
+        static OpeningDaysView from(
+                OfficialOpeningDays openingDays, LocalDate stayStartDate, LocalDate stayEndDate) {
+            return new OpeningDaysView(
+                    openingDays.summary(),
+                    openingDays.closedDatesBetween(stayStartDate, stayEndDate),
+                    openingDays.sourceUrl(),
+                    openingDays.checkedOn());
         }
     }
 

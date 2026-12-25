@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   bookingGuidance,
+  needsRecheck,
   orderByBookingTarget,
   romeCalendarDate,
 } from '../features/attractions/bookingGuidance'
@@ -41,6 +42,15 @@ const colosseum = attraction(
   'colosseum-archaeological-park',
   'TIMED_RESERVATION_REQUIRED',
 )
+
+describe('official rule checks', () => {
+  it.each([
+    ['2026-12-15T10:00:00Z', false],
+    ['2026-12-16T10:00:00Z', true],
+  ])('asks for a recheck after ninety days: %s', (now, expected) => {
+    expect(needsRecheck('2026-09-16', new Date(now))).toBe(expected)
+  })
+})
 
 describe('date-aware booking targets', () => {
   it('waits for the official Colosseum release window for a far-future visit', () => {
