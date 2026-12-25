@@ -34,7 +34,7 @@ test('loads the public preview and opens the methodology page', async ({
       name: 'Plan the attractions that cannot wait.',
     }),
   ).toBeVisible()
-  await expect(page.getByText('Sandbox connected')).toBeVisible()
+  await expect(page.getByText('Public preview')).toBeVisible()
 
   await page.getByRole('link', { name: 'Methodology' }).click()
 

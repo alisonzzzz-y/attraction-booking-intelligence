@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HomePage } from '../app/HomePage'
 
 describe('HomePage', () => {
-  it('explains the product direction without presenting ticket data', () => {
+  it('says what works today without presenting ticket data', () => {
     render(
       <MemoryRouter>
         <HomePage />
@@ -16,9 +16,14 @@ describe('HomePage', () => {
         name: 'Plan the attractions that cannot wait.',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Sandbox connected')).toBeInTheDocument()
     expect(
-      screen.getByText('Workflow preview only. No ticket data is shown.'),
+      screen.getByRole('heading', {
+        name: 'The Rome booking planner is ready to use.',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/local testing/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/No live prices or availability/),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Plan a Rome stay' }),

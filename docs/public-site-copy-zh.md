@@ -1,6 +1,6 @@
 # 公开网站英文文案中文对照
 
-最后更新：2026-08-18
+最后更新：2026-12-25
 
 本文件用于审阅公开网站的英文文案。网站首版保持英文界面，中文不会同时显示在页面上。
 
@@ -10,8 +10,8 @@
 - `Methodology`：数据方法
 - `Skip to content`：跳到主要内容
 - `An independent portfolio project, starting with Rome.`：这是一个从罗马开始的独立作品集项目。
-- `Public preview`：公开预览版
-- `No live prices or availability are published yet.`：目前尚未发布实时价格或余票信息。
+- `Terms of Use`：使用条款
+- `Privacy Policy`：隐私政策
 
 ## 首页
 
@@ -21,18 +21,18 @@
 - `Plan the attractions that cannot wait.`：先规划那些不能等到最后才决定的景点。
 - `A decision tool for independent travellers who need to know what to book early, what can wait, and what the available evidence actually supports.`：这是一个面向自由行旅客的决策工具，帮助用户判断哪些景点需要提前预订，哪些可以稍后决定，以及现有证据究竟能够支持什么结论。
 - `See how the data works`：查看数据如何工作
-- `View current build`：查看当前版本
+- `Plan a Rome stay`：规划罗马行程
 
-### 计划中的决策流程
+### 使用流程
 
-- `Planned decision flow`：计划中的决策流程
-- `Trip context`：行程背景
-- `Rome · selected date`：罗马 · 用户选择的日期
+- `How it works`：使用流程
+- `Your stay`：停留日期
+- `Rome · up to 31 days`：罗马 · 最长 31 天
 - `Evidence`：证据
-- `Authorised provider responses`：经过授权的 Provider 响应
-- `Decision support`：决策支持
-- `Source, freshness, and clear unknowns`：明确显示来源、数据新鲜度和未知状态
-- `Workflow preview only. No ticket data is shown.`：这里只展示计划中的流程，不包含任何票务数据。
+- `Official booking rules, checked by hand`：人工核对的官方预约规则
+- `Booking order`：预订顺序
+- `What to book first, and by when`：先订什么，以及何时预订
+- `No live prices or availability. Always confirm on the official site.`：不提供实时价格或余票，请始终以官网为准。
 
 ### 决策步骤
 
@@ -52,12 +52,12 @@
 - `Every ticket fact keeps its provider and retrieval time.`：每条票务事实都保留 Provider 和获取时间。
 - `A failed request is not treated as a sold-out attraction.`：请求失败不会被当作景点售罄。
 - `AI may explain verified facts, but it cannot create them.`：AI 可以解释已经确认的事实，但不能创造事实。
-- `The public product preview is in progress.`：公开产品预览版正在开发中。
-- `Pre-API phase`：API 接入前阶段
-- `Available now`：当前已经具备
-- `A tested full-stack foundation, public product explanation, and a documented approach to provider data.`：经过测试的全栈地基、公开产品说明，以及有文档记录的 Provider 数据处理方法。
-- `Not published yet`：尚未发布
-- `Live prices, real-time availability, and production booking links are not published yet. Booking explanations stay constrained to checked facts.`：实时价格、实时余票和 production 购票链接暂未发布。预约解释始终受已经核对的事实约束。
+- `The Rome booking planner is ready to use.`：罗马预订规划工具已经可以使用。
+- `Public preview`：公开预览版
+- `Available now`：当前可用
+- `Choose your dates to see ten Rome attractions in booking order, with a target date and official source for each. You can also save your trip and reopen it from its link.`：选择日期后，可以按预订顺序查看 10 个罗马景点，每个景点都有订票目标日期和官方来源。你也可以保存行程，之后通过链接重新打开。
+- `Not available yet`：暂不提供
+- `Live prices, real-time availability and third-party booking links. For now, book through the official website of each attraction.`：实时价格、实时余票和第三方购票链接。目前请通过各景点官网预订。
 
 ## Methodology 页面
 
@@ -67,6 +67,7 @@
 - `Traceable source`：可追踪的数据源
 - `Defined meaning`：含义经过确认
 - `Permitted use`：在授权范围内使用
+- `The earliest booking target comes first.`：订票目标日期最早的景点排在最前。
 - `Unknown must remain different from sold out.`：未知必须始终与售罄保持区别。
 - `Verified`：已确认
 - `Unavailable`：数据源明确表示不可用
@@ -75,4 +76,4 @@
 - `Request failed`：Provider 请求失败
 - `Explanation comes after the facts.`：先有事实，再进行解释。
 - `AI can turn verified fields and deterministic booking rules into a clearer explanation. It will not generate prices, remaining tickets, cancellation rules, or booking priority facts.`：AI 可以把已经确认的字段和确定性预订规则整理成更清楚的解释，但不能生成价格、剩余票量、取消规则或预订优先级事实。
-- `Foundation tested. Provider access not yet connected.`：工程地基已经通过测试，Provider 权限尚未接入。
+- `The Rome booking order is live. Ticket prices are not.`：罗马预订顺序已经上线，票价尚未提供。

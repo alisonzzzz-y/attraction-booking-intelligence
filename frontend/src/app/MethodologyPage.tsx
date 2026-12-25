@@ -137,7 +137,7 @@ export function MethodologyPage() {
       >
         <div>
           <p className="eyebrow eyebrow-light">Current status</p>
-          <h2>Foundation tested. Sandbox providers connected.</h2>
+          <h2>The Rome booking order is live. Ticket prices are not.</h2>
         </div>
         <Link className="button button-primary" to="/#build-status">
           Return to current build

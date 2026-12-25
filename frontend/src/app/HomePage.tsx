@@ -49,27 +49,27 @@ export function HomePage() {
           </div>
         </div>
 
-        <aside className="preview-card" aria-label="Planned decision flow">
+        <aside className="preview-card" aria-label="How it works">
           <div className="preview-card-header">
             <span className="status-dot" aria-hidden="true" />
-            <span>Planned decision flow</span>
+            <span>How it works</span>
           </div>
           <ol className="preview-list">
             <li>
-              <span>Trip context</span>
-              <strong>Rome · selected date</strong>
+              <span>Your stay</span>
+              <strong>Rome · up to 31 days</strong>
             </li>
             <li>
               <span>Evidence</span>
-              <strong>Authorised provider responses</strong>
+              <strong>Official booking rules, checked by hand</strong>
             </li>
             <li>
-              <span>Decision support</span>
-              <strong>Source, freshness, and clear unknowns</strong>
+              <span>Booking order</span>
+              <strong>What to book first, and by when</strong>
             </li>
           </ol>
           <p className="preview-disclaimer">
-            Workflow preview only. No ticket data is shown.
+            No live prices or availability. Always confirm on the official site.
           </p>
         </aside>
       </section>
@@ -121,26 +121,24 @@ export function HomePage() {
         <div className="build-status-card">
           <div>
             <p className="eyebrow">Current build</p>
-            <h2 id="build-title">
-              The Rome planning flow is ready for local testing.
-            </h2>
+            <h2 id="build-title">The Rome booking planner is ready to use.</h2>
           </div>
-          <span className="status-badge">Sandbox connected</span>
+          <span className="status-badge">Public preview</span>
         </div>
         <div className="build-columns">
           <div>
             <h3>Available now</h3>
             <p>
-              A tested full-stack foundation, a Rome date input flow, verified
-              Google Places access, and an authorised Viator Sandbox adapter.
+              Choose your dates to see ten Rome attractions in booking order,
+              with a target date and official source for each. You can also save
+              your trip and reopen it from its link.
             </p>
           </div>
           <div>
-            <h3>Not published yet</h3>
+            <h3>Not available yet</h3>
             <p>
-              Live prices, real-time availability, and production booking links
-              are not published yet. Booking explanations stay constrained to
-              checked facts.
+              Live prices, real-time availability and third-party booking links.
+              For now, book through the official website of each attraction.
             </p>
           </div>
         </div>
