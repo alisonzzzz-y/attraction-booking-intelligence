@@ -41,7 +41,7 @@
 | 10J | 历史余票观察模型 | 仅完成设计，按决定暂缓实现 | [ADR 0004](decisions/0004-historical-availability-observations.md) |
 | 11A | 外部调用的 timeout、有限 retry 和部分失败处理 | 已完成 | [`viator-sandbox-adapter.md`](viator-sandbox-adapter.md) |
 | 12 | 部署后端并连接公开前端 | 已部署，冷启动问题转入 Part 16 | [`backend-deployment.md`](backend-deployment.md) |
-| 14 的已完成部分 | 行程保存、受约束的 AI 解释接口、13 个 evaluation cases | 已完成，AI 解释尚未接入页面 | [`ai-explanation.md`](ai-explanation.md)、[`ai-agent-evaluation.md`](ai-agent-evaluation.md) |
+| 14 的已完成部分 | 行程保存、受约束的 AI 解释接口、13 个 evaluation cases | 已完成，AI 解释已由 Part 18 接入页面 | [`ai-explanation.md`](ai-explanation.md)、[`ai-agent-evaluation.md`](ai-agent-evaluation.md) |
 
 Part 15 也已完成，见第 4 节。
 
@@ -49,7 +49,7 @@ Part 15 也已完成，见第 4 节。
 
 ## 4. 接下来的部分
 
-按编号顺序执行。Part 15 已完成，Part 16 只剩线上实测。
+按编号顺序执行。Part 15 至 Part 18 已完成。
 
 ### Part 15：统一结果页的预约顺序
 
@@ -71,7 +71,9 @@ Part 15 也已完成，见第 4 节。
 
 ### Part 16：冷启动恢复与行程可靠性
 
-状态：功能已完成（2026-12-25），待部署后实测一次休眠后的首次访问。
+状态：已完成（2026-12-25）。
+
+线上实测（2026-12-25，后端空闲 16 分钟以上后首次访问，1 次）：10 张景点卡片在 0.7 秒显示；优先级请求第三次成功，预约顺序在 92.8 秒显示；卡片顺序前后一致。
 
 已完成：
 
