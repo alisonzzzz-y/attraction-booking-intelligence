@@ -1,16 +1,10 @@
 import { z } from 'zod'
 import { apiUrl } from './apiUrl'
+import { fetchWhileWaking } from './fetchWhileWaking'
 import { ApiRequestTimeoutError, fetchWithTimeout } from './fetchWithTimeout'
 import type { TripPlan } from '../../features/trips/tripDates'
 
 const TRIP_REQUEST_TIMEOUT_MS = 12_000
-
-// The hosted backend sleeps when idle and has taken about 90 s to start, so
-// reading a saved trip keeps trying for longer than one ordinary request.
-// 后端空闲后会休眠，读取行程需要在总时限内重试。
-const TRIP_LOAD_BUDGET_MS = 120_000
-const TRIP_LOAD_ATTEMPT_MS = 30_000
-const TRIP_LOAD_RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000]
 
 const tripResponseSchema = z.object({
   id: z.string().min(1),
@@ -85,77 +79,60 @@ async function parseTripResponse(response: Response, action: 'load' | 'save') {
   }
 }
 
-async function requestTrip(
-  path: string,
-  init?: RequestInit,
-  timeoutMs = TRIP_REQUEST_TIMEOUT_MS,
-) {
+function tripRequestError(error: unknown) {
+  return new TripApiError(
+    error instanceof ApiRequestTimeoutError
+      ? 'The trip service took too long to respond.'
+      : 'The trip service could not be reached. Please try again.',
+    'temporary',
+  )
+}
+
+async function writeTrip(path: string, method: 'POST' | 'PUT', body: unknown) {
+  let response: Response
   try {
-    return await fetchWithTimeout(
+    response = await fetchWithTimeout(
       apiUrl(path),
-      { ...init, headers: { Accept: 'application/json', ...init?.headers } },
-      timeoutMs,
+      {
+        body: JSON.stringify(body),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        method,
+      },
+      TRIP_REQUEST_TIMEOUT_MS,
     )
   } catch (error) {
-    if (error instanceof ApiRequestTimeoutError) {
-      throw new TripApiError(
-        'The trip service took too long to respond.',
-        'temporary',
-      )
-    }
-
-    throw new TripApiError(
-      'The trip service could not be reached. Please try again.',
-      'temporary',
-    )
+    throw tripRequestError(error)
   }
+  return parseTripResponse(response, 'save')
 }
 
 export async function fetchTrip(
   tripId: string,
   signal?: AbortSignal,
 ): Promise<SavedTrip> {
-  const path = `/api/v1/trips/${encodeURIComponent(tripId)}`
-  const deadline = performance.now() + TRIP_LOAD_BUDGET_MS
-
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      const remainingMs = deadline - performance.now()
-      const response = await requestTrip(
-        path,
-        undefined,
-        Math.min(TRIP_LOAD_ATTEMPT_MS, remainingMs),
-      )
-      return await parseTripResponse(response, 'load')
-    } catch (error) {
-      const delayMs =
-        TRIP_LOAD_RETRY_DELAYS_MS[
-          Math.min(attempt, TRIP_LOAD_RETRY_DELAYS_MS.length - 1)
-        ]
-      const canRetry =
-        error instanceof TripApiError &&
-        error.failure === 'temporary' &&
-        !signal?.aborted &&
-        performance.now() + delayMs < deadline
-      if (!canRetry) throw error
-
-      await new Promise((resolve) => setTimeout(resolve, delayMs))
-      if (signal?.aborted) throw error
-    }
+  let response: Response
+  try {
+    response = await fetchWhileWaking(
+      apiUrl(`/api/v1/trips/${encodeURIComponent(tripId)}`),
+      { retryServerErrors: true, signal },
+    )
+  } catch (error) {
+    throw tripRequestError(error)
   }
+  return parseTripResponse(response, 'load')
 }
 
 export async function createTrip(
   tripPlan: TripPlan,
   attractionIds: string[],
 ): Promise<SavedTrip> {
-  return parseTripResponse(
-    await requestTrip('/api/v1/trips', {
-      body: JSON.stringify(tripPayload(tripPlan, attractionIds)),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
-    }),
-    'save',
+  return writeTrip(
+    '/api/v1/trips',
+    'POST',
+    tripPayload(tripPlan, attractionIds),
   )
 }
 
@@ -164,12 +141,9 @@ export async function replaceTrip(
   tripPlan: TripPlan,
   attractionIds: string[],
 ): Promise<SavedTrip> {
-  return parseTripResponse(
-    await requestTrip(`/api/v1/trips/${tripId}`, {
-      body: JSON.stringify(tripPayload(tripPlan, attractionIds)),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'PUT',
-    }),
-    'save',
+  return writeTrip(
+    `/api/v1/trips/${encodeURIComponent(tripId)}`,
+    'PUT',
+    tripPayload(tripPlan, attractionIds),
   )
 }

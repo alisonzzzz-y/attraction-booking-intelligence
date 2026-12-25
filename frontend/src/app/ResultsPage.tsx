@@ -17,7 +17,7 @@ import { TripApiError, type SavedTrip } from '../shared/api/trips'
 
 const INITIAL_VISIBLE_ATTRACTION_COUNT = 10
 const LOAD_MORE_ATTRACTION_COUNT = 8
-const SLOW_TRIP_NOTICE_MS = 5_000
+const SLOW_NOTICE_MS = 5_000
 
 export function ResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -111,26 +111,30 @@ export function ResultsPage() {
 }
 
 function SavedTripLoading() {
-  const [isSlow, setIsSlow] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsSlow(true), SLOW_TRIP_NOTICE_MS)
-    return () => clearTimeout(timer)
-  }, [])
-
   return (
     <section className="page-section results-section">
       <div className="result-state" role="status">
         <strong>Loading saved trip...</strong>
-        {isSlow ? (
-          <p>
-            The server may be waking up after a quiet period. This can take up
-            to two minutes, and we will keep trying.
-          </p>
-        ) : null}
+        <SlowServerNotice />
       </div>
     </section>
   )
+}
+
+function SlowServerNotice() {
+  const [isSlow, setIsSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return isSlow ? (
+    <p>
+      The server may be waking up after a quiet period. This can take up to two
+      minutes, and we will keep trying.
+    </p>
+  ) : null
 }
 
 function tripPlanFromSavedTrip(trip: SavedTrip): TripPlan {
@@ -194,7 +198,6 @@ function ResultsPageContent({
   } = useTripSelection(tripPlan, tripId, initialAttractionIds, onTripSaved)
   const {
     attractionById,
-    isLoading,
     mapPlaces,
     orderedAttractionIds,
     placesByAttractionId,
@@ -202,6 +205,7 @@ function ResultsPageContent({
     priorityById,
     priorityError,
     priorityIsError,
+    priorityIsPending,
     refetchPriority,
   } = useRomeResults({
     enabled: true,
@@ -267,12 +271,14 @@ function ResultsPageContent({
         </p>
       ) : null}
 
-      {isLoading ? (
+      {priorityIsPending ? (
         <div className="result-state" role="status">
-          <strong>Building your booking order...</strong>
+          <strong>Loading your booking order...</strong>
           <p>
-            Official, location and third-party sources are checked separately.
+            You can browse and select attractions now. Booking targets will
+            appear on each card, and the order may change.
           </p>
+          <SlowServerNotice />
         </div>
       ) : null}
 
@@ -295,83 +301,93 @@ function ResultsPageContent({
         </div>
       ) : null}
 
-      {!isLoading && orderedAttractionIds.length > 0 ? (
-        <div className="results-layout">
-          <section aria-label="Rome attraction results" className="result-list">
-            <header className="result-list-header">
-              <div>
-                <strong>
-                  {orderedAttractionIds.length} attractions in booking order
-                </strong>
-                <span>
-                  {favouriteAttractionIds.length} selected for this trip
-                </span>
-              </div>
+      <div className="results-layout">
+        <section aria-label="Rome attraction results" className="result-list">
+          <header className="result-list-header">
+            <div>
+              <strong>
+                {priorities.length > 0
+                  ? `${orderedAttractionIds.length} attractions in booking order`
+                  : `${orderedAttractionIds.length} Rome attractions`}
+              </strong>
+              <span>
+                {favouriteAttractionIds.length} selected for this trip
+                {priorityIsPending && favouriteAttractionIds.length > 0
+                  ? '. You can save once the booking order loads.'
+                  : ''}
+              </span>
+            </div>
+            <button
+              className="button button-primary result-save-trip"
+              disabled={
+                // Saving before the server is awake could time out here yet
+                // still create the trip, so a second click would duplicate it.
+                favouriteAttractionIds.length === 0 ||
+                isSaving ||
+                priorityIsPending
+              }
+              onClick={saveCurrentTrip}
+              type="button"
+            >
+              {isSaving
+                ? 'Saving trip...'
+                : tripId
+                  ? 'Save changes'
+                  : 'Save trip'}
+            </button>
+          </header>
+          {saveFeedback ? (
+            <p className="result-save-feedback" role="status">
+              {saveFeedback}
+            </p>
+          ) : null}
+          {saveError ? (
+            <p className="result-save-feedback" role="alert">
+              {saveError instanceof Error
+                ? saveError.message
+                : 'The trip could not be saved. Please try again.'}
+            </p>
+          ) : null}
+          {visibleAttractionIds.map((attractionId) => (
+            <AttractionCard
+              attraction={attractionById.get(attractionId)}
+              isFavourite={favouriteAttractionIds.includes(attractionId)}
+              isSelected={selectedAttractionId === attractionId}
+              key={attractionId}
+              onOpen={() => setDetailAttractionId(attractionId)}
+              onSelect={() => setSelectedAttractionId(attractionId)}
+              onToggleFavourite={() => toggleFavourite(attractionId)}
+              places={placesByAttractionId.get(attractionId) ?? []}
+              priority={priorityById.get(attractionId)}
+              priorityIsPending={priorityIsPending}
+              stayStartDate={tripPlan.stayStartDate}
+            />
+          ))}
+          {hasMoreAttractions ? (
+            <div className="result-list-load-more">
               <button
-                className="button button-primary result-save-trip"
-                disabled={favouriteAttractionIds.length === 0 || isSaving}
-                onClick={saveCurrentTrip}
+                className="button button-secondary"
+                onClick={() =>
+                  setVisibleAttractionCount(
+                    (current) => current + LOAD_MORE_ATTRACTION_COUNT,
+                  )
+                }
                 type="button"
               >
-                {isSaving
-                  ? 'Saving trip...'
-                  : tripId
-                    ? 'Save changes'
-                    : 'Save trip'}
+                Show more attractions
               </button>
-            </header>
-            {saveFeedback ? (
-              <p className="result-save-feedback" role="status">
-                {saveFeedback}
-              </p>
-            ) : null}
-            {saveError ? (
-              <p className="result-save-feedback" role="alert">
-                {saveError instanceof Error
-                  ? saveError.message
-                  : 'The trip could not be saved. Please try again.'}
-              </p>
-            ) : null}
-            {visibleAttractionIds.map((attractionId) => (
-              <AttractionCard
-                attraction={attractionById.get(attractionId)}
-                isFavourite={favouriteAttractionIds.includes(attractionId)}
-                isSelected={selectedAttractionId === attractionId}
-                key={attractionId}
-                onOpen={() => setDetailAttractionId(attractionId)}
-                onSelect={() => setSelectedAttractionId(attractionId)}
-                onToggleFavourite={() => toggleFavourite(attractionId)}
-                places={placesByAttractionId.get(attractionId) ?? []}
-                priority={priorityById.get(attractionId)}
-                stayStartDate={tripPlan.stayStartDate}
-              />
-            ))}
-            {hasMoreAttractions ? (
-              <div className="result-list-load-more">
-                <button
-                  className="button button-secondary"
-                  onClick={() =>
-                    setVisibleAttractionCount(
-                      (current) => current + LOAD_MORE_ATTRACTION_COUNT,
-                    )
-                  }
-                  type="button"
-                >
-                  Show more attractions
-                </button>
-                <span>
-                  Showing {visibleAttractionIds.length} of{' '}
-                  {orderedAttractionIds.length} attractions
-                </span>
-              </div>
-            ) : null}
-          </section>
-          <RomeResultsMap
-            places={mapPlaces}
-            selectedAttractionId={selectedAttractionId}
-          />
-        </div>
-      ) : null}
+              <span>
+                Showing {visibleAttractionIds.length} of{' '}
+                {orderedAttractionIds.length} attractions
+              </span>
+            </div>
+          ) : null}
+        </section>
+        <RomeResultsMap
+          places={mapPlaces}
+          selectedAttractionId={selectedAttractionId}
+        />
+      </div>
 
       {detailAttractionId ? (
         <AttractionDetailsDialog
@@ -380,15 +396,9 @@ function ResultsPageContent({
           onClose={() => setDetailAttractionId(undefined)}
           places={placesByAttractionId.get(detailAttractionId) ?? []}
           priority={priorityById.get(detailAttractionId)}
+          priorityIsPending={priorityIsPending}
           stayStartDate={tripPlan.stayStartDate}
         />
-      ) : null}
-
-      {!isLoading && orderedAttractionIds.length === 0 ? (
-        <div className="result-state">
-          <strong>No attraction evidence was returned.</strong>
-          <p>This does not mean every Rome attraction is unavailable.</p>
-        </div>
       ) : null}
     </section>
   )

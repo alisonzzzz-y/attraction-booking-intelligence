@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiUrl } from './apiUrl'
-import { ApiRequestTimeoutError, fetchWithTimeout } from './fetchWithTimeout'
+import { fetchWhileWaking } from './fetchWhileWaking'
+import { ApiRequestTimeoutError } from './fetchWithTimeout'
 
 const locationSchema = z.object({
   latitude: z.number().min(-90).max(90),
@@ -41,11 +42,14 @@ export class RomePlacesApiError extends Error {
   }
 }
 
-export async function fetchRomePlaces(): Promise<RomePlacesResponse> {
+export async function fetchRomePlaces(
+  signal?: AbortSignal,
+): Promise<RomePlacesResponse> {
   let response: Response
   try {
-    response = await fetchWithTimeout(apiUrl('/api/v1/rome/places'), {
-      headers: { Accept: 'application/json' },
+    response = await fetchWhileWaking(apiUrl('/api/v1/rome/places'), {
+      retryServerErrors: false,
+      signal,
     })
   } catch (error) {
     if (error instanceof ApiRequestTimeoutError) {

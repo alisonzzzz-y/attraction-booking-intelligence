@@ -47,6 +47,20 @@ export function orderByBookingTarget(priorities: RomeBookingPriority[]) {
   })
 }
 
+// Before official priorities arrive, list the known catalogue in the order it
+// will most likely keep, so cards do not jump. Attractions without a planning
+// target go last. This is not a priority and must not be labelled as one.
+// 仅用于等待期间的初始排列，不代表官方优先级。
+export function provisionalOrder(attractionIds: string[]) {
+  const leadDays = (id: string) =>
+    id === COLOSSEUM_ID
+      ? COLOSSEUM_RELEASE_DAYS
+      : (targetDaysBeforeVisit[id] ?? 0)
+  return [...attractionIds].sort(
+    (left, right) => leadDays(right) - leadDays(left),
+  )
+}
+
 export type BookingGuidance = {
   summary: string
   note: string

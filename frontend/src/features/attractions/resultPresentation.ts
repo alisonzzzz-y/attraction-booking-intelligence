@@ -1,6 +1,7 @@
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import type { RomePlace } from '../../shared/api/romePlaces'
+import { romeAttractionOverview } from './romeAttractionOverviews'
 
 export function formatPrice(attraction: RomeAttraction) {
   const price = attraction.prices[0]
@@ -55,6 +56,13 @@ export function priorityCopy(priority: RomeBookingPriority['priority']) {
     default:
       return 'Ticket required'
   }
+}
+
+// Text for a card whose official priority has not arrived.
+export function missingPriorityCopy(isPending: boolean) {
+  return isPending
+    ? { label: 'Checking priority', value: 'Checking...' }
+    : { label: 'Priority unavailable', value: 'Unavailable' }
 }
 
 export function officialPolicyCopy(
@@ -137,6 +145,7 @@ export function attractionName(
 ) {
   return (
     priority?.attractionName ??
+    romeAttractionOverview(attraction?.id ?? places[0]?.attractionId)?.name ??
     attraction?.name ??
     places[0]?.name ??
     'Verified Rome attraction'

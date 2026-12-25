@@ -144,22 +144,24 @@ test('renders the verified Colosseum group without treating a guided tour as bas
     '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
   )
 
-  await expect(
-    page.getByRole('heading', { name: 'Colosseum Archaeological Park' }),
-  ).toBeVisible()
-  const colosseumCard = page.locator('.result-card').first()
+  const colosseumCard = page.locator('.result-card').filter({
+    has: page.getByRole('heading', {
+      name: 'Colosseum, Roman Forum and Palatine Hill',
+    }),
+  })
+  await expect(colosseumCard).toBeVisible()
   await expect(colosseumCard.getByText('Third-party option')).toBeVisible()
   const detailsButton = colosseumCard.getByRole('button', {
-    name: 'View details for Colosseum Archaeological Park',
+    name: 'View details for Colosseum, Roman Forum and Palatine Hill',
   })
   await expect(detailsButton).toBeVisible()
   await page
     .getByRole('button', {
-      name: 'View details for Colosseum Archaeological Park',
+      name: 'View details for Colosseum, Roman Forum and Palatine Hill',
     })
     .click()
   const dialog = page.getByRole('dialog', {
-    name: 'Colosseum Archaeological Park',
+    name: 'Colosseum, Roman Forum and Palatine Hill',
   })
   await dialog.getByText('Supporting evidence').click()
   await expect(
@@ -170,7 +172,7 @@ test('renders the verified Colosseum group without treating a guided tour as bas
   await expect(dialog.getByText('Guided tour')).toBeVisible()
   await page
     .getByRole('button', {
-      name: 'Close details for Colosseum Archaeological Park',
+      name: 'Close details for Colosseum, Roman Forum and Palatine Hill',
     })
     .click()
   await expect(colosseumCard).not.toHaveAttribute('aria-current', 'true')
@@ -479,3 +481,25 @@ for (const { link, path } of [
     expect(hasHorizontalOverflow).toBe(false)
   })
 }
+
+test('lists every attraction while the booking order is still loading', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // The sleeping backend accepts the request but does not answer yet.
+  await page.route('**/api/v1/rome/**', () => undefined)
+  await page.goto(
+    '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
+  )
+
+  await expect(page.locator('.result-card')).toHaveCount(10)
+  await expect(page.getByText('Loading your booking order...')).toBeVisible()
+  await expect(page.getByText(/The server may be waking up/)).toBeVisible({
+    timeout: 8_000,
+  })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+})

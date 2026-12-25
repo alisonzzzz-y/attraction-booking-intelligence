@@ -3,19 +3,25 @@ import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import type { RomePlace } from '../../shared/api/romePlaces'
 import { AttractionEvidenceDetails } from './AttractionEvidenceDetails'
-import { attractionName, priorityCopy } from './resultPresentation'
+import {
+  attractionName,
+  missingPriorityCopy,
+  priorityCopy,
+} from './resultPresentation'
 
 export function AttractionDetailsDialog({
   attraction,
   onClose,
   places,
   priority,
+  priorityIsPending,
   stayStartDate,
 }: {
   attraction?: RomeAttraction
   onClose: () => void
   places: RomePlace[]
   priority?: RomeBookingPriority
+  priorityIsPending: boolean
   stayStartDate: string
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -52,7 +58,7 @@ export function AttractionDetailsDialog({
             <span className={`booking-priority-badge priority-${priorityTone}`}>
               {priority
                 ? priorityCopy(priority.priority)
-                : 'Priority unavailable'}
+                : missingPriorityCopy(priorityIsPending).label}
             </span>
             <h2 id="attraction-dialog-title">{name}</h2>
           </div>
@@ -69,6 +75,7 @@ export function AttractionDetailsDialog({
           attraction={attraction}
           places={places}
           priority={priority}
+          priorityIsPending={priorityIsPending}
           stayStartDate={stayStartDate}
         />
       </div>

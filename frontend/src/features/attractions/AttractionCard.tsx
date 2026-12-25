@@ -8,6 +8,7 @@ import { localPhotosForAttraction } from './romeLocalPhotos'
 import {
   attractionName,
   formatPrice,
+  missingPriorityCopy,
   officialPolicyCopy,
   priorityCopy,
 } from './resultPresentation'
@@ -21,6 +22,7 @@ export function AttractionCard({
   onToggleFavourite,
   places,
   priority,
+  priorityIsPending,
   stayStartDate,
 }: {
   attraction?: RomeAttraction
@@ -31,6 +33,7 @@ export function AttractionCard({
   onToggleFavourite: () => void
   places: RomePlace[]
   priority?: RomeBookingPriority
+  priorityIsPending: boolean
   stayStartDate: string
 }) {
   const name = attractionName(attraction, places, priority)
@@ -38,9 +41,10 @@ export function AttractionCard({
     attraction?.id ?? priority?.attractionId ?? places[0]?.attractionId
   const previewPhoto = localPhotosForAttraction(attractionId)[0]
   const price = attraction ? formatPrice(attraction) : null
+  const missingPriority = missingPriorityCopy(priorityIsPending)
   const priorityLabel = priority
     ? priorityCopy(priority.priority)
-    : 'Priority unavailable'
+    : missingPriority.label
   const guidance = priority
     ? bookingGuidance(priority, stayStartDate)
     : undefined
@@ -92,14 +96,19 @@ export function AttractionCard({
         <div className="result-card-glance">
           <span>
             <small>Booking target</small>
-            <strong>{guidance?.summary ?? 'Check official source'}</strong>
+            <strong>
+              {guidance?.summary ??
+                (priorityIsPending
+                  ? missingPriority.value
+                  : 'Check official source')}
+            </strong>
           </span>
           <span>
             <small>Official rule</small>
             <strong>
               {priority
                 ? officialPolicyCopy(priority.officialEvidence.policy)
-                : 'Unavailable'}
+                : missingPriority.value}
             </strong>
           </span>
           <span>

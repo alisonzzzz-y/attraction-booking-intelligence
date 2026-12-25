@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchRomeAttractions } from '../../shared/api/romeAttractions'
 import { fetchRomeBookingPriorities } from '../../shared/api/romeBookingPriorities'
 import { fetchRomePlaces } from '../../shared/api/romePlaces'
-import { orderByBookingTarget } from './bookingGuidance'
+import { orderByBookingTarget, provisionalOrder } from './bookingGuidance'
+import { romeCatalogueIds } from './romeAttractionOverviews'
 import { mergeRomeMapPlaces } from './romeMapReferences'
 
 export function useRomeResults({
@@ -15,21 +16,24 @@ export function useRomeResults({
   stayEndDate: string
   stayStartDate: string
 }) {
+  // Temporary failures are retried inside each fetch function within one budget.
   const priorityQuery = useQuery({
     queryKey: ['rome-booking-priorities', stayStartDate, stayEndDate],
-    queryFn: () => fetchRomeBookingPriorities(stayStartDate, stayEndDate),
+    queryFn: ({ signal }) =>
+      fetchRomeBookingPriorities(stayStartDate, stayEndDate, signal),
     enabled,
     retry: false,
   })
   const ticketQuery = useQuery({
     queryKey: ['rome-attractions', stayStartDate, stayEndDate],
-    queryFn: () => fetchRomeAttractions(stayStartDate, stayEndDate),
+    queryFn: ({ signal }) =>
+      fetchRomeAttractions(stayStartDate, stayEndDate, signal),
     enabled,
     retry: false,
   })
   const placeQuery = useQuery({
     queryKey: ['rome-places'],
-    queryFn: fetchRomePlaces,
+    queryFn: ({ signal }) => fetchRomePlaces(signal),
     enabled,
     retry: false,
   })
@@ -41,22 +45,13 @@ export function useRomeResults({
     const attractions = ticketQuery.data?.attractions ?? []
     const places = placeQuery.data?.attractions ?? []
     const mapPlaces = mergeRomeMapPlaces(places)
-    const providerIds = [
-      ...priorities.map((priority) => priority.attractionId),
-      ...attractions.map((attraction) => attraction.id),
-      ...places.map((place) => place.attractionId),
+    const orderedAttractionIds = [
+      ...new Set([
+        ...priorities.map((priority) => priority.attractionId),
+        ...provisionalOrder(romeCatalogueIds),
+        ...attractions.map((attraction) => attraction.id),
+      ]),
     ]
-    const orderedAttractionIds = Array.from(
-      new Set(
-        providerIds.length > 0
-          ? providerIds
-          : !priorityQuery.isPending &&
-              !ticketQuery.isPending &&
-              !placeQuery.isPending
-            ? mapPlaces.map((place) => place.attractionId)
-            : [],
-      ),
-    )
     const attractionById = new Map(
       attractions.map((attraction) => [attraction.id, attraction]),
     )
@@ -79,21 +74,15 @@ export function useRomeResults({
       priorityError: priorityQuery.error,
       priorityIsError: priorityQuery.isError,
       refetchPriority: priorityQuery.refetch,
-      isLoading:
-        orderedAttractionIds.length === 0 &&
-        (priorityQuery.isPending ||
-          ticketQuery.isPending ||
-          placeQuery.isPending),
+      priorityIsPending: priorityQuery.isPending,
     }
   }, [
     placeQuery.data?.attractions,
-    placeQuery.isPending,
     priorityQuery.data?.priorities,
     priorityQuery.error,
     priorityQuery.isError,
     priorityQuery.isPending,
     priorityQuery.refetch,
     ticketQuery.data?.attractions,
-    ticketQuery.isPending,
   ])
 }

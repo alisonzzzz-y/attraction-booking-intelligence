@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { apiUrl } from './apiUrl'
-import { ApiRequestTimeoutError, fetchWithTimeout } from './fetchWithTimeout'
-
-const BOOKING_PRIORITY_TIMEOUT_MS = 120_000
+import { fetchWhileWaking } from './fetchWhileWaking'
+import { ApiRequestTimeoutError } from './fetchWithTimeout'
 
 const officialEvidenceSchema = z.object({
   sourceType: z.literal('OFFICIAL_OPERATOR'),
@@ -65,16 +64,14 @@ export class RomeBookingPrioritiesApiError extends Error {
 export async function fetchRomeBookingPriorities(
   stayStartDate: string,
   stayEndDate: string,
+  signal?: AbortSignal,
 ): Promise<RomeBookingPrioritiesResponse> {
   const query = new URLSearchParams({ stayStartDate, stayEndDate })
   let response: Response
   try {
-    response = await fetchWithTimeout(
+    response = await fetchWhileWaking(
       apiUrl(`/api/v1/rome/booking-priorities?${query}`),
-      {
-        headers: { Accept: 'application/json' },
-      },
-      BOOKING_PRIORITY_TIMEOUT_MS,
+      { retryServerErrors: true, signal },
     )
   } catch (error) {
     if (error instanceof ApiRequestTimeoutError) {

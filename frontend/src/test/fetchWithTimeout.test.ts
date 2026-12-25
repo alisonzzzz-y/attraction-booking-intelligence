@@ -26,6 +26,21 @@ describe('fetchWithTimeout', () => {
     await timeoutExpectation
   })
 
+  it('also times out when the body stalls after the headers arrive', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(new ReadableStream()))),
+    )
+
+    const timeoutExpectation = expect(
+      fetchWithTimeout('/stalled-body', {}, 50),
+    ).rejects.toBeInstanceOf(ApiRequestTimeoutError)
+    await vi.advanceTimersByTimeAsync(50)
+
+    await timeoutExpectation
+  })
+
   it('normalises the browser AbortError raised by a timed-out fetch', async () => {
     vi.useFakeTimers()
     vi.stubGlobal(

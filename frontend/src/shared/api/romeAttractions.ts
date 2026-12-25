@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiUrl } from './apiUrl'
-import { ApiRequestTimeoutError, fetchWithTimeout } from './fetchWithTimeout'
+import { fetchWhileWaking } from './fetchWhileWaking'
+import { ApiRequestTimeoutError } from './fetchWithTimeout'
 
 const priceSchema = z.object({
   amount: z.number().nonnegative(),
@@ -72,15 +73,14 @@ export class RomeAttractionsApiError extends Error {
 export async function fetchRomeAttractions(
   stayStartDate: string,
   stayEndDate: string,
+  signal?: AbortSignal,
 ): Promise<RomeAttractionsResponse> {
   const query = new URLSearchParams({ stayStartDate, stayEndDate })
   let response: Response
   try {
-    response = await fetchWithTimeout(
+    response = await fetchWhileWaking(
       apiUrl(`/api/v1/rome/attractions?${query}`),
-      {
-        headers: { Accept: 'application/json' },
-      },
+      { retryServerErrors: false, signal },
     )
   } catch (error) {
     if (error instanceof ApiRequestTimeoutError) {

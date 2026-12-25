@@ -16,11 +16,13 @@ export function AttractionEvidenceDetails({
   attraction,
   places,
   priority,
+  priorityIsPending,
   stayStartDate,
 }: {
   attraction?: RomeAttraction
   places: RomePlace[]
   priority?: RomeBookingPriority
+  priorityIsPending: boolean
   stayStartDate: string
 }) {
   const name = attractionName(attraction, places, priority)
@@ -91,8 +93,9 @@ export function AttractionEvidenceDetails({
               </>
             ) : (
               <p className="result-provider-fallback">
-                Booking priority is temporarily unavailable. No urgency is
-                inferred from third-party ticket data.
+                {priorityIsPending
+                  ? 'Still checking the official booking rule. This updates when it arrives.'
+                  : 'Booking priority is temporarily unavailable. No urgency is inferred from third-party ticket data.'}
               </p>
             )}
           </section>
@@ -182,7 +185,9 @@ export function AttractionEvidenceDetails({
                     </>
                   ) : (
                     <p className="result-provider-fallback">
-                      Official booking evidence is temporarily unavailable.
+                      {priorityIsPending
+                        ? 'Still loading official booking evidence.'
+                        : 'Official booking evidence is temporarily unavailable.'}
                     </p>
                   )}
                 </section>

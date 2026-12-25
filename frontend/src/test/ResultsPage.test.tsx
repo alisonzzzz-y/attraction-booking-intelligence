@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -819,7 +820,7 @@ describe('ResultsPage', () => {
       screen.getByRole('region', { name: 'Rome attraction results' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('10 attractions in booking order'),
+      await screen.findByText('10 attractions in booking order'),
     ).toBeInTheDocument()
     expect(screen.getAllByText('Book first')).toHaveLength(3)
     expect(screen.getByText('Book soon')).toBeInTheDocument()
@@ -1005,6 +1006,77 @@ describe('ResultsPage', () => {
     )
   })
 
+  it('lists all attractions at once and keeps their order when priorities arrive', async () => {
+    const user = userEvent.setup()
+    let deliverPriorities: () => void = () => undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).includes('/booking-priorities?')
+          ? new Promise<Response>((resolve) => {
+              deliverPriorities = () => resolve(successfulResponseFor(input))
+            })
+          : new Promise<Response>(() => undefined),
+      ),
+    )
+    const cardNames = () =>
+      screen
+        .getAllByRole('article')
+        .map((card) => within(card).getByRole('heading').textContent)
+
+    renderResults()
+
+    // No waiting here: the list must be part of the first render.
+    const namesBefore = cardNames()
+    expect(namesBefore).toHaveLength(10)
+    expect(screen.getByText('10 Rome attractions')).toBeInTheDocument()
+    expect(
+      screen.getByText('Loading your booking order...'),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('Checking priority')).toHaveLength(10)
+    expect(screen.queryByText('Priority unavailable')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save Pantheon' }))
+    expect(screen.getByRole('button', { name: 'Save trip' })).toBeDisabled()
+
+    deliverPriorities()
+    expect(
+      await screen.findByText('10 attractions in booking order'),
+    ).toBeInTheDocument()
+    expect(cardNames()).toEqual(namesBefore)
+    expect(
+      screen.queryByText('Loading your booking order...'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Remove Pantheon' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled()
+  })
+
+  it('recovers the booking order by itself after a temporary 503', async () => {
+    let requests = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        if (String(input).includes('/booking-priorities?')) {
+          requests += 1
+          if (requests === 1) return Promise.resolve(jsonResponse({}, 503))
+        }
+        return Promise.resolve(successfulResponseFor(input))
+      }),
+    )
+
+    renderResults()
+    expect(
+      await screen.findByText(
+        '10 attractions in booking order',
+        {},
+        { timeout: 3_000 },
+      ),
+    ).toBeInTheDocument()
+    expect(requests).toBe(2)
+  })
+
   it('renders the booking order while a non-critical location request is pending', async () => {
     vi.stubGlobal(
       'fetch',
@@ -1023,8 +1095,8 @@ describe('ResultsPage', () => {
       await screen.findByRole('heading', { name: 'Pantheon' }),
     ).toBeInTheDocument()
     expect(
-      screen.queryByText('Building your booking order...'),
-    ).not.toBeInTheDocument()
+      await screen.findByText('10 attractions in booking order'),
+    ).toBeInTheDocument()
   })
 
   it('turns low-urgency official rules into practical same-day guidance', async () => {
@@ -1053,7 +1125,7 @@ describe('ResultsPage', () => {
     expect(caracallaCard).not.toBeNull()
     expect(treviCard).not.toBeNull()
     expect(
-      within(stPetersCard as HTMLElement).getByText('Walk in'),
+      await within(stPetersCard as HTMLElement).findByText('Walk in'),
     ).toBeInTheDocument()
     expect(
       within(caracallaCard as HTMLElement).getByText('Walk in'),
@@ -1079,11 +1151,11 @@ describe('ResultsPage', () => {
       await screen.findByRole('heading', { name: 'Pantheon' }),
     ).toBeInTheDocument()
     expect(
+      await screen.findByRole('button', { name: 'Show more attractions' }),
+    ).toBeInTheDocument()
+    expect(
       screen.getAllByRole('button', { name: /View details for/ }),
     ).toHaveLength(10)
-    expect(
-      screen.getByRole('button', { name: 'Show more attractions' }),
-    ).toBeInTheDocument()
     expect(screen.getByText('Showing 10 of 12 attractions')).toBeInTheDocument()
 
     await user.click(
@@ -1239,7 +1311,7 @@ describe('ResultsPage', () => {
       vi.fn((input: RequestInfo | URL) => {
         const url = String(input)
         if (url.includes('/booking-priorities?')) {
-          return Promise.resolve(jsonResponse({}, 503))
+          return Promise.resolve(jsonResponse({}, 400))
         }
         if (url.endsWith('/places')) {
           return Promise.resolve(jsonResponse(placeResponse))
@@ -1266,6 +1338,7 @@ describe('ResultsPage', () => {
   })
 
   it('keeps the verified Rome catalogue and map area when every API fails', async () => {
+    vi.useFakeTimers()
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(jsonResponse({}, 503))),
@@ -1273,8 +1346,22 @@ describe('ResultsPage', () => {
 
     renderResults()
 
+    await act(() => vi.advanceTimersByTimeAsync(6_000))
+    expect(screen.getByText(/The server may be waking up/)).toBeInTheDocument()
     expect(
-      await screen.findByText('Booking priority is temporarily unavailable.'),
+      screen.queryByText('Booking priority is temporarily unavailable.'),
+    ).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(120_000))
+    expect(
+      screen.getByText('Booking priority is temporarily unavailable.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/The server may be waking up/),
+    ).not.toBeInTheDocument()
+    expect(screen.getAllByText('Priority unavailable')).toHaveLength(10)
+    expect(
+      screen.getByRole('button', { name: 'Retry booking priority' }),
     ).toBeInTheDocument()
     expect(
       screen.getAllByRole('button', { name: /View details for/ }),
