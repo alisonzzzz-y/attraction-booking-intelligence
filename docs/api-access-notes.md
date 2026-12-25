@@ -1,10 +1,10 @@
 # Provider API 权限记录
 
-最后核对日期：2026-08-19
+最后核对日期：2026-12-25
 
 ## 当前结论
 
-项目已完成 Viator Affiliate 注册并获得 Basic Access Sandbox key。2026-08-19 的重新验证已成功返回 `/destinations`、Rome 产品搜索、景点目录和 free-text 产品候选。Rome 的 `destinationId = 511`，详细覆盖结果见 [`viator-rome-coverage.md`](viator-rome-coverage.md)。这只证明 Sandbox Basic Access 可用，不代表已经取得 production 数据权限。Tiqets 在 2026-08-19 回复称申请资料不完整或不正确，尚未进入可确认的 API 授权阶段；申请人已邮件询问需要修改的具体字段。仓库和文档没有记录任何 API key。
+项目已完成 Viator Affiliate 注册并获得 Basic Access Sandbox key。2026-08-19 的重新验证已成功返回 `/destinations`、Rome 产品搜索、景点目录和 free-text 产品候选。Rome 的 `destinationId = 511`，详细覆盖结果见 [`viator-rome-coverage.md`](viator-rome-coverage.md)。这只证明 Sandbox Basic Access 可用，不代表已经取得 production 数据权限。Tiqets 在 2026-08-19 答复暂不批准，网站运营一段时间后可以重新申请，因此尚未进入可确认的 API 授权阶段；申请人已邮件询问需要修改的具体字段。仓库和文档没有记录任何 API key。
 
 2026-08-22 再次核对 Viator 官方技术文档后确认：Basic Access 可以读取单产品 `/availability/schedules/{product-code}`，但不能调用实时 `/availability/check`。官方文档说明排期数据可能快速过期，而且单产品接口用于用户选择产品时按需读取，不应当作为批量采集接口。当前项目因此不会用 Sandbox 排期建立历史需求模型。详细设计和实施条件见 [`decisions/0004-historical-availability-observations.md`](decisions/0004-historical-availability-observations.md)。
 
@@ -20,7 +20,7 @@
 | Provider | 申请状态 | 已确认的访问方式 | Sandbox / test | 已确认的数据能力 | 缓存与频率 | Attribution / 使用限制 | 下一步 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Viator | Basic Access Sandbox key 已签发并验证可用（2026-08-19）；尚无 production key | Basic Access 默认开放；Full 和 Full + Booking 需要审批及认证 | 目的地、产品搜索、景点目录、free-text、单产品详情和单产品 schedule 均已返回 HTTP 200；Rome `destinationId = 511` | Basic 可读取产品内容、搜索摘要及单产品 schedule；不能访问实时 `/availability/check`；最终交易跳转至 Viator | 单产品 schedule 最多缓存 1 小时；不能用该端点批量摄取；本次详情和 schedule 响应显示 limit 150、remaining 149、reset 10，不能假设为永久额度 | Sandbox URL 只用于测试；production 跳转必须使用对应环境 URL 并保留 affiliate tracking；归因 cookie 为 30 天；部分独有内容不得被搜索引擎索引 | 作为首个开发 Provider 进入领域契约设计；production 展示保持阻塞；决策见 ADR 0003 |
-| Tiqets | Affiliate 申请资料未通过完整性检查（回复日期：2026-08-19）；已邮件询问具体缺失项 | 先提交 Affiliate Form，通过 qualification 后进入 Affiliate Portal；Essential API token 可由 portal admin 自行创建 | 尚未获得测试环境或 token；官方开发文档中的能力不能视为本项目已获授权 | Essential API 的公开说明包含 Content、Availability、Pricing 和 Reporting，但本项目尚未获得这些能力 | 公开说明的默认限制和缓存指导仅作申请前参考，获批后仍需按账号条款复核 | 尚未取得可执行的展示、图片或跳转授权；不能把 Tiqets 作为当前可用 Provider | 等待 partnerships team 说明需要修改的字段；资料更正后再决定是否重新申请 |
+| Tiqets | 暂未批准（答复日期：2026-08-19）；网站运营一段时间后可重新申请 | 先提交 Affiliate Form，通过 qualification 后进入 Affiliate Portal；Essential API token 可由 portal admin 自行创建 | 尚未获得测试环境或 token；官方开发文档中的能力不能视为本项目已获授权 | Essential API 的公开说明包含 Content、Availability、Pricing 和 Reporting，但本项目尚未获得这些能力 | 公开说明的默认限制和缓存指导仅作申请前参考，获批后仍需按账号条款复核 | 尚未取得可执行的展示、图片或跳转授权；不能把 Tiqets 作为当前可用 Provider | 等待 partnerships team 说明需要修改的字段；资料更正后再决定是否重新申请 |
 | GetYourGuide | 未申请 | Public Partner API 通过 token 访问；需联系 GetYourGuide 创建 partner account；是否发放 API credentials 由 GetYourGuide 决定 | 未在本轮官方公开资料中确认 | 公开规范包含 tour search、tour details、availability、options、reviews 和 price breakdown；实际获批 scope 待确认 | 公开资料未确认适用于本项目的 rate limit、刷新频率和缓存期限 | 禁止抓取网站；API 和平台内容只能在合作授权范围内使用；价格比较必须准确且不得误导；API 另有单独条款 | 通过 Partner Portal 联系团队，明确询问 Public Partner API 的资格、测试环境、scope、缓存、attribution 和价格比较规则 |
 
 ## 实施边界

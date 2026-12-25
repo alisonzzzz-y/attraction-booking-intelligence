@@ -74,6 +74,17 @@
 - `Replaces your current selection. The day order is not saved.`：会替换当前已选景点，按天的顺序不会保存。
 - `Choose exact dates to arrange these attractions by day.`：请选择确切日期，再按天安排景点。
 
+## 订票提醒和当天路线
+
+- `Booking reminders`：订票提醒
+- `Save the booking dates for your selected attractions to your calendar. The file is made in your browser, and we do not send emails.`：把已选景点的订票日期存入你的日历。文件在浏览器中生成，我们不会发送邮件。
+- `every attraction that needs a ticket`：所有需要门票的景点（未选择景点时显示）
+- `Download calendar file`：下载日历文件
+- `3 reminders downloaded. Open the file to add them. If your travel dates change, delete the old reminders.`：已下载 3 条提醒。打开文件即可添加。如果旅行日期有变化，请删除旧提醒。
+- `Your selected attractions have no booking date to remember.`：已选景点没有需要记住的订票日期。
+- `There is no booking date to remember for these travel dates.`：这些旅行日期没有需要记住的订票日期。
+- `Walking route in Google Maps`：在 Google Maps 中查看步行路线
+
 ## 结果页、删除行程和找不到页面
 
 - `Why this order`：为什么这样排序

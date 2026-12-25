@@ -6,6 +6,7 @@ import {
   MAX_CHAT_MESSAGES,
   type ItineraryDraft,
 } from '../../shared/api/romeItinerary'
+import { walkingRouteUrl } from './walkingRoute'
 
 const leftOutCopy = {
   CLOSED_DURING_STAY: 'closed on every day of your stay',
@@ -164,6 +165,7 @@ export function DayPlanner({
                     </li>
                   ))}
                 </ul>
+                <WalkingRoute stops={day.stops} />
               </li>
             ))}
           </ol>
@@ -247,6 +249,19 @@ export function DayPlanner({
       ) : null}
     </section>
   )
+}
+
+function WalkingRoute({
+  stops,
+}: {
+  stops: ItineraryDraft['days'][number]['stops']
+}) {
+  const url = walkingRouteUrl(stops.map((stop) => stop.attractionId))
+  return url ? (
+    <a href={url} rel="noreferrer" target="_blank">
+      Walking route in Google Maps
+    </a>
+  ) : null
 }
 
 // A plan made for a larger daily limit is no longer valid input.

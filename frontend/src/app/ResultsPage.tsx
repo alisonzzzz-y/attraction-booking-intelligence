@@ -9,6 +9,7 @@ import {
   flexibleDateCopy,
 } from '../features/attractions/resultPresentation'
 import { useRomeResults } from '../features/attractions/useRomeResults'
+import { BookingReminders } from '../features/trips/BookingReminders'
 import { DeleteTrip } from '../features/trips/DeleteTrip'
 import { DayPlanner } from '../features/itinerary/DayPlanner'
 import { useTripSelection } from '../features/trips/useTripSelection'
@@ -309,6 +310,14 @@ function ResultsPageContent({
           onUse={replaceSelection}
           selectedAttractionIds={favouriteAttractionIds}
           stayEndDate={tripPlan.stayEndDate}
+          stayStartDate={tripPlan.stayStartDate}
+        />
+      ) : null}
+
+      {priorities.length > 0 ? (
+        <BookingReminders
+          priorities={priorities}
+          selectedAttractionIds={favouriteAttractionIds}
           stayStartDate={tripPlan.stayStartDate}
         />
       ) : null}

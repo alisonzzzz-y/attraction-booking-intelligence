@@ -173,6 +173,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+The "Live check" workflow in GitHub Actions opens the public site from GitHub's network. Start it by hand after a deployment.
+
 CI runs the backend verification, frontend lint check, unit test, and production build. The Playwright smoke test is currently kept as a local check to avoid downloading a browser during the first CI setup.
 
 The latest repeatable test results and the constrained-Agent evaluation cases are recorded in [ai-agent-evaluation.md](docs/ai-agent-evaluation.md).
@@ -183,9 +185,9 @@ The latest repeatable test results and the constrained-Agent evaluation cases ar
 
 Ticket evidence in this repository comes from authorised Viator Sandbox requests when the adapter is explicitly enabled, while automated tests use a local stub. Fixture, sandbox, or test-container data must never be described as real-time information. AI may explain structured facts, but it must not invent them.
 
-The results page can also draft a day plan that avoids published closing days. The rules do this without AI. When model mode is configured, travellers can ask for changes in their own words, and the server checks every plan before showing it.
+The results page can also draft a day plan that avoids published closing days. The rules do this without AI. Each day links to a walking route in Google Maps, and booking dates can be downloaded as a calendar file. When model mode is configured, travellers can ask for changes in their own words, and the server checks every plan before showing it.
 
-中文说明：结果页可以生成按天行程草稿，并避开已公布的闭馆日，这一步不需要 AI。配置模型后，用户可以用自己的话提出修改，服务端会先检查每份草稿再展示。
+中文说明：结果页可以生成按天行程草稿，并避开已公布的闭馆日，这一步不需要 AI。每天的安排附有 Google Maps 步行路线链接，订票日期可以下载为日历文件。配置模型后，用户可以用自己的话提出修改，服务端会先检查每份草稿再展示。
 
 The Rome explanation endpoint does not accept an open-ended traveller prompt. When optional model mode is enabled, the server requires the model to call `get_rome_booking_facts`, validates the requested city and dates, then supplies only the deterministic booking-priority facts. Responses that contain prices, availability, URLs, or unsupported detail are rejected and replaced with the template fallback. See [ai-explanation.md](docs/ai-explanation.md).
 

@@ -9,8 +9,9 @@ export type MapPlace = Omit<RomePlace, 'formattedAddress' | 'retrievedAt'> & {
 
 // Positions for the results map, and a fallback when live place data is
 // missing. The map uses only these, because Google Places content must not be
-// shown on a map from another provider. The coordinates come from Wikidata (CC0, read on 2026-12-25), because Google Places addresses and
-// coordinates must not be stored long term. Google allows storing place IDs.
+// shown on a map from another provider. The coordinates come from Wikidata
+// (CC0, read on 2026-12-25), because Google Places addresses and coordinates
+// must not be stored long term. Google allows storing place IDs.
 export const ROME_MAP_REFERENCES: MapPlace[] = [
   {
     // Wikidata Q99309

@@ -149,6 +149,9 @@ describe('DayPlanner', () => {
       'The draft above has not changed.',
     )
     expect(screen.getByText('Mon, 21 Jun 2027')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Walking route in Google Maps' }),
+    ).toHaveAttribute('href', expect.stringContaining('travelmode=walking'))
     expect(screen.getByLabelText('Ask for changes')).toHaveValue('Slower')
   })
 

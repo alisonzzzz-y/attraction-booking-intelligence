@@ -32,8 +32,8 @@
 | --- | --- | --- | --- |
 | 0 | 工程地基：Spring Boot、React、MySQL、Testcontainers、CI | 已完成 | [`architecture.md`](architecture.md) |
 | 1–4 | 公开网站、视觉基础、Methodology 页面和发布前检查 | 已完成（2026-08-18） | [`public-site-copy-zh.md`](public-site-copy-zh.md) |
-| 5 | 部署公开前端 | 已部署（2026-08-18），独立网络 smoke test 未见完成记录 | [`deployment.md`](deployment.md) |
-| 6 | 提交 Provider 申请 | Viator Sandbox 可用，Tiqets 资料待更正 | [`api-access-notes.md`](api-access-notes.md) |
+| 5 | 部署公开前端 | 已部署（2026-08-18），可在 GitHub Actions 中手动运行独立网络检查 | [`deployment.md`](deployment.md) |
+| 6 | 提交 Provider 申请 | 已提交。Viator Sandbox 可用，Tiqets 暂未批准 | [`api-access-notes.md`](api-access-notes.md) |
 | 7 | 冻结 MVP 范围和数据真实性规则 | 已完成（2026-08-19） | [ADR 0003](decisions/0003-first-mvp-providers.md)、[`mvp-data-truth-statement.md`](mvp-data-truth-statement.md) |
 | 8 | Provider 无关的领域契约 | 已完成（2026-08-19） | [`provider-domain-contract.md`](provider-domain-contract.md) |
 | 9 | Viator Sandbox adapter，默认关闭 | 已完成（2026-08-19） | [`viator-sandbox-adapter.md`](viator-sandbox-adapter.md) |
@@ -49,7 +49,7 @@ Part 15 也已完成，见第 4 节。
 
 ## 4. 接下来的部分
 
-Part 15 至 Part 20 的代码均已完成。待用户处理的事项见第 6 节。
+Part 15 至 Part 21 的代码均已完成。待用户处理的事项见第 6 节。
 
 ### Part 15：统一结果页的预约顺序
 
@@ -194,18 +194,29 @@ Part 15 至 Part 20 的代码均已完成。待用户处理的事项见第 6 节
 
 验收：自动化测试覆盖编造价格或余票、目录外地点、闭馆日安排、超出停留日期、提示词注入、超出费用上限和模型失败；未经用户确认，行程不会改变。
 
+### Part 21：订票提醒与当天路线
+
+状态：已完成（2026-12-25）。来自 Part 14 中不需要账号和付费服务的部分。
+
+- 结果页可以下载 `.ics` 日历文件，内容是已选景点的订票目标日期，未选择时包含所有需要订票的景点。每条提醒在当天上午 9 点提示，并附官方购票入口。
+- 文件在浏览器中生成，不需要邮箱或账号，也不发送给服务端。同一行程的提醒使用固定 ID，便于日历软件识别重复导入。
+- 行程草稿中，一天有两个或以上景点时，提供 Google Maps 步行路线链接。路线和时间由 Google 网站计算，本项目不展示通行时间，也不需要 Routes API。
+- 增加手动运行的 “Live check” 工作流，从 GitHub 的网络以桌面和手机尺寸检查线上网站。它只读取，不保存行程。
+
+不做：邮件、短信或推送提醒。
+
 ## 5. 暂停的部分
 
 | 内容 | 暂停原因 | 恢复条件 |
 | --- | --- | --- |
 | Part 10J 的历史余票采集和提前天数统计 | 没有合适的 production 权限 | 满足 ADR 0004 的实施条件 |
 | Part 11B 的统一编排、circuit breaker 和缓存 | 只有一个 Sandbox Provider，缓存条款也未确认 | 获得 production 权限并确认缓存条款 |
-| Part 13 的第二个 Provider 和价格比较 | 文档中没有 Tiqets 获批记录 | 获得第二个 Provider 的权限和比较许可 |
-| Part 14 的账号、路线规划和提醒 | 不影响当前核心流程 | Part 15 至 Part 20 已完成，可以重新评估 |
+| Part 13 的第二个 Provider 和价格比较 | Tiqets 暂未批准，网站运营一段时间后可以重新申请 | 获得第二个 Provider 的权限和比较许可 |
+| Part 14 的账号 | 行程链接已能重新打开行程；账号会增加个人信息和密码的保管责任 | 确认需要跨设备管理多个行程 |
 
 ## 6. 待确认事项
 
-1. Viator 和 Tiqets 在 2026-08-19 之后是否有新回复。如有，需要更新 [`api-access-notes.md`](api-access-notes.md) 并重新评估第 5 节。
+1. 网站运营一段时间后，是否重新向 Tiqets 申请。Viator 在 2026-08-19 之后没有权限变化。
 2. 隐私页面使用的联系方式。公开邮箱或 GitHub 账号前需要用户确认。
 3. AI 模型每月的费用上限。Part 18 在公开环境启用模型前需要确定，在此之前只使用规则模板。
 
