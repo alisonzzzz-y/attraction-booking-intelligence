@@ -196,6 +196,18 @@ export function PrivacyPage() {
         </ul>
       </section>
 
+      <section>
+        <h2>Contact</h2>
+        <p>
+          For questions about this policy, open an issue in the{' '}
+          <ExternalLink href="https://github.com/alisonzzzz-y/attraction-booking-intelligence/issues">
+            project&apos;s GitHub repository
+          </ExternalLink>
+          . Issues are public, so please do not include personal information or
+          your trip link.
+        </p>
+      </section>
+
       <p>
         See also the <Link to="/terms">Terms of Use</Link>.
       </p>

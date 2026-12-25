@@ -30,6 +30,12 @@ describe('legal pages', () => {
       screen.getByText(/Map images load in your browser from OpenStreetMap/),
     ).toBeInTheDocument()
     expect(
+      screen.getByRole('link', { name: "project's GitHub repository" }),
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/alisonzzzz-y/attraction-booking-intelligence/issues',
+    )
+    expect(
       screen.getByText(/the messages you send go to OpenAI/),
     ).toBeInTheDocument()
     expect(

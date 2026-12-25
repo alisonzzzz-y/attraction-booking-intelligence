@@ -12,6 +12,7 @@
 - `An independent portfolio project, starting with Rome.`：这是一个从罗马开始的独立作品集项目。
 - `Terms of Use`：使用条款
 - `Privacy Policy`：隐私政策
+- `For questions about this policy, open an issue in the project's GitHub repository. Issues are public, so please do not include personal information or your trip link.`：对本政策有疑问，请在项目的 GitHub 仓库提交 issue。Issue 是公开的，请不要填写个人信息或行程链接。
 
 ## 首页
 
