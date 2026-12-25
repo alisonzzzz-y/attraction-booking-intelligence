@@ -32,7 +32,7 @@
 | --- | --- | --- | --- |
 | 0 | 工程地基：Spring Boot、React、MySQL、Testcontainers、CI | 已完成 | [`architecture.md`](architecture.md) |
 | 1–4 | 公开网站、视觉基础、Methodology 页面和发布前检查 | 已完成（2026-08-18） | [`public-site-copy-zh.md`](public-site-copy-zh.md) |
-| 5 | 部署公开前端 | 已部署（2026-08-18），可在 GitHub Actions 中手动运行独立网络检查 | [`deployment.md`](deployment.md) |
+| 5 | 部署公开前端 | 已完成（2026-08-18 部署，2026-12-25 通过独立网络检查） | [`deployment.md`](deployment.md) |
 | 6 | 提交 Provider 申请 | 已提交。Viator Sandbox 可用，Tiqets 暂未批准 | [`api-access-notes.md`](api-access-notes.md) |
 | 7 | 冻结 MVP 范围和数据真实性规则 | 已完成（2026-08-19） | [ADR 0003](decisions/0003-first-mvp-providers.md)、[`mvp-data-truth-statement.md`](mvp-data-truth-statement.md) |
 | 8 | Provider 无关的领域契约 | 已完成（2026-08-19） | [`provider-domain-contract.md`](provider-domain-contract.md) |
