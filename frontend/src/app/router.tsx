@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { HomePage } from './HomePage'
+import { PrivacyPage, TermsPage } from './LegalPages'
 import { MapPreviewPage } from './MapPreviewPage'
 import { MethodologyPage } from './MethodologyPage'
 import { PlanPage } from './PlanPage'
@@ -30,6 +31,14 @@ export const router = createBrowserRouter([
       {
         path: 'results',
         element: <ResultsPage />,
+      },
+      {
+        path: 'terms',
+        element: <TermsPage />,
+      },
+      {
+        path: 'privacy',
+        element: <PrivacyPage />,
       },
     ],
   },

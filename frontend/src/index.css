@@ -2294,6 +2294,39 @@ body:has(.results-section) {
   text-align: right;
 }
 
+.footer-links {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.82rem;
+}
+
+.legal-page {
+  max-width: 50rem;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.legal-page h1 {
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+}
+
+.legal-page h2 {
+  margin: 2.25rem 0 0.6rem;
+  font-size: 1.3rem;
+}
+
+.legal-page li {
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.legal-updated {
+  font-size: 0.9rem;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -2616,6 +2649,10 @@ body:has(.results-section) {
 
   .footer-note {
     text-align: left;
+  }
+
+  .footer-links {
+    justify-content: flex-start;
   }
 }
 

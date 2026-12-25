@@ -663,9 +663,11 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByText('Trip saved with 2 attractions.'),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByText('These new dates are not saved yet.'),
-    ).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.queryByText('These new dates are not saved yet.'),
+      ).not.toBeInTheDocument(),
+    )
 
     const writes = requests.filter((request) => request.method !== 'GET')
     expect(writes).toHaveLength(1)

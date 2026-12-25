@@ -100,7 +100,9 @@ export function ResultsPage() {
         []
       }
       onTripSaved={(trip) => {
-        setSearchParams(tripParams(tripPlanFromSavedTrip(trip), trip.id))
+        setSearchParams(tripParams(tripPlanFromSavedTrip(trip), trip.id), {
+          preventScrollReset: true,
+        })
       }}
       tripId={tripId}
       tripPlan={tripPlan}

@@ -451,3 +451,31 @@ test('keeps the public preview within a mobile viewport', async ({ page }) => {
   )
   expect(hasHorizontalOverflow).toBe(false)
 })
+
+for (const { link, path } of [
+  { link: 'Terms of Use', path: '/terms' },
+  { link: 'Privacy Policy', path: '/privacy' },
+]) {
+  test(`opens the ${link} from the footer on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    await page
+      .getByRole('navigation', { name: 'Legal' })
+      .getByRole('link', { name: link })
+      .click()
+
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(
+      page.getByRole('heading', { level: 1, name: link }),
+    ).toBeInViewport()
+    await expect(
+      page
+        .getByRole('main')
+        .getByRole('link', { name: 'Google Privacy Policy' }),
+    ).toHaveAttribute('href', 'https://policies.google.com/privacy')
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    )
+    expect(hasHorizontalOverflow).toBe(false)
+  })
+}

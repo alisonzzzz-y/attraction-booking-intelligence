@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom'
 
 const navigationItems = [
   { label: 'Home', to: '/' },
@@ -9,6 +9,7 @@ const navigationItems = [
 export function App() {
   return (
     <div className="app-shell">
+      <ScrollRestoration />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -54,6 +55,10 @@ export function App() {
             Booking priority uses official sources. Third-party Sandbox evidence
             is separate and is not live availability.
           </p>
+          <nav className="footer-links" aria-label="Legal">
+            <Link to="/terms">Terms of Use</Link>
+            <Link to="/privacy">Privacy Policy</Link>
+          </nav>
         </div>
       </footer>
     </div>
