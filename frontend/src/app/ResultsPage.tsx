@@ -71,7 +71,7 @@ function ResultsPageForQuery() {
         <div className="hero-actions">
           {notFound ? null : (
             <button
-              className="button button-primary"
+              className="button"
               onClick={() => savedTrip.refetch()}
               type="button"
             >
@@ -241,7 +241,6 @@ function ResultsPageContent({
     <section className="page-section results-section" aria-live="polite">
       <header className="results-header">
         <div>
-          <p className="eyebrow">Rome booking plan</p>
           <h1>What should I book first?</h1>
         </div>
         <div className="results-plan-actions">
@@ -366,7 +365,7 @@ function ResultsPageContent({
               </span>
             </div>
             <button
-              className="button button-primary result-save-trip"
+              className="button result-save-trip"
               disabled={
                 // Saving before the server is awake could time out here yet
                 // still create the trip, so a second click would duplicate it.

@@ -17,7 +17,7 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
   await page.getByRole('link', { name: 'Plan a Rome stay' }).first().click()
   await page.getByLabel('Arrival date').fill(`${nextYear}-06-20`)
   await page.getByLabel('Departure date').fill(`${nextYear}-06-25`)
-  await page.getByRole('button', { name: 'Find Rome attractions' }).click()
+  await page.getByRole('button', { name: 'See my booking dates' }).click()
 
   const startedAt = Date.now()
   await expect(page.locator('.result-card')).toHaveCount(10)

@@ -694,7 +694,7 @@ describe('ResultsPage', () => {
     await user.clear(departure)
     await user.type(departure, '2026-09-15')
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
 
     expect(

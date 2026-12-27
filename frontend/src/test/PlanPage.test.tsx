@@ -24,7 +24,7 @@ describe('PlanPage', () => {
     await user.type(screen.getByLabelText('Arrival date'), '2026-09-10')
     await user.type(screen.getByLabelText('Departure date'), '2026-09-12')
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Choose an arrival date today or later.',
@@ -44,7 +44,7 @@ describe('PlanPage', () => {
     await user.type(screen.getByLabelText('Arrival date'), '2026-09-01')
     await user.type(screen.getByLabelText('Departure date'), '2026-10-01')
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
 
     expect(screen.getByText(/Results location:/)).toHaveTextContent(
@@ -63,12 +63,12 @@ describe('PlanPage', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByLabelText(/Flexible window/))
+    await user.click(screen.getByLabelText('My dates are flexible'))
     await user.selectOptions(screen.getByLabelText('Travel month'), '2026-09')
     await user.click(screen.getByLabelText('10 days'))
     await user.click(screen.getByLabelText('±2 days'))
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
 
     expect(screen.getByText(/Results location:/)).toHaveTextContent(
@@ -101,7 +101,7 @@ describe('PlanPage', () => {
     await user.clear(departure)
     await user.type(departure, '2026-09-08')
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
     expect(screen.getByText(/Results location:/)).toHaveTextContent(
       '/results?city=rome&stayStartDate=2026-09-01&stayEndDate=2026-09-08&tripId=trip-1&unsavedDates=1',
@@ -119,7 +119,7 @@ describe('PlanPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByLabelText(/Flexible window/)).toBeChecked()
+    expect(screen.getByLabelText('My dates are flexible')).toBeChecked()
     expect(screen.getByLabelText('Travel month')).toHaveValue('2026-10')
     expect(screen.getByLabelText('7 days')).toBeChecked()
     expect(screen.getByLabelText('±2 days')).toBeChecked()
@@ -136,7 +136,7 @@ describe('PlanPage', () => {
     await user.type(screen.getByLabelText('Arrival date'), '2026-09-01')
     await user.type(screen.getByLabelText('Departure date'), '2026-10-02')
     await user.click(
-      screen.getByRole('button', { name: 'Find Rome attractions' }),
+      screen.getByRole('button', { name: 'See my booking dates' }),
     )
 
     expect(screen.getByRole('alert')).toHaveTextContent(

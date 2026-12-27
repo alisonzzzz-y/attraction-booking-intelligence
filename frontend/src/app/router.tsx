@@ -4,6 +4,7 @@ import { HomePage } from './HomePage'
 import { PrivacyPage, TermsPage } from './LegalPages'
 import { MethodologyPage } from './MethodologyPage'
 import { NotFoundPage } from './NotFoundPage'
+import { PhotoCreditsPage } from './PhotoCreditsPage'
 import { PlanPage } from './PlanPage'
 import { ResultsPage } from './ResultsPage'
 
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: 'privacy',
         element: <PrivacyPage />,
+      },
+      {
+        path: 'photo-credits',
+        element: <PhotoCreditsPage />,
       },
       {
         path: '*',

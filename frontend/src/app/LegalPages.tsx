@@ -16,7 +16,7 @@ function LegalPage({
   useDocumentTitle(title)
 
   return (
-    <article className="page-section legal-page">
+    <article className="page-section text-page legal-page">
       <h1>{title}</h1>
       <p className="legal-updated">Last updated: {LAST_UPDATED}</p>
       <p className="intro">{intro}</p>

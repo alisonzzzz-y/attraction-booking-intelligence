@@ -217,6 +217,8 @@ const localPhotos: Record<string, LocalAttractionPhoto[]> = {
   ],
 }
 
+export const ROME_LOCAL_PHOTOS = Object.values(localPhotos).flat()
+
 export function localPhotosForAttraction(
   attractionId?: string,
 ): LocalAttractionPhoto[] {

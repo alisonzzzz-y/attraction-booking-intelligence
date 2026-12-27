@@ -31,11 +31,13 @@ test('loads the public preview and opens the methodology page', async ({
   await expect(
     page.getByRole('link', { name: 'Attraction Booking Intelligence home' }),
   ).toContainText('Attraction Booking Intelligence')
-  await expect(page.locator('.brand-mark')).toHaveCount(0)
-  await expect(page.locator('.site-header')).toHaveCSS(
-    'background-image',
-    /linear-gradient/,
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
+    'font-family',
+    /Marcellus/,
   )
+  expect(
+    await page.evaluate(() => document.fonts.check('16px Marcellus')),
+  ).toBe(true)
   await expect(
     page.getByRole('heading', {
       name: 'Plan the attractions that cannot wait.',
@@ -43,7 +45,7 @@ test('loads the public preview and opens the methodology page', async ({
   ).toBeVisible()
   await expect(page.getByText('Public preview')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Methodology' }).click()
+  await page.getByRole('link', { name: 'How we check' }).click()
 
   await expect(
     page.getByRole('heading', {
@@ -64,19 +66,11 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
 
   await page.getByLabel('Arrival date').fill('2026-09-10')
   await page.getByLabel('Departure date').fill('2026-09-12')
-  await page.getByRole('button', { name: 'Find Rome attractions' }).click()
+  await page.getByRole('button', { name: 'See my booking dates' }).click()
 
   await expect(
     page.getByRole('heading', { name: 'What should I book first?' }),
   ).toBeVisible()
-  await expect(page.locator('.results-header')).toHaveCSS(
-    'background-color',
-    'rgba(0, 0, 0, 0)',
-  )
-  await expect(page.locator('.results-header')).toHaveCSS(
-    'border-bottom-style',
-    'solid',
-  )
   await expect(page).toHaveURL(
     /\/results\?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12$/,
   )
@@ -453,9 +447,12 @@ test('keeps the public preview within a mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
-  await expect(
-    page.getByRole('navigation', { name: 'Primary navigation' }),
-  ).toBeVisible()
+  const navigation = page.getByRole('navigation', {
+    name: 'Primary navigation',
+  })
+  await expect(navigation).toBeHidden()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(navigation).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'See how the data works' }),
   ).toBeVisible()
@@ -520,9 +517,10 @@ test('names each page and keeps trip links out of search', async ({ page }) => {
   for (const [path, title] of [
     ['/', 'Plan what to book first in Rome'],
     ['/plan', 'Plan a Rome stay'],
-    ['/methodology', 'Methodology'],
+    ['/methodology', 'How we check'],
     ['/terms', 'Terms of Use'],
     ['/privacy', 'Privacy Policy'],
+    ['/photo-credits', 'Photo credits'],
   ]) {
     await page.goto(path)
     await expect(page).toHaveTitle(`${title} | Attraction Booking Intelligence`)

@@ -35,7 +35,6 @@ export function HomePage() {
     <>
       <section className="hero page-section" aria-labelledby="page-title">
         <div className="hero-copy">
-          <p className="eyebrow">Rome first. Evidence first.</p>
           <h1 id="page-title">Plan the attractions that cannot wait.</h1>
           <p className="intro">
             A decision tool for independent travellers who need to know what to
@@ -43,7 +42,7 @@ export function HomePage() {
             supports.
           </p>
           <div className="hero-actions">
-            <Link className="button button-primary" to="/plan">
+            <Link className="button" to="/plan">
               Plan a Rome stay
             </Link>
             <Link className="button button-secondary" to="/methodology">
@@ -82,7 +81,6 @@ export function HomePage() {
         aria-labelledby="decision-title"
       >
         <div className="section-heading">
-          <p className="eyebrow">A clearer booking decision</p>
           <h2 id="decision-title">
             One question, supported by visible evidence.
           </h2>
@@ -105,7 +103,6 @@ export function HomePage() {
       <section className="evidence-band" aria-labelledby="evidence-title">
         <div className="page-section evidence-layout">
           <div>
-            <p className="eyebrow eyebrow-light">Data integrity</p>
             <h2 id="evidence-title">Built to keep facts and guesses apart.</h2>
           </div>
           <ul className="principle-list">
@@ -123,7 +120,6 @@ export function HomePage() {
       >
         <div className="build-status-card">
           <div>
-            <p className="eyebrow">Current build</p>
             <h2 id="build-title">The Rome booking planner is ready to use.</h2>
           </div>
           <span className="status-badge">Public preview</span>

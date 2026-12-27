@@ -166,28 +166,27 @@ export function PlanPage({
   }
 
   return (
-    <section className="page-section plan-section" aria-labelledby="plan-title">
-      <div className="plan-copy">
-        <h1 id="plan-title">Start with the days you will be in Rome.</h1>
+    <section className="plan-section" aria-labelledby="plan-title">
+      <div className="page-section">
+        <h1 id="plan-title">When will you be in Rome?</h1>
         <p className="intro">
-          You do not need to choose a day for every attraction yet. Give us your
-          city stay, and the next step will organise the available booking
-          evidence around it.
+          Choose the days of your stay. You do not need to pick a day for each
+          attraction yet.
         </p>
       </div>
 
       <form className="plan-form" onSubmit={submit} noValidate>
         {tripId ? (
-          <p className="form-helper">
+          <p>
             You are changing the dates of a saved trip. Your selected
             attractions stay with it, and nothing changes until you save on the
             next page.
           </p>
         ) : null}
-        <fieldset className="date-mode-fieldset">
+        <fieldset>
           <legend>How certain are your dates?</legend>
-          <div className="date-mode-options">
-            <label className={dateMode === 'exact' ? 'selected' : undefined}>
+          <div className="choice-row">
+            <label>
               <input
                 checked={dateMode === 'exact'}
                 name="dateMode"
@@ -198,12 +197,9 @@ export function PlanPage({
                 type="radio"
                 value="exact"
               />
-              <span>
-                <strong>Exact dates</strong>
-                <small>I know when I will arrive and leave.</small>
-              </span>
+              I know my dates
             </label>
-            <label className={dateMode === 'flexible' ? 'selected' : undefined}>
+            <label>
               <input
                 checked={dateMode === 'flexible'}
                 name="dateMode"
@@ -214,28 +210,55 @@ export function PlanPage({
                 type="radio"
                 value="flexible"
               />
-              <span>
-                <strong>Flexible window</strong>
-                <small>
-                  I know the month and roughly how long I will stay.
-                </small>
-              </span>
+              My dates are flexible
             </label>
           </div>
         </fieldset>
 
-        <div
-          className={`plan-search-grid${dateMode === 'flexible' ? ' plan-search-grid-flexible' : ''}`}
-        >
-          <div className="form-field">
-            <label htmlFor="city">City</label>
-            <select id="city" name="city" defaultValue="rome">
-              <option value="rome">Rome, Italy</option>
-            </select>
-          </div>
+        {dateMode === 'flexible' ? (
+          <>
+            <fieldset>
+              <legend>Approximate trip length</legend>
+              <div className="choice-row">
+                {FLEXIBLE_TRIP_LENGTHS.map((days) => (
+                  <label key={days}>
+                    <input
+                      checked={tripLengthDays === days}
+                      name="tripLengthDays"
+                      onChange={() => setTripLengthDays(days)}
+                      type="radio"
+                      value={days}
+                    />
+                    {days} days
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Trip length can vary by</legend>
+              <div className="choice-row">
+                {FLEXIBLE_LENGTH_OPTIONS.map((days) => (
+                  <label key={days}>
+                    <input
+                      checked={lengthFlexDays === days}
+                      name="lengthFlexDays"
+                      onChange={() => setLengthFlexDays(days)}
+                      type="radio"
+                      value={days}
+                    />
+                    {days === 0
+                      ? 'Exact length'
+                      : `±${days} day${days === 1 ? '' : 's'}`}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        ) : null}
 
+        <div className="plan-fields">
           {dateMode === 'exact' ? (
-            <div className="date-field-grid">
+            <>
               <div className="form-field">
                 <label htmlFor="stay-start-date">Arrival date</label>
                 <input
@@ -258,88 +281,28 @@ export function PlanPage({
                   value={stayEndDate}
                 />
               </div>
-            </div>
+            </>
           ) : (
-            <div className="flexible-date-builder">
-              <div className="form-field">
-                <label htmlFor="travel-month">Travel month</label>
-                <select
-                  id="travel-month"
-                  name="travelMonth"
-                  onChange={(event) => setTravelMonth(event.target.value)}
-                  value={travelMonth}
-                >
-                  {availableFlexibleMonths.map((month) => (
-                    <option key={month.value} value={month.value}>
-                      {month.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <fieldset className="compact-choice-fieldset">
-                <legend>Approximate trip length</legend>
-                <div className="compact-choice-options">
-                  {FLEXIBLE_TRIP_LENGTHS.map((days) => (
-                    <label
-                      className={
-                        tripLengthDays === days ? 'selected' : undefined
-                      }
-                      key={days}
-                    >
-                      <input
-                        checked={tripLengthDays === days}
-                        name="tripLengthDays"
-                        onChange={() => setTripLengthDays(days)}
-                        type="radio"
-                        value={days}
-                      />
-                      <span>{days} days</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="compact-choice-fieldset">
-                <legend>Trip length can vary by</legend>
-                <div className="compact-choice-options">
-                  {FLEXIBLE_LENGTH_OPTIONS.map((days) => (
-                    <label
-                      className={
-                        lengthFlexDays === days ? 'selected' : undefined
-                      }
-                      key={days}
-                    >
-                      <input
-                        checked={lengthFlexDays === days}
-                        name="lengthFlexDays"
-                        onChange={() => setLengthFlexDays(days)}
-                        type="radio"
-                        value={days}
-                      />
-                      <span>
-                        {days === 0
-                          ? 'Exact length'
-                          : `±${days} day${days === 1 ? '' : 's'}`}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+            <div className="form-field">
+              <label htmlFor="travel-month">Travel month</label>
+              <select
+                id="travel-month"
+                name="travelMonth"
+                onChange={(event) => setTravelMonth(event.target.value)}
+                value={travelMonth}
+              >
+                {availableFlexibleMonths.map((month) => (
+                  <option key={month.value} value={month.value}>
+                    {month.label}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
-
-          <button className="button button-primary" type="submit">
-            Find Rome attractions
+          <button className="button button-on-green" type="submit">
+            See my booking dates
           </button>
         </div>
-
-        <p className="form-helper">
-          Rome is the only city supported in this MVP.{' '}
-          {dateMode === 'flexible'
-            ? 'Choose one likely month and an approximate stay length. The booking order uses the earliest realistic dates so it does not understate urgency.'
-            : 'These dates define the current evidence check.'}
-        </p>
 
         {error && (
           <p className="form-error" role="alert">
@@ -347,9 +310,12 @@ export function PlanPage({
           </p>
         )}
 
-        <p className="form-disclaimer">
-          The booking order uses official rules checked by hand. We do not show
-          live prices or availability.
+        <p>
+          {dateMode === 'flexible'
+            ? 'The booking order uses the earliest dates that fit, so no booking date comes too late. '
+            : null}
+          Booking dates follow official rules that we check by hand. We do not
+          show live prices or ticket availability.
         </p>
       </form>
     </section>
