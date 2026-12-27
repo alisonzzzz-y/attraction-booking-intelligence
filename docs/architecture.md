@@ -46,7 +46,7 @@ The API currently provides:
 - `GET /api/v1/trips/{tripId}`
 - `PUT /api/v1/trips/{tripId}`
 
-The public frontend creates, reads, and updates trips through this API. It keeps the returned `tripId` in the results URL, so reopening that URL restores the server-persisted trip.
+The public frontend creates, reads, and updates trips through this API. It keeps the returned `tripId` in the results URL, so reopening that URL restores the server-persisted trip. Saved attraction IDs must come from the Rome catalogue, and all visitors together can create up to 60 new trips an hour. The count is kept in memory and does not identify visitors.
 
 公开前端通过该 API 创建、读取和更新行程。后端返回的 `tripId` 写入结果页 URL，因此重新打开该 URL 时会恢复服务端持久化的行程。
 

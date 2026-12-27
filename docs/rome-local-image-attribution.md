@@ -17,6 +17,10 @@ The Rome MVP stores a cover image and a second gallery image for each supported 
 | Domus Aurea | domus-aurea.jpg | Rabax63 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:EingangDomusAurea.jpg |
 | Trevi Fountain | trevi-fountain.jpg | Wilfredor | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Fontaine_Trevi_-_Rome.jpg |
 
+All local images were resized to at most 1280 pixels on the longer side and recompressed on 27 December 2026. No other change was made.
+
+2026-12-27 已将所有本地图片的长边缩小到最多 1280 像素并重新压缩，没有其他修改。
+
 ## Additional gallery images
 
 新增详情图片。保留每张图片的作者、来源和许可；新下载的图片使用 Wikimedia 的 960 或 1280 像素版本，页面为适应容器可能裁切显示。四张旧封面从仓库历史恢复。

@@ -1,6 +1,6 @@
 # 公开网站英文文案中文对照
 
-最后更新：2026-12-25
+最后更新：2026-12-27
 
 本文件用于审阅公开网站的英文文案。网站首版保持英文界面，中文不会同时显示在页面上。
 
@@ -10,6 +10,7 @@
 - `Methodology`：数据方法
 - `Skip to content`：跳到主要内容
 - `An independent portfolio project, starting with Rome.`：这是一个从罗马开始的独立作品集项目。
+- `Booking priority uses official sources. We do not show live prices or availability.`：预约顺序依据官方来源。我们不展示实时价格或余票。
 - `Terms of Use`：使用条款
 - `Privacy Policy`：隐私政策
 - `For questions about this policy, open an issue in the project's GitHub repository. Issues are public, so please do not include personal information or your trip link.`：对本政策有疑问，请在项目的 GitHub 仓库提交 issue。Issue 是公开的，请不要填写个人信息或行程链接。
@@ -60,6 +61,19 @@
 - `Not available yet`：暂不提供
 - `Live prices, real-time availability and third-party booking links. For now, book through the official website of each attraction.`：实时价格、实时余票和第三方购票链接。目前请通过各景点官网预订。
 
+## 浏览器标题
+
+每页标题后都有 `| Attraction Booking Intelligence`。
+
+- `Plan what to book first in Rome`：规划在罗马先订什么（首页）
+- `Plan a Rome stay`：规划罗马行程
+- `Rome booking plan`：罗马预约计划（结果页）
+- `Methodology` / `Terms of Use` / `Privacy Policy` / `Page not found`：数据方法 / 使用条款 / 隐私政策 / 找不到页面
+
+## 日期选择页
+
+- `The booking order uses official rules checked by hand. We do not show live prices or availability.`：预约顺序依据人工核对的官方规则。我们不展示实时价格或余票。
+
 ## 按天行程草稿
 
 - `Day plan`：按天行程
@@ -100,6 +114,8 @@
 - `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
 - `Yes, delete it` / `Keep trip`：确认删除 / 保留行程
 - `Trip deleted. Its link no longer works.`：行程已删除，原链接不再有效。
+- `The server may be waking up after a quiet period. This can take up to two minutes, and we will keep trying.`：服务器可能刚从空闲中醒来，最多需要两分钟，我们会继续尝试（加载、保存、删除行程和生成草稿时显示）。
+- `Many trips were saved in the last hour. Please try again later.`：过去一小时内保存的行程较多，请稍后再试。
 - `Page not found.`：找不到页面。
 
 ## Methodology 页面

@@ -63,7 +63,7 @@ https://<your-render-service>.onrender.com/actuator/health
 It should return JSON with `"status":"UP"`. Then test:
 
 ```text
-https://<your-render-service>.onrender.com/api/v1/rome/booking-priorities?stayStartDate=2026-09-10&stayEndDate=2026-09-12
+https://<your-render-service>.onrender.com/api/v1/rome/booking-priorities?stayStartDate=2027-06-20&stayEndDate=2027-06-25
 ```
 
 中文说明：Render 显示 live 后，先访问 health URL，确认返回 `status: UP`。随后测试 Booking Priority 接口。此接口只使用已核对的官方规则，不依赖 Viator Sandbox。

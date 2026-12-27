@@ -49,9 +49,9 @@ Added on 25 December 2026. These cases use a simulated model, not the real one.
 
 ## Recorded verification
 
-Latest run: 25 December 2026. Backend: 112 passed, including the MySQL integration tests. Frontend: 96 unit tests and 10 Playwright tests passed.
+Latest run: 27 December 2026. Backend: 116 passed, including the MySQL integration tests. Frontend: 106 unit tests and 12 Playwright tests passed.
 
-最近一次运行：2026-12-25。后端 112 个测试通过，包括 MySQL 集成测试。前端 96 个单元测试和 10 个 Playwright 测试通过。
+最近一次运行：2026-12-27。后端 116 个测试通过，包括 MySQL 集成测试。前端 106 个单元测试和 12 个 Playwright 测试通过。
 
 Earlier record:
 
