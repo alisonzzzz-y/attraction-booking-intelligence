@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useDocumentTitle } from '../shared/useDocumentTitle'
 import { romeCalendarDate } from '../features/attractions/bookingGuidance'
 import {
   addTripToQuery,
@@ -55,6 +56,7 @@ export function PlanPage({
 }: {
   today?: string
 }) {
+  useDocumentTitle('Plan a Rome stay')
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -346,8 +348,8 @@ export function PlanPage({
         )}
 
         <p className="form-disclaimer">
-          Ticket integration currently uses an authorised Viator Sandbox key.
-          Sandbox schedules are development evidence, not live inventory.
+          The booking order uses official rules checked by hand. We do not show
+          live prices or availability.
         </p>
       </form>
     </section>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../shared/useDocumentTitle'
 
 const factRequirements = [
   {
@@ -30,6 +31,8 @@ const plannedStates = [
 ]
 
 export function MethodologyPage() {
+  useDocumentTitle('Methodology')
+
   return (
     <>
       <section

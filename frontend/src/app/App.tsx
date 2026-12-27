@@ -52,8 +52,8 @@ export function App() {
         </div>
         <div className="footer-note">
           <p>
-            Booking priority uses official sources. Third-party Sandbox evidence
-            is separate and is not live availability.
+            Booking priority uses official sources. We do not show live prices
+            or availability.
           </p>
           <nav className="footer-links" aria-label="Legal">
             <Link to="/terms">Terms of Use</Link>

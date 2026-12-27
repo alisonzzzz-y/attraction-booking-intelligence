@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../shared/useDocumentTitle'
 
 const decisionSteps = [
   {
@@ -28,6 +29,8 @@ const evidencePrinciples = [
 ]
 
 export function HomePage() {
+  useDocumentTitle('Plan what to book first in Rome')
+
   return (
     <>
       <section className="hero page-section" aria-labelledby="page-title">

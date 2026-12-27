@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../shared/useDocumentTitle'
 
 const LAST_UPDATED = '25 December 2026'
 
@@ -12,6 +13,8 @@ function LegalPage({
   intro: string
   title: string
 }) {
+  useDocumentTitle(title)
+
   return (
     <article className="page-section legal-page">
       <h1>{title}</h1>

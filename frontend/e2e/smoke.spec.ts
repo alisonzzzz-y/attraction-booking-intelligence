@@ -515,3 +515,35 @@ test('lists every attraction while the booking order is still loading', async ({
     ),
   ).toBe(true)
 })
+
+test('names each page and keeps trip links out of search', async ({ page }) => {
+  for (const [path, title] of [
+    ['/', 'Plan what to book first in Rome'],
+    ['/plan', 'Plan a Rome stay'],
+    ['/methodology', 'Methodology'],
+    ['/terms', 'Terms of Use'],
+    ['/privacy', 'Privacy Policy'],
+  ]) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(`${title} | Attraction Booking Intelligence`)
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+  }
+  for (const [path, title] of [
+    ['/results', 'Rome booking plan'],
+    ['/missing', 'Page not found'],
+  ]) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(`${title} | Attraction Booking Intelligence`)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex',
+    )
+  }
+})
+
+test('serves the crawler files instead of the app', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text()
+  expect(robots).toContain('/sitemap.xml')
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain('<urlset')
+})
