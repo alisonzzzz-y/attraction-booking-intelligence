@@ -1,5 +1,11 @@
 # Attraction Booking Intelligence
 
+[![Demo: choose Rome dates, see what to book first, draft a day plan, check the official rule and save the trip](docs/images/demo.webp)](https://attraction-booking-intelligence.vercel.app/)
+
+*A 30-second tour of the live site, recorded on 27 December 2026. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Photo credits](docs/rome-local-image-attribution.md).*
+
+中文说明：线上网站的 30 秒演示，依次为选择日期、查看预约顺序、生成按天行程、核对官方规则和保存行程。点击画面可打开网站。
+
 This is a full-stack planning project for independent travellers visiting Rome. It helps users decide which attractions need advance booking, when to book, and which options are available for a chosen date.
 
 中文说明：这是一个面向独立旅行者的 Rome 全栈行程规划项目。它帮助用户判断哪些景点需要提前预约、何时处理预约，以及所选日期可参考哪些票务选项。
