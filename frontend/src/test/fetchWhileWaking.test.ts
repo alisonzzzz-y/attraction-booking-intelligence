@@ -41,6 +41,34 @@ describe('fetchWhileWaking', () => {
     expect(fetchMock.mock.calls.length).toBeGreaterThan(5)
   })
 
+  it.each([true, false])(
+    'retries a 429 from the waking host (retryServerErrors: %s)',
+    async (retryServerErrors) => {
+      let calls = 0
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => {
+          calls += 1
+          return Promise.resolve(
+            new Response('{}', { status: calls < 3 ? 429 : 200 }),
+          )
+        }),
+      )
+
+      const request = fetchWhileWaking('/x', { retryServerErrors })
+      await vi.advanceTimersByTimeAsync(3_000)
+      expect((await request).status).toBe(200)
+      expect(calls).toBe(3)
+    },
+  )
+
+  it('stops retrying a lasting 429 within two minutes', async () => {
+    stubStatus(429)
+    const request = fetchWhileWaking('/x', { retryServerErrors: true })
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect((await request).status).toBe(429)
+  })
+
   it('does not retry client errors', async () => {
     const fetchMock = stubStatus(400)
     await fetchWhileWaking('/x', { retryServerErrors: true })

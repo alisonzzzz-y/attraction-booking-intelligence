@@ -35,8 +35,12 @@ export async function fetchWhileWaking(
       failure = error
     }
 
+    // The host can answer 429 for a moment while it starts the backend. The
+    // backend itself never limits reads, so waiting is always right here.
     const settled =
-      response !== undefined && !(retryServerErrors && response.status >= 500)
+      response !== undefined &&
+      response.status !== 429 &&
+      !(retryServerErrors && response.status >= 500)
     const delayMs =
       RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]
     if (

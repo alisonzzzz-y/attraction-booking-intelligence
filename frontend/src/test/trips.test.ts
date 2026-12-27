@@ -141,13 +141,13 @@ describe('writing a trip', () => {
         return Promise.resolve(new Response(null, { status: 204 }))
       }
       reads += 1
-      return Promise.resolve(json({}, reads === 1 ? 503 : 200))
+      return Promise.resolve(json({}, [503, 429][reads - 1] ?? 200))
     })
 
     const request = deleteTrip('trip-1')
-    await vi.advanceTimersByTimeAsync(2_000)
+    await vi.advanceTimersByTimeAsync(4_000)
     await request
-    expect(methods).toEqual(['GET', 'GET', 'DELETE'])
+    expect(methods).toEqual(['GET', 'GET', 'GET', 'DELETE'])
   })
 
   it('explains the hourly limit on new trips', async () => {
