@@ -25,29 +25,23 @@ export function BookingExplanation({
   if (!data || !matchesPage) return null
 
   return (
-    <section
-      aria-label="Why this order"
-      className="result-state booking-explanation"
-    >
-      <strong>Why this order</strong>
+    <details aria-label="Why this order" className="booking-explanation">
+      <summary>Why this order</summary>
       <p>{data.summary}</p>
-      <p>
+      <p className="soft">
         {data.mode === 'MODEL'
           ? 'Written by AI from our checked official facts.'
           : 'Generated from our booking rules, without AI.'}
       </p>
-      <details>
-        <summary>See the facts behind it</summary>
-        <ul>
-          {data.facts.map((fact) => (
-            <li key={fact.attractionId}>
-              <strong>{fact.attractionName}:</strong> {fact.factualBasis}{' '}
-              Checked {formatPlanningDate(fact.checkedOn)}.
-            </li>
-          ))}
-        </ul>
-        <p>{data.boundaryNotice}</p>
-      </details>
-    </section>
+      <ul>
+        {data.facts.map((fact) => (
+          <li key={fact.attractionId}>
+            <strong>{fact.attractionName}:</strong> {fact.factualBasis} Checked{' '}
+            {formatPlanningDate(fact.checkedOn)}.
+          </li>
+        ))}
+      </ul>
+      <p className="soft">{data.boundaryNotice}</p>
+    </details>
   )
 }

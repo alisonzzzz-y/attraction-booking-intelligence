@@ -20,9 +20,9 @@ export function DeleteTrip({
 
   if (!isConfirming) {
     return (
-      <div className="result-delete-trip">
+      <div className="page-section delete-trip">
         <button
-          className="button"
+          className="link-button"
           disabled={disabled}
           onClick={() => setIsConfirming(true)}
           type="button"
@@ -36,7 +36,7 @@ export function DeleteTrip({
   return (
     <div
       aria-label="Delete saved trip"
-      className="result-delete-trip"
+      className="page-section delete-trip"
       role="group"
     >
       <p>
@@ -51,7 +51,7 @@ export function DeleteTrip({
         {removal.isPending ? 'Deleting...' : 'Yes, delete it'}
       </button>
       <button
-        className="button"
+        className="button button-secondary"
         disabled={removal.isPending}
         onClick={() => setIsConfirming(false)}
         type="button"

@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import {
   fetchItineraryDraft,
   MAX_CHAT_MESSAGE_LENGTH,
@@ -7,6 +8,9 @@ import {
   type ItineraryDraft,
 } from '../../shared/api/romeItinerary'
 import { SlowServerNotice } from '../../shared/SlowServerNotice'
+import { stayDays } from '../attractions/bookingTimeline'
+import { busiestClosureCopy } from '../attractions/openingDays'
+import { OpeningDaysTable } from './OpeningDaysTable'
 import { walkingRouteUrl } from './walkingRoute'
 
 const leftOutCopy = {
@@ -29,10 +33,9 @@ const unsupportedCopy = {
 
 const dayFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
-  month: 'short',
+  month: 'long',
   timeZone: 'UTC',
-  weekday: 'short',
-  year: 'numeric',
+  weekday: 'long',
 })
 
 export function DayPlanner({
@@ -40,6 +43,7 @@ export function DayPlanner({
   datesAreFixed,
   onOpenDetails,
   onUse,
+  priorities,
   selectedAttractionIds,
   stayEndDate,
   stayStartDate,
@@ -48,6 +52,7 @@ export function DayPlanner({
   datesAreFixed: boolean
   onOpenDetails: (attractionId: string) => void
   onUse: (attractionIds: string[]) => void
+  priorities: RomeBookingPriority[]
   selectedAttractionIds: string[]
   stayEndDate: string
   stayStartDate: string
@@ -84,12 +89,16 @@ export function DayPlanner({
 
   if (!datesAreFixed) {
     return (
-      <section aria-label="Day plan" className="result-state day-planner">
-        <strong>Day plan</strong>
-        <p>Choose exact dates to arrange these attractions by day.</p>
+      <section aria-labelledby="day-plan-title" className="day-plan">
+        <div>
+          <h2 id="day-plan-title">Which days work</h2>
+          <p>Choose exact dates to arrange these attractions by day.</p>
+        </div>
       </section>
     )
   }
+
+  const days = stayDays(stayStartDate, stayEndDate)
 
   function sendMessage(event: FormEvent) {
     event.preventDefault()
@@ -100,28 +109,34 @@ export function DayPlanner({
   const unsupported = draft && unsupportedCopy[draft.unsupportedRequest]
 
   return (
-    <section aria-label="Day plan" className="result-state day-planner">
-      <strong>Day plan</strong>
-      <p>
-        Arrange {selectedAttractionIds.length > 0 ? 'your selected' : 'the ten'}{' '}
-        attractions by day, avoiding their published closing days. A draft does
-        not change your trip.
-      </p>
-      <div className="day-planner-controls">
-        <label>
-          Attractions per day{' '}
-          <select
-            disabled={drafting.isPending}
-            onChange={(event) => setStopsPerDay(Number(event.target.value))}
-            value={stopsPerDay}
-          >
-            <option value={1}>1</option>
-            <option value={2}>2</option>
-            <option value={3}>Up to 3</option>
-          </select>
-        </label>
+    <section aria-labelledby="day-plan-title" className="day-plan">
+      <div>
+        <h2 id="day-plan-title">Which days work</h2>
+        <p>{busiestClosureCopy(priorities, days)}</p>
+        <p>
+          We can arrange{' '}
+          {selectedAttractionIds.length > 0
+            ? 'your saved attractions'
+            : 'the ten attractions'}{' '}
+          by day around the closing days. A draft does not change your trip.
+        </p>
+        <fieldset className="choice-row" disabled={drafting.isPending}>
+          <legend className="visually-hidden">Attractions per day</legend>
+          {[1, 2, 3].map((count) => (
+            <label key={count}>
+              <input
+                checked={stopsPerDay === count}
+                name="stopsPerDay"
+                onChange={() => setStopsPerDay(count)}
+                type="radio"
+                value={count}
+              />
+              {count === 3 ? 'Up to 3' : `${count} a day`}
+            </label>
+          ))}
+        </fieldset>
         <button
-          className="button"
+          className="button button-on-green"
           disabled={drafting.isPending}
           onClick={() => drafting.mutate([])}
           type="button"
@@ -132,32 +147,43 @@ export function DayPlanner({
               ? 'Start a new draft'
               : 'Draft a day plan'}
         </button>
+        <p className="day-plan-note">
+          Published opening days, not ticket availability.
+          <span className="day-dash-note"> A dash means closed.</span>
+        </p>
       </div>
 
-      {drafting.isPending ? <SlowServerNotice /> : null}
+      <OpeningDaysTable days={days} priorities={priorities} />
+
+      {drafting.isPending ? (
+        <div className="day-draft" role="status">
+          <SlowServerNotice />
+        </div>
+      ) : null}
       {drafting.isError ? (
-        <p role="alert">
+        <p className="day-draft" role="alert">
           The day plan could not be drafted. Your trip has not changed. Please
           try again.
         </p>
       ) : null}
 
       {draft ? (
-        <>
+        <div className="day-draft">
+          <h3>Your draft</h3>
           <p>
             {draft.source === 'MODEL'
               ? 'Arranged by AI, then checked against published closing days.'
               : 'Arranged by our rules, without AI.'}
           </p>
-          <ol className="day-planner-days">
+          <ol className="day-draft-days">
             {draft.days.map((day) => (
               <li key={day.date}>
-                <strong>{dayFormat.format(new Date(day.date))}</strong>
+                <h4>{dayFormat.format(new Date(day.date))}</h4>
                 <ul>
                   {day.stops.map((stop) => (
                     <li key={stop.attractionId}>
                       <button
-                        aria-label={`View evidence for ${attractionName(stop.attractionId)}`}
+                        className="link-button"
                         onClick={() => onOpenDetails(stop.attractionId)}
                         type="button"
                       >
@@ -191,7 +217,7 @@ export function DayPlanner({
 
           {draft.chatAvailable ? (
             messages.length < MAX_CHAT_MESSAGES ? (
-              <form className="day-planner-chat" onSubmit={sendMessage}>
+              <form className="day-chat" onSubmit={sendMessage}>
                 <label htmlFor="day-planner-message">Ask for changes</label>
                 <textarea
                   disabled={drafting.isPending}
@@ -207,7 +233,7 @@ export function DayPlanner({
                   do not store them. Do not include personal information.
                 </p>
                 <button
-                  className="button"
+                  className="button button-on-green"
                   disabled={drafting.isPending || !message.trim()}
                   type="submit"
                 >
@@ -228,9 +254,9 @@ export function DayPlanner({
             </p>
           ) : null}
 
-          <div className="day-planner-controls">
+          <div className="day-draft-actions">
             <button
-              className="button"
+              className="button button-on-green"
               disabled={drafting.isPending || draft.days.length === 0}
               onClick={() =>
                 onUse(
@@ -247,7 +273,7 @@ export function DayPlanner({
               Replaces your current selection. The day order is not saved.
             </span>
           </div>
-        </>
+        </div>
       ) : null}
     </section>
   )

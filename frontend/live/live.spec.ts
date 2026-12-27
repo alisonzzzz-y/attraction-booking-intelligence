@@ -20,14 +20,16 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
   await page.getByRole('button', { name: 'See my booking dates' }).click()
 
   const startedAt = Date.now()
-  await expect(page.locator('.result-card')).toHaveCount(10)
-  console.log(`Cards after ${Date.now() - startedAt} ms`)
+  await expect(page.locator('.ledger-row')).toHaveCount(10)
+  console.log(`List after ${Date.now() - startedAt} ms`)
   // The free backend may need up to two minutes to wake up.
-  await expect(page.getByText('10 attractions in booking order')).toBeVisible({
+  await expect(
+    page.getByRole('heading', { name: 'Seven bookings before Rome' }),
+  ).toBeVisible({
     timeout: 130_000,
   })
   console.log(`Booking order after ${Date.now() - startedAt} ms`)
-  await expect(page.locator('.results-map-pin')).toHaveCount(13)
+  await expect(page.locator('.map-pin')).toHaveCount(10)
 
   await page.getByRole('button', { name: 'Draft a day plan' }).click()
   await expect(
@@ -35,7 +37,7 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
   ).toBeVisible({ timeout: 30_000 })
 
   await page
-    .getByRole('button', { name: 'View details for Borghese Gallery' })
+    .getByRole('button', { name: 'How to book Borghese Gallery' })
     .click()
   await expect(
     page.getByRole('dialog', { name: 'Borghese Gallery' }),

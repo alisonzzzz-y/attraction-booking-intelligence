@@ -1,71 +1,56 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RomeResultsMap } from '../features/attractions/RomeResultsMap'
-import {
-  ROME_MAP_REFERENCES,
-  type MapPlace,
-} from '../features/attractions/romeMapReferences'
+import { mapPins } from '../features/attractions/mapPins'
+import { romeCatalogueIds } from '../features/attractions/romeAttractionOverviews'
 
 // These tests run the real map library. jsdom does not download the images.
 afterEach(cleanup)
 
-const pantheonOnly = ROME_MAP_REFERENCES.filter(
-  (place) => place.attractionId === 'pantheon',
-)
+const pins = mapPins(romeCatalogueIds, new Map())
+const pantheonOnly = pins.filter((pin) => pin.attractionId === 'pantheon')
 
 function tiles(container: HTMLElement) {
   return [...container.querySelectorAll<HTMLImageElement>('img.leaflet-tile')]
 }
 
 describe('RomeResultsMap', () => {
-  it('shows one marker for each verified location and credits OpenStreetMap', async () => {
-    const { container } = render(
-      <RomeResultsMap places={ROME_MAP_REFERENCES} />,
-    )
+  it('shows one pin for each attraction and credits OpenStreetMap', async () => {
+    const { container } = render(<RomeResultsMap pins={pins} />)
 
     expect(await screen.findByTitle('Pantheon')).toBeInTheDocument()
-    expect(container.querySelectorAll('.results-map-pin')).toHaveLength(13)
+    expect(container.querySelectorAll('.map-pin')).toHaveLength(10)
     expect(
       screen.getByRole('link', { name: 'OpenStreetMap contributors' }),
     ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
     expect(tiles(container)[0].src).toMatch(
-      /^https:\/\/tile\.openstreetmap\.org\/13\/\d+\/\d+\.png$/,
+      /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/,
     )
   })
 
-  it('highlights every location of the selected attraction only', async () => {
-    const { container, rerender } = render(
-      <RomeResultsMap places={ROME_MAP_REFERENCES} />,
-    )
+  it('highlights the selected attraction only', async () => {
+    const { container, rerender } = render(<RomeResultsMap pins={pins} />)
     await screen.findByTitle('Pantheon')
     const selected = () =>
-      [...container.querySelectorAll('.results-map-pin-selected')].map((pin) =>
+      [...container.querySelectorAll('.map-pin-selected')].map((pin) =>
         pin.getAttribute('title'),
       )
     expect(selected()).toEqual([])
 
     rerender(
       <RomeResultsMap
-        places={ROME_MAP_REFERENCES}
+        pins={pins}
         selectedAttractionId="colosseum-archaeological-park"
       />,
     )
-    expect(selected()).toEqual(['Colosseum', 'Roman Forum', 'Palatine Hill'])
-    expect(screen.getByLabelText('Selected map location')).toHaveTextContent(
-      'Colosseum · Roman Forum · Palatine Hill',
-    )
+    expect(selected()).toEqual(['Colosseum'])
 
-    rerender(
-      <RomeResultsMap
-        places={ROME_MAP_REFERENCES}
-        selectedAttractionId="pantheon"
-      />,
-    )
+    rerender(<RomeResultsMap pins={pins} selectedAttractionId="pantheon" />)
     expect(selected()).toEqual(['Pantheon'])
   })
 
   it('explains a map failure and recovers when images load', async () => {
-    const { container } = render(<RomeResultsMap places={pantheonOnly} />)
+    const { container } = render(<RomeResultsMap pins={pantheonOnly} />)
     await screen.findByTitle('Pantheon')
 
     fireEvent.error(tiles(container)[0])
@@ -87,8 +72,7 @@ describe('RomeResultsMap', () => {
   })
 
   it('says when there is no location to show', () => {
-    const none: MapPlace[] = []
-    render(<RomeResultsMap places={none} />)
+    render(<RomeResultsMap pins={[]} />)
 
     expect(
       screen.getByText('No verified marker is available.'),

@@ -2,10 +2,11 @@
 // 来自已核对官方目录的一般介绍，不缓存预约规则。
 const overviews: Record<
   string,
-  { name: string; text: string; sourceUrl: string }
+  { name: string; shortName?: string; text: string; sourceUrl: string }
 > = {
   'colosseum-archaeological-park': {
     name: 'Colosseum, Roman Forum and Palatine Hill',
+    shortName: 'Colosseum',
     text: "Ancient Rome's largest amphitheatre, part of the archaeological park with the Roman Forum and Palatine Hill.",
     sourceUrl: 'https://colosseo.it/en/opening-times-and-tickets/',
   },
@@ -44,6 +45,7 @@ const overviews: Record<
   },
   'vatican-museums-sistine-chapel': {
     name: 'Vatican Museums and Sistine Chapel',
+    shortName: 'Vatican Museums',
     text: 'The Vatican art collections, including the Sistine Chapel.',
     sourceUrl: 'https://www.museivaticani.va/content/museivaticani/en.html',
   },
@@ -62,6 +64,11 @@ const overviews: Record<
 
 export function romeAttractionOverview(attractionId?: string) {
   return attractionId ? overviews[attractionId] : undefined
+}
+
+// For tables, maps and other narrow places.
+export function shortAttractionName(attractionId: string, fullName: string) {
+  return overviews[attractionId]?.shortName ?? fullName
 }
 
 // Same tie order as the backend result, so cards stay put when official

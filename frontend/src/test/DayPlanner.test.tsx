@@ -66,6 +66,7 @@ function setUp(responses: { body?: object; status?: number }[]) {
         datesAreFixed={datesAreFixed}
         onOpenDetails={onOpenDetails}
         onUse={onUse}
+        priorities={[]}
         selectedAttractionIds={['pantheon']}
         stayEndDate="2027-06-22"
         stayStartDate="2027-06-21"
@@ -83,7 +84,7 @@ describe('DayPlanner', () => {
     render(planner())
 
     await user.click(screen.getByRole('button', { name: 'Draft a day plan' }))
-    expect(await screen.findByText('Mon, 21 Jun 2027')).toBeInTheDocument()
+    expect(await screen.findByText('Monday 21 June')).toBeInTheDocument()
     expect(
       screen.getByText('Arranged by our rules, without AI.'),
     ).toBeInTheDocument()
@@ -94,7 +95,7 @@ describe('DayPlanner', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'View evidence for Name of pantheon',
+        name: 'Name of pantheon',
       }),
     )
     expect(onOpenDetails).toHaveBeenCalledWith('pantheon')
@@ -128,7 +129,7 @@ describe('DayPlanner', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.getByText(/cannot tell you prices/)).toBeInTheDocument()
-    expect(screen.queryByText('Mon, 21 Jun 2027')).not.toBeInTheDocument()
+    expect(screen.queryByText('Monday 21 June')).not.toBeInTheDocument()
     expect(requests[1]).toMatchObject({
       messages: ['Keep Monday free. What does it cost?'],
       currentDays: [
@@ -150,7 +151,7 @@ describe('DayPlanner', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The draft above has not changed.',
     )
-    expect(screen.getByText('Mon, 21 Jun 2027')).toBeInTheDocument()
+    expect(screen.getByText('Monday 21 June')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Walking route in Google Maps' }),
     ).toHaveAttribute('href', expect.stringContaining('travelmode=walking'))
@@ -192,7 +193,7 @@ describe('DayPlanner', () => {
     const { planner } = setUp([])
     render(planner(false))
 
-    const section = screen.getByRole('region', { name: 'Day plan' })
+    const section = screen.getByRole('region', { name: 'Which days work' })
     expect(section).toHaveTextContent('Choose exact dates')
     expect(within(section).queryByRole('button')).not.toBeInTheDocument()
   })

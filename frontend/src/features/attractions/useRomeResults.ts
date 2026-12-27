@@ -5,7 +5,7 @@ import { fetchRomeBookingPriorities } from '../../shared/api/romeBookingPrioriti
 import { fetchRomePlaces } from '../../shared/api/romePlaces'
 import { orderByBookingTarget, provisionalOrder } from './bookingGuidance'
 import { romeCatalogueIds } from './romeAttractionOverviews'
-import { mergeRomeMapPlaces, ROME_MAP_REFERENCES } from './romeMapReferences'
+import { mergeRomeMapPlaces } from './romeMapReferences'
 
 export function useRomeResults({
   enabled,
@@ -68,7 +68,6 @@ export function useRomeResults({
 
     return {
       attractionById,
-      mapPlaces: ROME_MAP_REFERENCES,
       orderedAttractionIds,
       placesByAttractionId,
       priorities,

@@ -69,7 +69,7 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
   await page.getByRole('button', { name: 'See my booking dates' }).click()
 
   await expect(
-    page.getByRole('heading', { name: 'What should I book first?' }),
+    page.getByRole('heading', { name: 'Ten Rome attractions' }),
   ).toBeVisible()
   await expect(page).toHaveURL(
     /\/results\?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12$/,
@@ -145,20 +145,9 @@ test('renders the verified Colosseum group without treating a guided tour as bas
     '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
   )
 
-  const colosseumCard = page.locator('.result-card').filter({
-    has: page.getByRole('heading', {
-      name: 'Colosseum, Roman Forum and Palatine Hill',
-    }),
-  })
-  await expect(colosseumCard).toBeVisible()
-  await expect(colosseumCard.getByText('Third-party option')).toBeVisible()
-  const detailsButton = colosseumCard.getByRole('button', {
-    name: 'View details for Colosseum, Roman Forum and Palatine Hill',
-  })
-  await expect(detailsButton).toBeVisible()
   await page
     .getByRole('button', {
-      name: 'View details for Colosseum, Roman Forum and Palatine Hill',
+      name: 'How to book Colosseum, Roman Forum and Palatine Hill',
     })
     .click()
   const dialog = page.getByRole('dialog', {
@@ -176,17 +165,15 @@ test('renders the verified Colosseum group without treating a guided tour as bas
       name: 'Close details for Colosseum, Roman Forum and Palatine Hill',
     })
     .click()
-  await expect(colosseumCard).not.toHaveAttribute('aria-current', 'true')
-  await expect(
-    page.getByRole('button', { name: /Show(?:n)? on map/ }),
-  ).toHaveCount(0)
-  await colosseumCard.click()
-  await expect(colosseumCard).toHaveAttribute('aria-current', 'true')
-  await expect(page.getByLabel('Selected map location')).toContainText(
-    'Colosseum · Roman Forum · Palatine Hill',
+  await expect(page.locator('.map-pin')).toHaveCount(10)
+  await page
+    .getByRole('list', { name: 'Places on the map' })
+    .getByRole('button', { name: 'Colosseum' })
+    .click()
+  await expect(page.locator('.map-pin-selected')).toHaveAttribute(
+    'title',
+    'Colosseum',
   )
-  await expect(page.locator('.results-map-pin')).toHaveCount(13)
-  await expect(page.locator('.results-map-pin-selected')).toHaveCount(3)
   await expect(
     page.getByRole('link', { name: 'OpenStreetMap contributors' }),
   ).toBeVisible()
@@ -269,7 +256,7 @@ test('renders the Vatican Museums and Sistine Chapel as one verified ticket grou
   ).toBeVisible()
   await page
     .getByRole('button', {
-      name: 'View details for Vatican Museums and Sistine Chapel',
+      name: 'How to book Vatican Museums and Sistine Chapel',
     })
     .click()
   const dialog = page.getByRole('dialog', {
@@ -358,7 +345,7 @@ test('labels the Baths of Caracalla affiliate bundle separately from official ba
     page.getByRole('heading', { name: 'Baths of Caracalla' }),
   ).toBeVisible()
   await page
-    .getByRole('button', { name: 'View details for Baths of Caracalla' })
+    .getByRole('button', { name: 'How to book Baths of Caracalla' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Baths of Caracalla' })
   await expect(dialog.getByText('Ticket with audio guide')).toBeVisible()
@@ -431,7 +418,7 @@ test('shows the Capitoline Museums Sandbox ticket without presenting it as the o
     page.getByRole('heading', { name: 'Capitoline Museums' }),
   ).toBeVisible()
   await page
-    .getByRole('button', { name: 'View details for Capitoline Museums' })
+    .getByRole('button', { name: 'How to book Capitoline Museums' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Capitoline Museums' })
   await expect(dialog.getByText('Affiliate ticket product')).toBeVisible()
@@ -501,7 +488,7 @@ test('lists every attraction while the booking order is still loading', async ({
     '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
   )
 
-  await expect(page.locator('.result-card')).toHaveCount(10)
+  await expect(page.locator('.ledger-row')).toHaveCount(10)
   await expect(page.getByText('Loading your booking order...')).toBeVisible()
   await expect(page.getByText(/The server may be waking up/)).toBeVisible({
     timeout: 8_000,

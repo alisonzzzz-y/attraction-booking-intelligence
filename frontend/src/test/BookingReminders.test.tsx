@@ -147,7 +147,7 @@ describe('BookingReminders', () => {
     )
     expect(
       screen.getByText(
-        'Your selected attractions have no booking date to remember.',
+        'Your saved attractions have no booking date to remember.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()

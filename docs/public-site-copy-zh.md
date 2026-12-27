@@ -88,9 +88,14 @@
 
 ## 按天行程草稿
 
-- `Day plan`：按天行程
-- `Arrange your selected attractions by day, avoiding their published closing days. A draft does not change your trip.`：把已选景点按天安排，并避开已公布的闭馆日。草稿不会改变你的行程。
+- `Which days work`：哪几天合适
+- `Closed on Monday 21 June: Borghese Gallery and Castel Sant'Angelo.`：6 月 21 日周一闭馆：博尔盖塞美术馆和圣天使堡（示例，显示停留期间闭馆最多的一天）。
+- `No published closing day falls in your stay.`：停留期间没有已公布的闭馆日。
+- `We can arrange the ten attractions by day around the closing days. A draft does not change your trip.`：我们可以避开闭馆日，把 10 个景点按天安排（有收藏时改为 `your saved attractions`，即已收藏的景点）。草稿不会改变你的行程。
 - `Attractions per day`：每天景点数
+- `1 a day` / `2 a day` / `Up to 3`：每天 1 个 / 每天 2 个 / 最多 3 个
+- `Published opening days, not ticket availability. A dash means closed.`：这是已公布的开放日，不代表有票。横线表示闭馆。
+- `Your draft`：你的草稿
 - `Draft a day plan` / `Start a new draft`：生成草稿 / 重新生成
 - `Arranged by our rules, without AI.`：由我们的规则安排，没有使用 AI。
 - `Arranged by AI, then checked against published closing days.`：由 AI 安排，并已对照公布的闭馆日检查。
@@ -103,17 +108,40 @@
 
 ## 订票提醒和当天路线
 
-- `Booking reminders`：订票提醒
-- `Save the booking dates for your selected attractions to your calendar. The file is made in your browser, and we do not send emails.`：把已选景点的订票日期存入你的日历。文件在浏览器中生成，我们不会发送邮件。
-- `every attraction that needs a ticket`：所有需要门票的景点（未选择景点时显示）
+- `Keep the dates close`：随时看到这些日期
+- `Add the booking dates for your saved attractions to your calendar. The file is made in your browser.`：把已收藏景点的订票日期加入你的日历。文件在浏览器中生成。
+- `every attraction that needs a ticket`：所有需要门票的景点（没有收藏时显示）
 - `Download calendar file`：下载日历文件
 - `3 reminders downloaded. Open the file to add them. If your travel dates change, delete the old reminders.`：已下载 3 条提醒。打开文件即可添加。如果旅行日期有变化，请删除旧提醒。
-- `Your selected attractions have no booking date to remember.`：已选景点没有需要记住的订票日期。
+- `Your saved attractions have no booking date to remember.`：已收藏的景点没有需要记住的订票日期。
 - `There is no booking date to remember for these travel dates.`：这些旅行日期没有需要记住的订票日期。
 - `Walking route in Google Maps`：在 Google Maps 中查看步行路线
 
 ## 结果页、删除行程和找不到页面
 
+- `Seven bookings before Rome`：去罗马前要订七项（数字随日期变化；还没有日期时显示 `Your bookings before Rome`）
+- `Change dates`：修改日期
+- `Book by 21 April` / `Book now` / `You arrive`：4 月 21 日前预订 / 现在就订 / 你到达
+- `Colosseum, on sale`：斗兽场，开始售票
+- `Each photo is sized by the days until your next booking. The dates are our planning estimates, except the Colosseum, which follows its official sale date. We do not check ticket availability.`：每张照片的大小代表距离下一次预订的天数。日期是我们的规划估算，只有斗兽场采用官方开售日期。我们不查询余票。
+- `What each one needs`：每个景点需要什么
+- `Our estimate, 60 days ahead`：我们的估算，提前 60 天
+- `Official sale date`：官方开售日期
+- `Our date was 5 November. Check the official calendar now.`：我们估算的日期是 11 月 5 日，请现在查看官方日历。
+- `Closed on Monday 21 June.` / `Closed on 4 of the 6 days of your stay.`：6 月 21 日周一闭馆 / 停留的 6 天中有 4 天闭馆
+- `How to book` / `Before you go`：如何预订 / 出发前看看
+- `Save` / `Saved`：收藏 / 已收藏
+- `2 saved of 10`：10 个中已收藏 2 个
+- `Save trip` / `Save changes`：保存行程 / 保存修改
+- `Three you can walk into`：三个可以直接去的景点
+- `No booking needed for an ordinary visit. Check the official page before you go.`：普通参观不需要预约，出发前请查看官网。
+- `Where they are`：它们在哪里
+- `Numbers follow the booking order. White pins need no booking.`：编号按预订顺序，白色标记不需要预约。
+- `Loading your booking order...`：正在加载预订顺序
+- `You can look around and save attractions now. The booking dates will appear here, and the order may change.`：现在就可以浏览和收藏景点。预订日期会显示在这里，顺序可能变化。
+- `The booking dates are temporarily unavailable.`：预订日期暂时无法显示。
+- `The list below is not in order of urgency.`：下面的列表没有按紧急程度排序。
+- `The first day of this stay has passed.`：这次停留的第一天已经过去。
 - `Why this order`：为什么这样排序
 - `Generated from our booking rules, without AI.`：由我们的预约规则生成，没有使用 AI。
 - `Written by AI from our checked official facts.`：由 AI 根据我们核对过的官方事实撰写。

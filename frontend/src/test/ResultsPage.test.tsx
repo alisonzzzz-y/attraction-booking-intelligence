@@ -412,6 +412,20 @@ function renderResults(route = resultsRoute) {
   )
 }
 
+// The link text depends on whether the attraction needs a booking.
+function detailsOf(name: string) {
+  return {
+    name: (label: string) =>
+      label === `How to book ${name}` || label === `Before you go to ${name}`,
+  }
+}
+
+function attractionNames() {
+  return screen
+    .getAllByRole('heading', { level: 3 })
+    .map((heading) => heading.textContent)
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -487,35 +501,6 @@ function stubWithExplanation(
   )
 }
 
-function responseWithAdditionalAttractions(input: RequestInfo | URL) {
-  const url = String(input)
-
-  if (url.includes('/booking-priorities?')) {
-    return jsonResponse({
-      ...priorityResponse,
-      priorities: [
-        ...priorityResponse.priorities,
-        priority(
-          'trajan-markets',
-          "Trajan's Markets",
-          'CAN_WAIT',
-          'AFTER_HIGHER_PRIORITY_TICKETS',
-          'NO_ADVANCE_RESERVATION_REQUIRED',
-        ),
-        priority(
-          'villa-doria-pamphilj',
-          'Villa Doria Pamphilj',
-          'CAN_WAIT',
-          'AFTER_HIGHER_PRIORITY_TICKETS',
-          'NO_ADVANCE_RESERVATION_REQUIRED',
-        ),
-      ],
-    })
-  }
-
-  return successfulResponseFor(input)
-}
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-08-01T10:00:00Z'))
@@ -538,9 +523,7 @@ describe('ResultsPage', () => {
     )
     renderResults()
 
-    const trigger = await screen.findByRole('button', {
-      name: 'View details for Pantheon',
-    })
+    const trigger = await screen.findByRole('button', detailsOf('Pantheon'))
     await user.click(trigger)
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     await user.click(
@@ -563,7 +546,7 @@ describe('ResultsPage', () => {
       const fetch = vi.fn()
       vi.stubGlobal('fetch', fetch)
       renderResults(route)
-      expect(screen.getByText('Choose your stay first.')).toBeInTheDocument()
+      expect(screen.getByText('Choose your stay first')).toBeInTheDocument()
       expect(fetch).not.toHaveBeenCalled()
     },
   )
@@ -623,7 +606,7 @@ describe('ResultsPage', () => {
 
     renderResults('/results?tripId=missing')
     expect(
-      await screen.findByRole('heading', { name: 'Saved trip not found.' }),
+      await screen.findByRole('heading', { name: 'Saved trip not found' }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Try again' }),
@@ -700,8 +683,8 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByText('These new dates are not saved yet.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('2026-09-15')).toBeInTheDocument()
-    expect(screen.getByText('2 selected for this trip')).toBeInTheDocument()
+    expect(screen.getByText('10 to 15 September 2026')).toBeInTheDocument()
+    expect(screen.getByText('2 saved')).toBeInTheDocument()
 
     await user.click(
       await screen.findByRole('button', { name: 'Save changes' }),
@@ -781,7 +764,7 @@ describe('ResultsPage', () => {
     expect(
       screen.getByText('Trip deleted. Its link no longer works.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('2026-09-10')).toBeInTheDocument()
+    expect(screen.getByText('10 to 12 September 2026')).toBeInTheDocument()
   })
 
   it('uses the stored dates when an old trip link has different ones', async () => {
@@ -799,8 +782,10 @@ describe('ResultsPage', () => {
     renderResults(
       '/results?city=rome&stayStartDate=2026-08-20&stayEndDate=2026-08-22&tripId=trip-123',
     )
-    expect(await screen.findByText('2026-09-10')).toBeInTheDocument()
-    expect(screen.queryByText('2026-08-20')).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('10 to 12 September 2026'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('20 to 22 August 2026')).not.toBeInTheDocument()
   })
 
   it('saves selected attractions through the Trip API', async () => {
@@ -848,7 +833,7 @@ describe('ResultsPage', () => {
     const pantheonHeading = await screen.findByRole('heading', {
       name: 'Pantheon',
     })
-    const pantheonCard = pantheonHeading.closest('article')
+    const pantheonCard = pantheonHeading.closest('li')
     expect(pantheonCard).not.toBeNull()
 
     await user.click(
@@ -862,7 +847,7 @@ describe('ResultsPage', () => {
         name: 'Remove Pantheon',
       }),
     ).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('1 selected for this trip')).toBeInTheDocument()
+    expect(screen.getByText('1 saved')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save trip' }))
     expect(
@@ -916,24 +901,18 @@ describe('ResultsPage', () => {
       screen.getByRole('heading', { name: 'Capitoline Museums' }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', { name: /View details for/ }),
+      screen.getAllByRole('button', {
+        name: /^(How to book|Before you go to)/,
+      }),
     ).toHaveLength(10)
+    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
     expect(
-      screen.getByRole('region', { name: 'Rome attraction results' }),
+      screen.getByRole('heading', { name: 'Seven bookings before Rome' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText('10 attractions in booking order'),
+      screen.getByRole('heading', { name: 'Three you can walk into' }),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('Book first')).toHaveLength(3)
-    expect(screen.getAllByText('Book soon')).toHaveLength(2)
-    expect(screen.getAllByText('Can wait')).toHaveLength(3)
-    expect(screen.getAllByText('Ticket required')).toHaveLength(2)
-    expect(screen.queryByText('Check official source')).not.toBeInTheDocument()
-    expect(
-      screen
-        .getAllByRole('article')
-        .map((card) => within(card).getByRole('heading').textContent),
-    ).toEqual([
+    expect(attractionNames()).toEqual([
       'Vatican Museums and Sistine Chapel',
       'Colosseum, Roman Forum and Palatine Hill',
       'Borghese Gallery',
@@ -949,12 +928,8 @@ describe('ResultsPage', () => {
     expect(screen.queryByText('Official rules')).not.toBeInTheDocument()
     expect(screen.queryByText('Environment')).not.toBeInTheDocument()
 
-    const pantheonButton = screen.getByRole('button', {
-      name: 'View details for Pantheon',
-    })
-    expect(
-      pantheonButton.closest('article')?.querySelector('details'),
-    ).toBeNull()
+    const pantheonButton = screen.getByRole('button', detailsOf('Pantheon'))
+    expect(pantheonButton.closest('li')?.querySelector('details')).toBeNull()
     await user.click(pantheonButton)
 
     const pantheonDialog = await screen.findByRole('dialog', {
@@ -1052,9 +1027,10 @@ describe('ResultsPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('button', {
-        name: 'View details for Colosseum, Roman Forum and Palatine Hill',
-      }),
+      screen.getByRole(
+        'button',
+        detailsOf('Colosseum, Roman Forum and Palatine Hill'),
+      ),
     )
     const colosseumDialog = await screen.findByRole('dialog', {
       name: 'Colosseum, Roman Forum and Palatine Hill',
@@ -1073,9 +1049,10 @@ describe('ResultsPage', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: 'View details for Vatican Museums and Sistine Chapel',
-      }),
+      screen.getByRole(
+        'button',
+        detailsOf('Vatican Museums and Sistine Chapel'),
+      ),
     )
     const vaticanDialog = await screen.findByRole('dialog', {
       name: 'Vatican Museums and Sistine Chapel',
@@ -1125,31 +1102,24 @@ describe('ResultsPage', () => {
           : new Promise<Response>(() => undefined),
       ),
     )
-    const cardNames = () =>
-      screen
-        .getAllByRole('article')
-        .map((card) => within(card).getByRole('heading').textContent)
-
     renderResults()
 
     // No waiting here: the list must be part of the first render.
-    const namesBefore = cardNames()
+    const namesBefore = attractionNames()
     expect(namesBefore).toHaveLength(10)
-    expect(screen.getByText('10 Rome attractions')).toBeInTheDocument()
+    expect(screen.getByText('Ten Rome attractions')).toBeInTheDocument()
     expect(
       screen.getByText('Loading your booking order...'),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('Checking priority')).toHaveLength(10)
-    expect(screen.queryByText('Priority unavailable')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Checking...')).toHaveLength(10)
+    expect(screen.queryByText('No date yet')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save Pantheon' }))
     expect(screen.getByRole('button', { name: 'Save trip' })).toBeDisabled()
 
     deliverPriorities()
-    expect(
-      await screen.findByText('10 attractions in booking order'),
-    ).toBeInTheDocument()
-    expect(cardNames()).toEqual(namesBefore)
+    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
+    expect(attractionNames()).toEqual(namesBefore)
     expect(
       screen.queryByText('Loading your booking order...'),
     ).not.toBeInTheDocument()
@@ -1174,11 +1144,7 @@ describe('ResultsPage', () => {
 
     renderResults()
     expect(
-      await screen.findByText(
-        '10 attractions in booking order',
-        {},
-        { timeout: 3_000 },
-      ),
+      await screen.findByText('What each one needs', {}, { timeout: 3_000 }),
     ).toBeInTheDocument()
     expect(requests).toBe(2)
   })
@@ -1200,9 +1166,7 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Pantheon' }),
     ).toBeInTheDocument()
-    expect(
-      await screen.findByText('10 attractions in booking order'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
   })
 
   it('turns low-urgency official rules into practical same-day guidance', async () => {
@@ -1215,125 +1179,36 @@ describe('ResultsPage', () => {
 
     renderResults()
 
+    await screen.findByText('What each one needs')
     const stPetersCard = (
       await screen.findByRole('heading', {
         name: "St. Peter's Basilica",
       })
-    ).closest('article')
+    ).closest('li')
     const caracallaCard = screen
       .getByRole('heading', { name: 'Baths of Caracalla' })
-      .closest('article')
+      .closest('li')
     const treviCard = screen
       .getByRole('heading', { name: 'Trevi Fountain' })
-      .closest('article')
+      .closest('li')
 
     expect(stPetersCard).not.toBeNull()
     expect(caracallaCard).not.toBeNull()
     expect(treviCard).not.toBeNull()
     expect(
-      await within(stPetersCard as HTMLElement).findByText('Walk in'),
+      await within(stPetersCard as HTMLElement).findByText(/^Free entry/),
     ).toBeInTheDocument()
     expect(
-      within(caracallaCard as HTMLElement).getByText('Walk in'),
+      within(caracallaCard as HTMLElement).getByText(
+        /^No advance booking needed/,
+      ),
     ).toBeInTheDocument()
     expect(
-      within(treviCard as HTMLElement).getByText('Walk in'),
+      within(treviCard as HTMLElement).getByText(/^Free from outside/),
     ).toBeInTheDocument()
     expect(
       screen.queryByText('No advance booking deadline'),
     ).not.toBeInTheDocument()
-  })
-
-  it('keeps the ten-attraction MVP complete and expands future catalogues in batches', async () => {
-    const user = userEvent.setup()
-    const fetchMock = vi.fn((input: RequestInfo | URL) =>
-      Promise.resolve(responseWithAdditionalAttractions(input)),
-    )
-    vi.stubGlobal('fetch', fetchMock)
-
-    renderResults()
-
-    expect(
-      await screen.findByRole('heading', { name: 'Pantheon' }),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByRole('button', { name: 'Show more attractions' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getAllByRole('button', { name: /View details for/ }),
-    ).toHaveLength(10)
-    expect(screen.getByText('Showing 10 of 12 attractions')).toBeInTheDocument()
-
-    await user.click(
-      screen.getByRole('button', { name: 'Show more attractions' }),
-    )
-
-    expect(
-      screen.getAllByRole('button', { name: /View details for/ }),
-    ).toHaveLength(12)
-    expect(
-      screen.queryByRole('button', { name: 'Show more attractions' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('lets the user focus a verified attraction on the map', async () => {
-    const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
-
-    renderResults()
-
-    const borgheseHeading = await screen.findByRole('heading', {
-      name: 'Borghese Gallery',
-    })
-    const borgheseCard = borgheseHeading.closest('article')
-    expect(borgheseCard).not.toBeNull()
-    expect(
-      screen.queryByRole('button', { name: /Show(?:n)? on map/ }),
-    ).not.toBeInTheDocument()
-    await user.click(borgheseCard as HTMLElement)
-
-    expect(screen.getByLabelText('Selected map location')).toHaveTextContent(
-      'Galleria Borghese',
-    )
-    expect(borgheseCard).toHaveAttribute('aria-current', 'true')
-  })
-
-  it('lets every booking card focus its verified map reference when live places fail', async () => {
-    const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes('/booking-priorities?')) {
-          return Promise.resolve(jsonResponse(priorityResponse))
-        }
-        if (url.endsWith('/places')) {
-          return Promise.resolve(jsonResponse({}, 503))
-        }
-        return Promise.resolve(jsonResponse(ticketResponse))
-      }),
-    )
-
-    renderResults()
-
-    await screen.findByRole('heading', { name: 'Pantheon' })
-    expect(
-      screen.queryByText('Location evidence is temporarily unavailable.'),
-    ).not.toBeInTheDocument()
-
-    for (const bookingPriority of priorityResponse.priorities) {
-      const card = screen.getByLabelText(
-        `Focus ${bookingPriority.attractionName} on map`,
-      )
-      await user.click(card)
-      expect(card).toHaveAttribute('aria-current', 'true')
-      expect(screen.getByLabelText('Selected map location')).toBeInTheDocument()
-    }
   })
 
   it('keeps ticket provider failures out of the result summary', async () => {
@@ -1360,9 +1235,7 @@ describe('ResultsPage', () => {
         'Third-party ticket evidence is temporarily unavailable.',
       ),
     ).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     await user.click(within(dialog).getByText('Supporting evidence'))
     expect(
@@ -1397,9 +1270,7 @@ describe('ResultsPage', () => {
     expect(
       screen.queryByText('Location evidence is temporarily unavailable.'),
     ).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     expect(
       within(dialog).getByText('Published schedule found'),
@@ -1433,11 +1304,9 @@ describe('ResultsPage', () => {
     renderResults()
 
     expect(
-      await screen.findByText('Booking priority is temporarily unavailable.'),
+      await screen.findByText('The booking dates are temporarily unavailable.'),
     ).toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     expect(
       within(dialog).getByText(
@@ -1459,22 +1328,24 @@ describe('ResultsPage', () => {
     await act(() => vi.advanceTimersByTimeAsync(6_000))
     expect(screen.getByText(/The server may be waking up/)).toBeInTheDocument()
     expect(
-      screen.queryByText('Booking priority is temporarily unavailable.'),
+      screen.queryByText('The booking dates are temporarily unavailable.'),
     ).not.toBeInTheDocument()
 
     await act(() => vi.advanceTimersByTimeAsync(120_000))
     expect(
-      screen.getByText('Booking priority is temporarily unavailable.'),
+      screen.getByText('The booking dates are temporarily unavailable.'),
     ).toBeInTheDocument()
     expect(
       screen.queryByText(/The server may be waking up/),
     ).not.toBeInTheDocument()
-    expect(screen.getAllByText('Priority unavailable')).toHaveLength(10)
+    expect(screen.getAllByText('No date yet')).toHaveLength(10)
     expect(
-      screen.getByRole('button', { name: 'Retry booking priority' }),
+      screen.getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', { name: /View details for/ }),
+      screen.getAllByRole('button', {
+        name: /^(How to book|Before you go to)/,
+      }),
     ).toHaveLength(10)
     expect(
       screen.getByLabelText('Map showing verified Rome attraction locations'),
@@ -1497,7 +1368,7 @@ describe('ResultsPage', () => {
     for (const attraction of priorityResponse.priorities) {
       await user.click(
         await screen.findByRole('button', {
-          name: `View details for ${attraction.attractionName}`,
+          name: detailsOf(attraction.attractionName).name,
         }),
       )
       const dialog = await screen.findByRole('dialog', {
@@ -1547,9 +1418,7 @@ describe('ResultsPage', () => {
       vi.fn(() => Promise.resolve(jsonResponse({}, 503))),
     )
     renderResults()
-    await user.click(
-      await screen.findByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(await screen.findByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     expect(
       within(dialog).getByText('A preserved ancient Roman monument.'),
@@ -1563,9 +1432,7 @@ describe('ResultsPage', () => {
         name: 'Close details for Pantheon',
       }),
     )
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     expect(
       within(await screen.findByRole('dialog', { name: 'Pantheon' })).getByText(
         '1 / 2',
@@ -1596,9 +1463,7 @@ describe('ResultsPage', () => {
       }),
     )
     renderResults()
-    await user.click(
-      await screen.findByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(await screen.findByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     expect(
       within(dialog).getByText('A preserved ancient Roman monument.'),
@@ -1619,14 +1484,16 @@ describe('ResultsPage', () => {
     renderResults(
       '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25&dateMode=flexible&travelMonth=2027-06&tripLengthDays=5&lengthFlexDays=1',
     )
-    expect(await screen.findByText('Sales from 21 May 2027')).toBeVisible()
-    expect(screen.getByText('Book by 21 Apr 2027')).toBeVisible()
-    expect(screen.getAllByText('Book by 13 Jun 2027')).toHaveLength(2)
-    expect(screen.queryByText('Book today')).not.toBeInTheDocument()
-    expect(screen.queryByText('Check today')).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    expect(await screen.findByText('Book by 21 April')).toBeVisible()
+    expect(
+      screen.getByText('Colosseum, on sale, Borghese Gallery'),
+    ).toBeVisible()
+    expect(screen.getByText('Official sale date')).toBeVisible()
+    expect(screen.getByText('Our estimate, 60 days ahead')).toBeVisible()
+    // Once in the strip, then in the rows of the Castel and the Pantheon.
+    expect(screen.getAllByText('13 June')).toHaveLength(3)
+    expect(screen.queryByText('Book now')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
     expect(within(dialog).getByText('Book by 13 Jun 2027')).toBeVisible()
     expect(
@@ -1638,9 +1505,9 @@ describe('ResultsPage', () => {
     renderResults(
       '/results?city=rome&stayStartDate=2027-07-20&stayEndDate=2027-07-25',
     )
-    expect(await screen.findByText('Sales from 20 Jun 2027')).toBeVisible()
-    expect(screen.getByText('Book by 21 May 2027')).toBeVisible()
-    expect(screen.getAllByText('Book by 13 Jul 2027')).toHaveLength(2)
+    expect(await screen.findByText('Book by 21 May')).toBeVisible()
+    expect(screen.getAllByText('20 June')).toHaveLength(3)
+    expect(screen.getAllByText('13 July')).toHaveLength(3)
   })
 
   it.each([
@@ -1653,21 +1520,17 @@ describe('ResultsPage', () => {
       stubWithExplanation(mode)
       renderResults()
 
-      const explanation = await screen.findByRole('region', {
+      const explanation = await screen.findByRole('group', {
         name: 'Why this order',
       })
       expect(explanation).toHaveTextContent('Start with the Vatican Museums.')
       expect(explanation).toHaveTextContent(label)
-      await user.click(within(explanation).getByText('See the facts behind it'))
+      await user.click(within(explanation).getByText('Why this order'))
       expect(
         within(explanation)
           .getAllByRole('listitem')
           .map((item) => within(item).getByText(/:$/).textContent),
-      ).toEqual(
-        screen
-          .getAllByRole('article')
-          .map((card) => `${within(card).getByRole('heading').textContent}:`),
-      )
+      ).toEqual(attractionNames().map((name) => `${name}:`))
     },
   )
 
@@ -1675,7 +1538,7 @@ describe('ResultsPage', () => {
     stubWithExplanation('MODEL', [...bookingOrderNames].reverse())
     renderResults()
 
-    await screen.findByText('10 attractions in booking order')
+    await screen.findByText('What each one needs')
     await waitFor(() =>
       expect(
         vi
@@ -1701,9 +1564,7 @@ describe('ResultsPage', () => {
     )
     renderResults()
 
-    expect(
-      await screen.findByText('10 attractions in booking order'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
     expect(screen.queryByText('Why this order')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -1718,13 +1579,12 @@ describe('ResultsPage', () => {
     )
 
     renderResults()
-    await screen.findByText('10 attractions in booking order')
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
+    await screen.findByText('What each one needs')
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
+    const openingDays = within(await screen.findByRole('dialog')).getByRole(
+      'region',
+      { name: 'Opening days' },
     )
-    const openingDays = await screen.findByRole('region', {
-      name: 'Opening days',
-    })
     expect(openingDays).toHaveTextContent(
       'Closed during your stay: 11 Sept 2026',
     )
@@ -1737,9 +1597,7 @@ describe('ResultsPage', () => {
       screen.getByRole('button', { name: 'Close details for Pantheon' }),
     )
     vi.setSystemTime(new Date('2026-11-20T10:00:00Z'))
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Pantheon' }),
-    )
+    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
     expect(await screen.findByText(/more than 90 days ago/)).toBeInTheDocument()
   })
 
@@ -1750,7 +1608,7 @@ describe('ResultsPage', () => {
     renderResults('/results')
 
     expect(
-      screen.getByRole('heading', { name: 'Choose your stay first.' }),
+      screen.getByRole('heading', { name: 'Choose your stay first' }),
     ).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })

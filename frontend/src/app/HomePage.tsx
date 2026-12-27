@@ -80,7 +80,7 @@ export function HomePage() {
         className="page-section decision-section"
         aria-labelledby="decision-title"
       >
-        <div className="section-heading">
+        <div className="home-heading">
           <h2 id="decision-title">
             One question, supported by visible evidence.
           </h2>

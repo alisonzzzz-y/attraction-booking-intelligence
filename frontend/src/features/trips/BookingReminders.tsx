@@ -38,38 +38,33 @@ export function BookingReminders({
 
   return (
     <section
-      aria-label="Booking reminders"
-      className="result-state day-planner"
+      aria-labelledby="reminders-title"
+      className="page-section reminders"
     >
-      <strong>Booking reminders</strong>
-      {reminders.length === 0 ? (
-        <p>
-          {hasSelection
-            ? 'Your selected attractions have no booking date to remember.'
-            : 'There is no booking date to remember for these travel dates.'}
+      <div>
+        <h2 id="reminders-title">Keep the dates close</h2>
+        <p className="soft">
+          {reminders.length > 0
+            ? `Add the booking dates for ${
+                hasSelection
+                  ? 'your saved attractions'
+                  : 'every attraction that needs a ticket'
+              } to your calendar. The file is made in your browser.`
+            : hasSelection
+              ? 'Your saved attractions have no booking date to remember.'
+              : 'There is no booking date to remember for these travel dates.'}
         </p>
-      ) : (
-        <>
-          <p>
-            Save the booking dates for{' '}
-            {hasSelection
-              ? 'your selected attractions'
-              : 'every attraction that needs a ticket'}{' '}
-            to your calendar. The file is made in your browser, and we do not
-            send emails.
-          </p>
-          <div className="day-planner-controls">
-            <button className="button" onClick={download} type="button">
-              Download calendar file
-            </button>
-            <span role="status">
-              {downloaded === contents
-                ? `${reminders.length} ${reminders.length === 1 ? 'reminder' : 'reminders'} downloaded. Open the file to add them. If your travel dates change, delete the old reminders.`
-                : ''}
-            </span>
-          </div>
-        </>
-      )}
+        <p role="status">
+          {downloaded && downloaded === contents
+            ? `${reminders.length} ${reminders.length === 1 ? 'reminder' : 'reminders'} downloaded. Open the file to add them. If your travel dates change, delete the old reminders.`
+            : ''}
+        </p>
+      </div>
+      {reminders.length > 0 ? (
+        <button className="button" onClick={download} type="button">
+          Download calendar file
+        </button>
+      ) : null}
     </section>
   )
 }

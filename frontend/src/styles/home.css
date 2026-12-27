@@ -79,11 +79,11 @@
   padding-block: clamp(3rem, 5vw, 4.5rem);
 }
 
-.section-heading {
+.home-heading {
   max-width: 47rem;
 }
 
-.section-heading > p:last-child {
+.home-heading > p:last-child {
   max-width: 42rem;
   margin: 0.8rem 0 0;
   font-size: 0.98rem;
