@@ -20,6 +20,8 @@ describe('Rome detail assets', () => {
       expect(photos.length, id).toBeGreaterThanOrEqual(2)
       const hashes = photos.map((photo) => {
         const bytes = readFileSync(resolve('public', photo.src.slice(1)))
+        // Keep photos light enough for a phone connection.
+        expect(bytes.length, photo.src).toBeLessThan(300_000)
         expect(bytes.subarray(0, 2).toString('hex'), photo.src).toBe('ffd8')
         expect(bytes.subarray(-2).toString('hex'), photo.src).toBe('ffd9')
         expect(photo.author.length).toBeGreaterThan(0)

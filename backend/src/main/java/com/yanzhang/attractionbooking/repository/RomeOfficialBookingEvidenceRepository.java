@@ -173,7 +173,7 @@ public class RomeOfficialBookingEvidenceRepository {
                             "Official standard admission",
                             List.of("Entry to the Baths of Caracalla"),
                             "Official standard ticket",
-                            "The official source says ordinary visits do not require a reservation."),
+                            "The official source does not say that an ordinary visit must be reserved."),
                     openingDays(
                             "Open Tuesday to Sunday. Closed on Mondays and 25 December.",
                             Set.of(DayOfWeek.MONDAY),

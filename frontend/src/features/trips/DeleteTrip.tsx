@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { deleteTrip } from '../../shared/api/trips'
+import { SlowServerNotice } from '../../shared/SlowServerNotice'
 
 export function DeleteTrip({
   disabled,
@@ -57,6 +58,7 @@ export function DeleteTrip({
       >
         Keep trip
       </button>
+      {removal.isPending ? <SlowServerNotice /> : null}
       {removal.error ? <p role="alert">{removal.error.message}</p> : null}
     </div>
   )

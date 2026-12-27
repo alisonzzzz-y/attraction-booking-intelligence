@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AttractionCard } from '../features/attractions/AttractionCard'
 import { BookingExplanation } from '../features/attractions/BookingExplanation'
@@ -21,12 +21,25 @@ import {
   type TripPlan,
 } from '../features/trips/tripDates'
 import { TripApiError, type SavedTrip } from '../shared/api/trips'
+import { SlowServerNotice } from '../shared/SlowServerNotice'
+import { useDocumentTitle } from '../shared/useDocumentTitle'
 
 const INITIAL_VISIBLE_ATTRACTION_COUNT = 10
 const LOAD_MORE_ATTRACTION_COUNT = 8
-const SLOW_NOTICE_MS = 5_000
 
 export function ResultsPage() {
+  useDocumentTitle('Rome booking plan')
+
+  return (
+    <>
+      {/* A trip link lets anyone change the trip, so keep it out of search. */}
+      <meta name="robots" content="noindex" />
+      <ResultsPageForQuery />
+    </>
+  )
+}
+
+function ResultsPageForQuery() {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const tripId = searchParams.get('tripId') ?? undefined
@@ -131,22 +144,6 @@ function SavedTripLoading() {
       </div>
     </section>
   )
-}
-
-function SlowServerNotice() {
-  const [isSlow, setIsSlow] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsSlow(true), SLOW_NOTICE_MS)
-    return () => clearTimeout(timer)
-  }, [])
-
-  return isSlow ? (
-    <p>
-      The server may be waking up after a quiet period. This can take up to two
-      minutes, and we will keep trying.
-    </p>
-  ) : null
 }
 
 function tripPlanFromSavedTrip(trip: SavedTrip): TripPlan {
@@ -397,6 +394,11 @@ function ResultsPageContent({
               }}
               tripId={tripId}
             />
+          ) : null}
+          {isSaving ? (
+            <div className="result-save-feedback" role="status">
+              <SlowServerNotice />
+            </div>
           ) : null}
           {saveFeedback ? (
             <p className="result-save-feedback" role="status">

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { apiUrl } from './apiUrl'
 import { fetchWhileWaking } from './fetchWhileWaking'
 import { ApiRequestTimeoutError, fetchWithTimeout } from './fetchWithTimeout'
+import { wakeBackend } from './wakeBackend'
 import type { TripPlan } from '../../features/trips/tripDates'
 
 const TRIP_REQUEST_TIMEOUT_MS = 12_000
@@ -50,6 +51,13 @@ async function parseTripResponse(response: Response, action: 'load' | 'save') {
     throw new TripApiError('This saved trip could not be found.', 'not-found')
   }
 
+  if (response.status === 429) {
+    throw new TripApiError(
+      'Many trips were saved in the last hour. Please try again later.',
+      'temporary',
+    )
+  }
+
   if (!response.ok) {
     throw new TripApiError(
       action === 'load'
@@ -91,6 +99,7 @@ function tripRequestError(error: unknown) {
 async function writeTrip(path: string, method: 'POST' | 'PUT', body: unknown) {
   let response: Response
   try {
+    await wakeBackend()
     response = await fetchWithTimeout(
       apiUrl(path),
       {
@@ -139,6 +148,7 @@ export async function createTrip(
 export async function deleteTrip(tripId: string): Promise<void> {
   let response: Response
   try {
+    await wakeBackend()
     response = await fetchWithTimeout(
       apiUrl(`/api/v1/trips/${encodeURIComponent(tripId)}`),
       { method: 'DELETE' },

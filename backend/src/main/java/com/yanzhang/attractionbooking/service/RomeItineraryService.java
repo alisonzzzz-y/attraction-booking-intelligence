@@ -17,10 +17,6 @@ import com.yanzhang.attractionbooking.itinerary.ItineraryRequest;
 import com.yanzhang.attractionbooking.itinerary.RomeArea;
 import com.yanzhang.attractionbooking.itinerary.RomeItineraryRules;
 import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -37,14 +33,12 @@ public class RomeItineraryService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RomeItineraryService.class);
 
-    /** Shared by all visitors, so the limit needs no visitor tracking. */
     static final int MAXIMUM_CHATS_PER_HOUR = 30;
 
     private final RomeBookingPriorityQuery bookingPriorityQuery;
     private final Optional<ItineraryModelClient> modelClient;
     private final AiUsageBudget budget;
-    private final Clock clock;
-    private final Deque<Instant> recentChats = new ArrayDeque<>();
+    private final HourlyLimit chatLimit;
 
     @Autowired
     public RomeItineraryService(
@@ -62,7 +56,7 @@ public class RomeItineraryService {
         this.bookingPriorityQuery = bookingPriorityQuery;
         this.modelClient = modelClient;
         this.budget = budget;
-        this.clock = clock;
+        this.chatLimit = new HourlyLimit(MAXIMUM_CHATS_PER_HOUR, clock);
     }
 
     public ItineraryDraft draft(ItineraryRequest request) {
@@ -93,7 +87,7 @@ public class RomeItineraryService {
             List<BookingPriorityAssessment> catalogue,
             RomeItineraryRules rules,
             List<String> candidates) {
-        if (!chatAvailable() || !allowedByHourlyLimit()) {
+        if (!chatAvailable() || !chatLimit.tryUse()) {
             return Optional.empty();
         }
         Proposal proposal;
@@ -118,19 +112,6 @@ public class RomeItineraryService {
 
     private boolean chatAvailable() {
         return modelClient.isPresent() && budget.isConfigured();
-    }
-
-    private synchronized boolean allowedByHourlyLimit() {
-        Instant now = clock.instant();
-        Instant oneHourAgo = now.minus(Duration.ofHours(1));
-        while (!recentChats.isEmpty() && !recentChats.peekFirst().isAfter(oneHourAgo)) {
-            recentChats.removeFirst();
-        }
-        if (recentChats.size() >= MAXIMUM_CHATS_PER_HOUR) {
-            return false;
-        }
-        recentChats.addLast(now);
-        return true;
     }
 
     private static ItineraryFacts facts(

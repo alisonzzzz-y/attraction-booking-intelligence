@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTrip, fetchTrip } from '../shared/api/trips'
+import { createTrip, deleteTrip, fetchTrip } from '../shared/api/trips'
 
 const savedTrip = {
   id: 'trip-1',
@@ -86,22 +86,77 @@ describe('fetchTrip', () => {
   })
 })
 
-describe('createTrip', () => {
-  it('never retries, so one click cannot create two trips', async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(json({}, 503)))
-    vi.stubGlobal('fetch', fetchMock)
+const tripPlan = {
+  city: 'rome' as const,
+  dateMode: 'exact' as const,
+  stayStartDate: '2027-06-20',
+  stayEndDate: '2027-06-25',
+}
 
-    await expect(
-      createTrip(
-        {
-          city: 'rome',
-          dateMode: 'exact',
-          stayStartDate: '2027-06-20',
-          stayEndDate: '2027-06-25',
-        },
-        ['pantheon'],
-      ),
-    ).rejects.toMatchObject({ failure: 'temporary' })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+function requestLog(answer: (method: string) => Promise<Response>) {
+  const methods: string[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((_input: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET'
+      methods.push(method)
+      return answer(method)
+    }),
+  )
+  return methods
+}
+
+describe('writing a trip', () => {
+  it('sends the save once, so one click cannot create two trips', async () => {
+    const methods = requestLog((method) =>
+      Promise.resolve(json({}, method === 'POST' ? 503 : 200)),
+    )
+
+    await expect(createTrip(tripPlan, ['pantheon'])).rejects.toMatchObject({
+      failure: 'temporary',
+    })
+    expect(methods).toEqual(['GET', 'POST'])
+  })
+
+  it('waits for a sleeping backend before it saves', async () => {
+    const startedAt = performance.now()
+    const methods = requestLog((method) =>
+      performance.now() - startedAt < 90_000
+        ? new Promise<Response>(() => undefined)
+        : Promise.resolve(json(method === 'POST' ? savedTrip : {})),
+    )
+
+    const request = createTrip(tripPlan, ['pantheon'])
+    await vi.advanceTimersByTimeAsync(80_000)
+    expect(methods).not.toContain('POST')
+    await vi.advanceTimersByTimeAsync(30_000)
+    await expect(request).resolves.toMatchObject({ id: 'trip-1' })
+    expect(methods.filter((method) => method === 'POST')).toHaveLength(1)
+  })
+
+  it('waits for a sleeping backend before it deletes', async () => {
+    let reads = 0
+    const methods = requestLog((method) => {
+      if (method === 'DELETE') {
+        return Promise.resolve(new Response(null, { status: 204 }))
+      }
+      reads += 1
+      return Promise.resolve(json({}, reads === 1 ? 503 : 200))
+    })
+
+    const request = deleteTrip('trip-1')
+    await vi.advanceTimersByTimeAsync(2_000)
+    await request
+    expect(methods).toEqual(['GET', 'GET', 'DELETE'])
+  })
+
+  it('explains the hourly limit on new trips', async () => {
+    requestLog((method) =>
+      Promise.resolve(json({}, method === 'POST' ? 429 : 200)),
+    )
+
+    await expect(createTrip(tripPlan, ['pantheon'])).rejects.toThrow(
+      'Many trips were saved in the last hour.',
+    )
   })
 })

@@ -6,6 +6,7 @@ import {
   MAX_CHAT_MESSAGES,
   type ItineraryDraft,
 } from '../../shared/api/romeItinerary'
+import { SlowServerNotice } from '../../shared/SlowServerNotice'
 import { walkingRouteUrl } from './walkingRoute'
 
 const leftOutCopy = {
@@ -133,6 +134,7 @@ export function DayPlanner({
         </button>
       </div>
 
+      {drafting.isPending ? <SlowServerNotice /> : null}
       {drafting.isError ? (
         <p role="alert">
           The day plan could not be drafted. Your trip has not changed. Please

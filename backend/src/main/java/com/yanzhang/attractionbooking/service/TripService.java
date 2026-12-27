@@ -1,7 +1,9 @@
 package com.yanzhang.attractionbooking.service;
 
+import com.yanzhang.attractionbooking.bookingpriority.OfficialBookingEvidence;
 import com.yanzhang.attractionbooking.entity.TripDateMode;
 import com.yanzhang.attractionbooking.entity.TripEntity;
+import com.yanzhang.attractionbooking.repository.RomeOfficialBookingEvidenceRepository;
 import com.yanzhang.attractionbooking.repository.TripRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -12,7 +14,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,17 +28,26 @@ public class TripService {
 
     private static final long MAXIMUM_STAY_DAYS = 31;
 
+    /** Only new trips count: changing or deleting a trip cannot fill the database. */
+    static final int MAXIMUM_NEW_TRIPS_PER_HOUR = 60;
+
     private final TripRepository tripRepository;
+    private final Set<String> catalogueIds;
     private final Clock clock;
+    private final HourlyLimit newTripLimit;
 
     @Autowired
-    public TripService(TripRepository tripRepository) {
-        this(tripRepository, Clock.systemUTC());
+    public TripService(TripRepository tripRepository, RomeOfficialBookingEvidenceRepository catalogue) {
+        this(tripRepository, catalogue, Clock.systemUTC());
     }
 
-    TripService(TripRepository tripRepository, Clock clock) {
+    TripService(TripRepository tripRepository, RomeOfficialBookingEvidenceRepository catalogue, Clock clock) {
         this.tripRepository = tripRepository;
+        this.catalogueIds = catalogue.findAll().stream()
+                .map(OfficialBookingEvidence::attractionId)
+                .collect(Collectors.toUnmodifiableSet());
         this.clock = clock;
+        this.newTripLimit = new HourlyLimit(MAXIMUM_NEW_TRIPS_PER_HOUR, clock);
     }
 
     @Transactional
@@ -42,6 +55,9 @@ public class TripService {
         String id = UUID.randomUUID().toString();
         TripEntity trip = new TripEntity(id, clock.instant());
         apply(trip, command);
+        if (!newTripLimit.tryUse()) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many new trips this hour");
+        }
         return TripDetails.from(tripRepository.save(trip));
     }
 
@@ -83,7 +99,7 @@ public class TripService {
                 clock.instant());
     }
 
-    private static void validate(SaveTripCommand command) {
+    private void validate(SaveTripCommand command) {
         if (command.city() == null || command.city().isBlank()) {
             throw new IllegalArgumentException("City is required");
         }
@@ -105,6 +121,9 @@ public class TripService {
         }
         if (command.attractionIds().stream().anyMatch(id -> id == null || id.isBlank())) {
             throw new IllegalArgumentException("Attraction IDs must not be blank");
+        }
+        if (!catalogueIds.containsAll(command.attractionIds())) {
+            throw new IllegalArgumentException("Attraction IDs must come from the Rome catalogue");
         }
         if (command.dateMode() == TripDateMode.FLEXIBLE) {
             if (command.travelMonth() == null

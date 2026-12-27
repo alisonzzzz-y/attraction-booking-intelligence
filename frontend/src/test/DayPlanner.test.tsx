@@ -45,7 +45,9 @@ function setUp(responses: { body?: object; status?: number }[]) {
   vi.stubGlobal(
     'fetch',
     vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
-      requests.push(JSON.parse(init!.body as string))
+      // The planner first checks that the server is awake.
+      if (!init?.body) return Promise.resolve(new Response('{}'))
+      requests.push(JSON.parse(init.body as string))
       const { body = {}, status = 200 } = responses.shift()!
       return Promise.resolve(
         new Response(JSON.stringify(body), {

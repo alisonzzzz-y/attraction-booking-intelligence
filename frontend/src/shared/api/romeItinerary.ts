@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiUrl } from './apiUrl'
 import { fetchWithTimeout } from './fetchWithTimeout'
+import { wakeBackend } from './wakeBackend'
 
 // Longer than the backend allows the model, so its fallback can still arrive.
 const DRAFT_TIMEOUT_MS = 30_000
@@ -54,6 +55,7 @@ export type ItineraryDraftRequest = {
 export async function fetchItineraryDraft(
   request: ItineraryDraftRequest,
 ): Promise<ItineraryDraft> {
+  await wakeBackend()
   const response = await fetchWithTimeout(
     apiUrl('/api/v1/rome/itinerary-drafts'),
     {
