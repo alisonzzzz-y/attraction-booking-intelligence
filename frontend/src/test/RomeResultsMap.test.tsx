@@ -58,9 +58,7 @@ describe('RomeResultsMap', () => {
       await screen.findByText('The map could not be loaded.'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(
-        'The verified location facts remain available in the list.',
-      ),
+      screen.getByText('Reload the page to try again.'),
     ).toBeInTheDocument()
 
     fireEvent.load(tiles(container)[0])

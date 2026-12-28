@@ -1,6 +1,7 @@
 import type { Map as LeafletMap, Marker } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'react'
+import { loadMapLibrary } from './mapLibrary'
 
 type MapState = 'loading' | 'ready' | 'failed'
 
@@ -48,7 +49,7 @@ export function RomeResultsMap({
 
     let isActive = true
 
-    import('leaflet')
+    loadMapLibrary()
       .then(({ default: L }) => {
         if (!isActive || !mapElementRef.current) return
 
@@ -140,7 +141,7 @@ export function RomeResultsMap({
           ) : (
             <>
               <strong>The map could not be loaded.</strong>
-              <p>The verified location facts remain available in the list.</p>
+              <p>Reload the page to try again.</p>
             </>
           )}
         </div>
