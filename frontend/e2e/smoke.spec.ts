@@ -35,9 +35,10 @@ test('loads the public preview and opens the methodology page', async ({
     'font-family',
     /Marcellus/,
   )
-  expect(
-    await page.evaluate(() => document.fonts.check('16px Marcellus')),
-  ).toBe(true)
+  // The font file can arrive after the heading is shown.
+  await expect
+    .poll(() => page.evaluate(() => document.fonts.check('16px Marcellus')))
+    .toBe(true)
   await expect(
     page.getByRole('heading', {
       name: 'Know what to book first in Rome',
@@ -87,6 +88,26 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
   await expect(page.getByText('This is not treated as sold out.')).toHaveCount(
     0,
   )
+})
+
+test('shows the map in a tab that was opened before a new release', async ({
+  page,
+}) => {
+  const mapLibrary = /\/leaflet[^/]*\.js/
+  const loaded = page.waitForResponse(mapLibrary)
+  await page.goto('/plan')
+  await (await loaded).finished()
+  // After a release the old file is gone and the host answers with the app.
+  await page.route(mapLibrary, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+  )
+
+  await page.getByLabel('Arrival date').fill('2026-09-10')
+  await page.getByLabel('Departure date').fill('2026-09-12')
+  await page.getByRole('button', { name: 'See my booking dates' }).click()
+
+  await expect(page.locator('.map-pin')).toHaveCount(10)
+  await expect(page.getByText('The map could not be loaded.')).toHaveCount(0)
 })
 
 test('renders the verified Colosseum group without treating a guided tour as basic admission', async ({
