@@ -86,7 +86,10 @@ export function BookingStrip({
               {photos[index].map(({ photo, position }) => (
                 <img
                   alt=""
+                  // On the home page the opening photo loads first.
+                  fetchPriority="low"
                   key={photo.src}
+                  loading="lazy"
                   src={photo.src}
                   style={{ objectPosition: position }}
                 />
