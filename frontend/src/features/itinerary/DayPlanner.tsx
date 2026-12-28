@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import {
   fetchItineraryDraft,
@@ -9,6 +10,7 @@ import {
 } from '../../shared/api/romeItinerary'
 import { SlowServerNotice } from '../../shared/SlowServerNotice'
 import { stayDays } from '../attractions/bookingTimeline'
+import { fromResults } from '../attractions/detailLink'
 import { busiestClosureCopy } from '../attractions/openingDays'
 import { OpeningDaysTable } from './OpeningDaysTable'
 import { walkingRouteUrl } from './walkingRoute'
@@ -41,7 +43,7 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', {
 export function DayPlanner({
   attractionName,
   datesAreFixed,
-  onOpenDetails,
+  detailTo,
   onUse,
   priorities,
   selectedAttractionIds,
@@ -50,7 +52,7 @@ export function DayPlanner({
 }: {
   attractionName: (attractionId: string) => string
   datesAreFixed: boolean
-  onOpenDetails: (attractionId: string) => void
+  detailTo: (attractionId: string) => string
   onUse: (attractionIds: string[]) => void
   priorities: RomeBookingPriority[]
   selectedAttractionIds: string[]
@@ -182,13 +184,12 @@ export function DayPlanner({
                 <ul>
                   {day.stops.map((stop) => (
                     <li key={stop.attractionId}>
-                      <button
-                        className="link-button"
-                        onClick={() => onOpenDetails(stop.attractionId)}
-                        type="button"
+                      <Link
+                        state={fromResults}
+                        to={detailTo(stop.attractionId)}
                       >
                         {attractionName(stop.attractionId)}
-                      </button>{' '}
+                      </Link>{' '}
                       <small>{stop.area}</small>
                     </li>
                   ))}

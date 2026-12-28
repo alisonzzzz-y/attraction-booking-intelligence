@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   busiestClosureCopy,
   closedDaysCopy,
+  visitDaysHeading,
 } from '../features/attractions/openingDays'
 import {
   bookingSteps,
@@ -10,6 +11,9 @@ import {
   stripLayout,
   targetReason,
 } from '../features/attractions/bookingTimeline'
+import { mapPins } from '../features/attractions/mapPins'
+import { nearestPins } from '../features/attractions/nearbyAttractions'
+import { romeCatalogueIds } from '../features/attractions/romeAttractionOverviews'
 import type { RomeBookingPriority } from '../shared/api/romeBookingPriorities'
 
 const now = new Date('2026-12-27T10:00:00Z')
@@ -153,5 +157,34 @@ describe('dates in words', () => {
     expect(busiestClosureCopy(all, ['2027-06-20'])).toBe(
       'No published closing day falls in your stay.',
     )
+  })
+
+  it.each([
+    [[], 'Open on every day of your stay'],
+    [['2027-06-20'], 'Go from Monday'],
+    [['2027-06-21'], 'Closed on Monday'],
+    [['2027-06-20', '2027-06-21', '2027-06-22'], 'Go on Wednesday'],
+    [['2027-06-21', '2027-06-22'], 'Closed on Monday and Tuesday'],
+    [
+      ['2027-06-20', '2027-06-21', '2027-06-22', '2027-06-23'],
+      'Closed on every day of your stay',
+    ],
+  ])('says when to go: %j', (closedDays, heading) => {
+    const days = ['2027-06-20', '2027-06-21', '2027-06-22', '2027-06-23']
+    expect(visitDaysHeading(days, closedDays)).toBe(heading)
+  })
+})
+
+describe('nearestPins', () => {
+  it('finds the closest attractions first', () => {
+    const near = nearestPins(
+      mapPins(romeCatalogueIds, new Map()),
+      'vatican-museums-sistine-chapel',
+    )
+    expect(near.map(({ pin }) => pin.name)).toEqual([
+      "St. Peter's Basilica",
+      "Castel Sant'Angelo",
+    ])
+    expect(near[0].distance).toBeCloseTo(0.5, 1)
   })
 })

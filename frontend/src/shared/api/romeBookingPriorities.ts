@@ -17,6 +17,7 @@ const officialEvidenceSchema = z.object({
   details: z
     .object({
       overview: z.string().min(1),
+      includedItems: z.array(z.string().min(1)).optional(),
     })
     .optional(),
   // Optional so the page keeps working while an older backend is still live.

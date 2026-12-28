@@ -45,26 +45,6 @@ export function flexibleDateCopy(
   return `Around ${tripLengthDays} days in ${month}, ${flexibility}`
 }
 
-export function priorityCopy(priority: RomeBookingPriority['priority']) {
-  switch (priority) {
-    case 'BOOK_FIRST':
-      return 'Book first'
-    case 'BOOK_SOON':
-      return 'Book soon'
-    case 'CAN_WAIT':
-      return 'Can wait'
-    default:
-      return 'Ticket required'
-  }
-}
-
-// Text for a card whose official priority has not arrived.
-export function missingPriorityCopy(isPending: boolean) {
-  return isPending
-    ? { label: 'Checking priority', value: 'Checking...' }
-    : { label: 'Priority unavailable', value: 'Unavailable' }
-}
-
 export function walkInCopy(
   policy: RomeBookingPriority['officialEvidence']['policy'],
 ) {
@@ -75,25 +55,6 @@ export function walkInCopy(
       return 'Free from outside'
     default:
       return 'No advance booking needed'
-  }
-}
-
-export function officialPolicyCopy(
-  policy: RomeBookingPriority['officialEvidence']['policy'],
-) {
-  switch (policy) {
-    case 'TIMED_RESERVATION_REQUIRED':
-      return 'Timed entry required'
-    case 'ADVANCE_BOOKING_RECOMMENDED':
-      return 'Advance booking advised'
-    case 'NO_ADVANCE_RESERVATION_REQUIRED':
-      return 'No advance booking required'
-    case 'FREE_GENERAL_ENTRY':
-      return 'Free general entry'
-    case 'OPTIONAL_PAID_AREA':
-      return 'Optional paid area'
-    default:
-      return 'Ticket required; lead time unverified'
   }
 }
 

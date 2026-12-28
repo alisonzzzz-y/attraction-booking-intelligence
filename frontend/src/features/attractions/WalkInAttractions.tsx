@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import { numberWord } from './bookingTimeline'
+import { detailLinkId, fromResults } from './detailLink'
 import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
 import { localPhotosForAttraction } from './romeLocalPhotos'
@@ -8,8 +10,8 @@ import { SaveButton } from './SaveButton'
 
 export function WalkInAttractions({
   datesAreFixed,
+  detailTo,
   isSaved,
-  onOpen,
   onToggleSaved,
   priorities,
   stayEndDate,
@@ -17,7 +19,7 @@ export function WalkInAttractions({
 }: {
   datesAreFixed: boolean
   isSaved: (attractionId: string) => boolean
-  onOpen: (attractionId: string) => void
+  detailTo: (attractionId: string) => string
   onToggleSaved: (attractionId: string) => void
   priorities: RomeBookingPriority[]
   stayEndDate: string
@@ -52,14 +54,14 @@ export function WalkInAttractions({
               </p>
               {photo ? <PhotoCredit photo={photo} /> : null}
               <div className="ledger-actions">
-                <button
+                <Link
                   aria-label={`Before you go to ${attractionName}`}
-                  className="link-button"
-                  onClick={() => onOpen(attractionId)}
-                  type="button"
+                  id={detailLinkId(attractionId)}
+                  state={fromResults}
+                  to={detailTo(attractionId)}
                 >
                   Before you go
-                </button>
+                </Link>
                 <SaveButton
                   isSaved={isSaved(attractionId)}
                   name={attractionName}

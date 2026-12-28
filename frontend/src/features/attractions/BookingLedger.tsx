@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import { bookingGuidance } from './bookingGuidance'
 import { formatDayMonth, targetReason } from './bookingTimeline'
+import { detailLinkId, fromResults } from './detailLink'
 import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
 import { romeAttractionOverview } from './romeAttractionOverviews'
@@ -15,8 +17,8 @@ type BookingRow = { attractionId: string; priority?: RomeBookingPriority }
 export function BookingLedger({
   datesAreFixed,
   isSaved,
+  detailTo,
   missingDateText,
-  onOpen,
   onToggleSaved,
   rows,
   stayEndDate,
@@ -25,7 +27,7 @@ export function BookingLedger({
   datesAreFixed: boolean
   isSaved: (attractionId: string) => boolean
   missingDateText: string
-  onOpen: (attractionId: string) => void
+  detailTo: (attractionId: string) => string
   onToggleSaved: (attractionId: string) => void
   rows: BookingRow[]
   stayEndDate: string
@@ -64,7 +66,7 @@ export function BookingLedger({
               reason={reason === previousReason ? '' : reason}
             >
               {!targetDate
-                ? (guidance[index]?.summary ?? missingDateText)
+                ? missingDateText
                 : guidance[index]!.originalTargetDate! < targetDate
                   ? 'Book now'
                   : formatDayMonth(targetDate, stayStartDate)}
@@ -78,14 +80,14 @@ export function BookingLedger({
                   : null}
               </p>
               <div className="ledger-actions">
-                <button
+                <Link
                   aria-label={`How to book ${name}`}
-                  className="link-button"
-                  onClick={() => onOpen(attractionId)}
-                  type="button"
+                  id={detailLinkId(attractionId)}
+                  state={fromResults}
+                  to={detailTo(attractionId)}
                 >
                   How to book
-                </button>
+                </Link>
                 <SaveButton
                   isSaved={isSaved(attractionId)}
                   name={name}

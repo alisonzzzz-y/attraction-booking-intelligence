@@ -76,8 +76,10 @@ export function needsRecheck(checkedOn: string, now = new Date()) {
 }
 
 export type BookingGuidance = {
-  summary: string
-  note: string
+  // Why this date, or why no booking is needed.
+  why: string
+  // What the operator publishes about the start of ticket sales.
+  onSale?: string
   targetDate?: string
   originalTargetDate?: string
   release?: {
@@ -149,8 +151,7 @@ export function bookingGuidance(
   const today = romeCalendarDate(now)
   if (stayStartDate < today) {
     return {
-      summary: 'Check official source',
-      note: 'The first possible visit date has passed. Update your travel dates to calculate a new booking target.',
+      why: 'The first day of this stay has passed. Change your dates to get a new booking date.',
     }
   }
 
@@ -158,23 +159,19 @@ export function bookingGuidance(
     switch (priority.officialEvidence.policy) {
       case 'FREE_GENERAL_ENTRY':
         return {
-          summary: 'Walk in',
-          note: 'Ordinary entry is free. Choose the optional paid reservation only if you want a guaranteed time and the included audio guide.',
+          why: 'Ordinary entry is free. Choose the optional paid reservation only if you want a guaranteed time and the included audio guide.',
         }
       case 'NO_ADVANCE_RESERVATION_REQUIRED':
         return {
-          summary: 'Walk in',
-          note: 'The official policy says an ordinary visit does not require a reservation. You can decide on the day, but check opening conditions before travelling.',
+          why: 'The official site does not ask for a reservation for an ordinary visit. You can decide on the day, but check the opening conditions before you go.',
         }
       case 'OPTIONAL_PAID_AREA':
         return {
-          summary: 'Walk in',
-          note: 'The normal exterior view is free. Buy a separate ticket only if you want the enclosed inner area.',
+          why: 'The outside view is free. Buy a ticket only if you want to enter the enclosed inner area.',
         }
       default:
         return {
-          summary: 'Check official source',
-          note: 'The official rule does not require advance booking for the ordinary visit described here. Recheck the official website before travelling.',
+          why: 'The official rule does not ask you to book ahead for an ordinary visit. Check the official site again before you go.',
         }
     }
   }
@@ -189,33 +186,17 @@ export function bookingGuidance(
   ]
     .sort()
     .at(-1)!
-  const anchor = `Based on a first possible visit on ${formatPlanningDate(stayStartDate)}. If you choose a later day in your stay, move the target accordingly. Dates use Rome time.`
-  const caveat =
-    'This is a planning target, not a sell-out forecast or an official deadline. Book only after your visit date is released; a missing date does not mean sold out.'
-  const basis =
-    priority.attractionId === COLOSSEUM_ID
-      ? 'The official standard ticket window opens 30 days before the visit. Aim to book on the opening date; the exact release time and special admission days must be checked with the operator.'
-      : `ABI uses a ${leadDays}-day planning buffer for this attraction. It is a planning rule, not a measured demand prediction.`
-  const releaseNote = release?.approximate
-    ? 'The operator says tickets open in the middle of the previous month. The 15th is an approximate reminder, not a confirmed release day.'
-    : !release
-      ? 'An official release date has not been verified for this ticket.'
-      : 'The published release window does not confirm current availability.'
-  const missed =
+  const why =
     originalTargetDate < today
-      ? `The original target was ${formatPlanningDate(originalTargetDate)}; check the official calendar now and book if your date is available. This does not mean tickets are sold out.`
-      : ''
+      ? `Our date was ${formatPlanningDate(originalTargetDate)}, which has passed. Check the official calendar now, and book if your day is available. A passed date does not mean that tickets are sold out.`
+      : priority.attractionId === COLOSSEUM_ID
+        ? `Standard tickets go on sale ${COLOSSEUM_RELEASE_DAYS} days before the visit. Aim to book on that day. Check the exact release time and special admission days with the operator.`
+        : `The official site does not say how early to book. We allow ${leadDays} days so that you have time to choose a day. It is our planning date, not a sell-out forecast or an official deadline.`
+  const onSale = !release
+    ? 'We have not verified an official release date for this ticket. Book once your visit date is open on the official site. A missing date does not mean that it is sold out.'
+    : release.approximate
+      ? `The operator says that tickets open in the middle of the previous month, so around ${formatPlanningDate(release.date)}. The 15th is an approximate reminder, not a confirmed release day.`
+      : `Sales open on ${formatPlanningDate(release.date)} for a visit on ${formatPlanningDate(stayStartDate)}. This does not confirm that tickets are available.`
 
-  return {
-    summary:
-      release && !release.approximate && release.date > today
-        ? `Sales from ${formatPlanningDate(release.date)}`
-        : `Book by ${formatPlanningDate(targetDate)}`,
-    note: [basis, releaseNote, missed, anchor, caveat]
-      .filter(Boolean)
-      .join(' '),
-    targetDate,
-    originalTargetDate,
-    release,
-  }
+  return { onSale, originalTargetDate, release, targetDate, why }
 }

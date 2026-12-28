@@ -57,22 +57,20 @@ describe('date-aware booking targets', () => {
     const plan = bookingGuidance(colosseum, '2030-06-20', now)
     expect(plan.release?.date).toBe('2030-05-21')
     expect(plan.targetDate).toBe('2030-05-21')
-    expect(plan.summary).toBe('Sales from 21 May 2030')
-    expect(plan.note).toContain('does not confirm current availability')
+    expect(plan.onSale).toContain('Sales open on 21 May 2030')
+    expect(plan.onSale).toContain('does not confirm that tickets are available')
   })
 
   it.each([
-    ['2026-10-17', '2026-09-17', 'Sales from 17 Sept 2026'],
-    ['2026-10-16', '2026-09-16', 'Book by 16 Sept 2026'],
-    ['2026-10-01', '2026-09-16', 'Book by 16 Sept 2026'],
-    ['2026-09-16', '2026-09-16', 'Book by 16 Sept 2026'],
+    ['2026-10-17', '2026-09-17'],
+    ['2026-10-16', '2026-09-16'],
+    ['2026-10-01', '2026-09-16'],
+    ['2026-09-16', '2026-09-16'],
   ])(
     'handles the release boundary and never asks users to book in the past: %s',
-    (visit, target, summary) => {
+    (visit, target) => {
       const plan = bookingGuidance(colosseum, visit, now)
       expect(plan.targetDate).toBe(target)
-      expect(plan.summary).toBe(summary)
-      expect(plan.note).toContain('Book only after your visit date is released')
     },
   )
 
@@ -88,8 +86,7 @@ describe('date-aware booking targets', () => {
     (id, target) => {
       const plan = bookingGuidance(attraction(id), '2027-06-20', now)
       expect(plan.targetDate).toBe(target)
-      expect(plan.summary).toContain('Book by')
-      expect(plan.note).toContain('not a measured demand prediction')
+      expect(plan.why).toContain('not a sell-out forecast')
       expect(
         bookingGuidance(attraction(id), '2027-07-20', now).targetDate,
       ).not.toBe(target)
@@ -103,10 +100,8 @@ describe('date-aware booking targets', () => {
       now,
     )
     expect(plan.release).toBeUndefined()
-    expect(plan.note).toContain(
-      'An official release date has not been verified',
-    )
-    expect(plan.note).toContain('a missing date does not mean sold out')
+    expect(plan.onSale).toContain('have not verified an official release date')
+    expect(plan.onSale).toContain('does not mean that it is sold out')
   })
 
   it('uses the previous month for Pantheon, including across New Year', () => {
@@ -114,7 +109,7 @@ describe('date-aware booking targets', () => {
     expect(plan.release?.date).toBe('2026-12-15')
     expect(plan.release?.approximate).toBe(true)
     expect(plan.targetDate).toBe('2026-12-27')
-    expect(plan.note).toContain('not a confirmed release day')
+    expect(plan.onSale).toContain('not a confirmed release day')
   })
 
   it('handles leap days as calendar days', () => {
@@ -143,8 +138,8 @@ describe('date-aware booking targets', () => {
     const plan = bookingGuidance(attraction('pantheon'), '2026-09-20', now)
     expect(plan.originalTargetDate).toBe('2026-09-13')
     expect(plan.targetDate).toBe('2026-09-16')
-    expect(plan.note).toContain('The original target was')
-    expect(plan.note).toContain('This does not mean tickets are sold out')
+    expect(plan.why).toContain('Our date was 13 Sept 2026')
+    expect(plan.why).toContain('does not mean that tickets are sold out')
   })
 
   it('does not invent a purchase deadline for free ordinary entry', () => {
@@ -154,32 +149,13 @@ describe('date-aware booking targets', () => {
       now,
     )
     expect(plan.targetDate).toBeUndefined()
-    expect(plan.summary).toBe('Walk in')
+    expect(plan.why).toContain('Ordinary entry is free')
   })
 
   it('asks for new dates instead of suggesting a booking after the visit', () => {
     const plan = bookingGuidance(colosseum, '2026-09-15', now)
     expect(plan.targetDate).toBeUndefined()
-    expect(plan.summary).toBe('Check official source')
-  })
-
-  it('only returns one of the four standard booking target formats', () => {
-    const plans = [
-      bookingGuidance(colosseum, '2030-06-20', now),
-      bookingGuidance(attraction('pantheon'), '2027-06-20', now),
-      bookingGuidance(
-        attraction('st-peters-basilica', 'FREE_GENERAL_ENTRY'),
-        '2027-06-20',
-        now,
-      ),
-      bookingGuidance(colosseum, '2026-09-15', now),
-    ]
-
-    for (const plan of plans) {
-      expect(plan.summary).toMatch(
-        /^(Book by \d{1,2} [A-Z][a-z]{2} \d{4}|Sales from \d{1,2} [A-Z][a-z]{2} \d{4}|Walk in|Check official source)$/,
-      )
-    }
+    expect(plan.why).toContain('Change your dates')
   })
 })
 

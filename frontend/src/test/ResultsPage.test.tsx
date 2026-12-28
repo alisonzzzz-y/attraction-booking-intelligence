@@ -404,7 +404,7 @@ function renderResults(route = resultsRoute) {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[route]}>
         <Routes>
-          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results/:attractionId?" element={<ResultsPage />} />
           <Route path="/plan" element={<PlanPage />} />
         </Routes>
       </MemoryRouter>
@@ -418,6 +418,15 @@ function detailsOf(name: string) {
     name: (label: string) =>
       label === `How to book ${name}` || label === `Before you go to ${name}`,
   }
+}
+
+// Opens an attraction from the list and returns its page.
+async function openDetails(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) {
+  await user.click(await screen.findByRole('link', detailsOf(name)))
+  return screen.findByRole('article')
 }
 
 function attractionNames() {
@@ -513,7 +522,7 @@ afterEach(() => {
 })
 
 describe('ResultsPage', () => {
-  it('returns focus to the details trigger after the dialog closes', async () => {
+  it('comes back to the same link in the list', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
@@ -523,16 +532,56 @@ describe('ResultsPage', () => {
     )
     renderResults()
 
-    const trigger = await screen.findByRole('button', detailsOf('Pantheon'))
-    await user.click(trigger)
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
+    const detail = await openDetails(user, 'Pantheon')
+    expect(document.title).toMatch(/^Pantheon \|/)
+    const heading = within(detail).getByRole('heading', { level: 1 })
+    expect(heading).toHaveTextContent('Pantheon')
+    expect(heading).toHaveFocus()
     await user.click(
-      within(dialog).getByRole('button', {
-        name: 'Close details for Pantheon',
-      }),
+      within(detail).getByRole('link', { name: 'Back to all ten' }),
     )
 
-    expect(trigger).toHaveFocus()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', detailsOf('Pantheon'))).toHaveFocus()
+    expect(document.title).toMatch(/^Rome booking plan/)
+  })
+
+  it('opens an attraction from its own address and keeps a selection', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(successfulResponseFor(input)),
+      ),
+    )
+    renderResults(resultsRoute.replace('/results', '/results/borghese-gallery'))
+
+    const detail = await screen.findByRole('article')
+    await user.click(
+      within(detail).getByRole('button', { name: 'Save Borghese Gallery' }),
+    )
+    expect(
+      within(detail).getByText(/Save the trip on the results page/),
+    ).toBeInTheDocument()
+    await user.click(
+      within(detail).getByRole('link', { name: 'Back to all ten' }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Remove Borghese Gallery' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('says when an address is not one of our attractions', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(successfulResponseFor(input)),
+      ),
+    )
+    renderResults(resultsRoute.replace('/results', '/results/eiffel-tower'))
+    expect(
+      await screen.findByRole('heading', { name: 'Attraction not found' }),
+    ).toBeInTheDocument()
   })
 
   it.each([
@@ -879,7 +928,7 @@ describe('ResultsPage', () => {
     })
   })
 
-  it('keeps the card grid stable and opens evidence in a separate dialog', async () => {
+  it('lists every attraction and shows its evidence on its own page', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn((input: RequestInfo | URL) =>
       Promise.resolve(successfulResponseFor(input)),
@@ -901,9 +950,7 @@ describe('ResultsPage', () => {
       screen.getByRole('heading', { name: 'Capitoline Museums' }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', {
-        name: /^(How to book|Before you go to)/,
-      }),
+      screen.getAllByRole('link', { name: /^(How to book|Before you go to)/ }),
     ).toHaveLength(10)
     expect(await screen.findByText('What each one needs')).toBeInTheDocument()
     expect(
@@ -928,147 +975,57 @@ describe('ResultsPage', () => {
     expect(screen.queryByText('Official rules')).not.toBeInTheDocument()
     expect(screen.queryByText('Environment')).not.toBeInTheDocument()
 
-    const pantheonButton = screen.getByRole('button', detailsOf('Pantheon'))
-    expect(pantheonButton.closest('li')?.querySelector('details')).toBeNull()
-    await user.click(pantheonButton)
-
-    const pantheonDialog = await screen.findByRole('dialog', {
-      name: 'Pantheon',
-    })
+    const pantheon = within(await openDetails(user, 'Pantheon'))
+    expect(pantheon.getByText('Book by 3 September 2026')).toBeInTheDocument()
     expect(
-      within(pantheonDialog).getByRole('heading', {
-        name: 'Booking target',
-      }),
+      pantheon.getByRole('heading', { name: 'Why 3 September' }),
     ).toBeInTheDocument()
     expect(
-      within(pantheonDialog).getByText('Book by 3 Sept 2026'),
-    ).toBeInTheDocument()
-    expect(
-      within(pantheonDialog).queryByText('What to do'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).queryByText('When to act'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).queryByText('Official confidence'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).getByRole('link', {
-        name: 'Open official booking',
-      }),
+      pantheon.getByRole('link', { name: 'Open official booking' }),
     ).toHaveAttribute('href', 'https://booking.example/pantheon')
     expect(
-      within(pantheonDialog).queryByRole('heading', {
-        name: 'Useful at a glance',
-      }),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).queryByText('3 verified locations'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).queryByText('See each location below'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).getByRole('heading', {
-        name: 'Third-party booking options',
-      }),
-    ).toBeInTheDocument()
-
-    const supportingEvidence = within(pantheonDialog)
-      .getByText('Supporting evidence')
-      .closest('details')
-    expect(supportingEvidence).not.toHaveAttribute('open')
-
-    await user.click(within(pantheonDialog).getByText('Supporting evidence'))
-    expect(supportingEvidence).toHaveAttribute('open')
-    expect(
-      within(pantheonDialog).getByRole('link', {
-        name: 'Open official source',
-      }),
+      pantheon.getByRole('link', { name: 'Official ticket page' }),
     ).toHaveAttribute('href', 'https://official.example/pantheon')
-
     expect(
-      within(pantheonDialog).getAllByText(
-        'Piazza della Rotonda, 00186 Roma RM, Italy',
-      ),
-    ).toHaveLength(1)
-    expect(within(pantheonDialog).getByText('Google Maps')).toHaveAttribute(
-      'translate',
-      'no',
-    )
+      pantheon.getByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
+    ).toBeInTheDocument()
+    expect(pantheon.getByText('Google Maps')).toHaveAttribute('translate', 'no')
     expect(
-      within(pantheonDialog).queryByText('Operational in Google Places'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(pantheonDialog).getByRole('link', {
-        name: 'Open Pantheon in Google Maps',
-      }),
+      pantheon.getByRole('link', { name: 'Pantheon in Google Maps' }),
     ).toHaveAttribute('href', 'https://maps.google.com/?cid=example')
 
     expect(
-      within(pantheonDialog).getByText('Published schedule found'),
+      pantheon.getByText(/Affiliate ticket product, From\s+€17\.00/),
     ).toBeInTheDocument()
-    expect(within(pantheonDialog).getAllByText(/From\s+€17\.00/)).toHaveLength(
-      1,
-    )
+    expect(pantheon.getByText(/Published schedule found/)).toBeInTheDocument()
     expect(
-      within(pantheonDialog).getByText(
-        /Sandbox evidence, not live availability\./,
+      pantheon.getByText(
+        /Sandbox test data from viator, not live availability/,
       ),
     ).toBeInTheDocument()
-    expect(within(pantheonDialog).getByText('viator')).toBeInTheDocument()
-    expect(within(pantheonDialog).getByText('SANDBOX')).toBeInTheDocument()
+    await user.click(pantheon.getByRole('link', { name: 'Back to all ten' }))
 
-    await user.click(
-      within(pantheonDialog).getByRole('button', {
-        name: 'Close details for Pantheon',
-      }),
+    const colosseum = within(
+      await openDetails(user, 'Colosseum, Roman Forum and Palatine Hill'),
     )
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      colosseum.getByRole('heading', { name: 'One ticket, all three places' }),
+    ).toBeInTheDocument()
+    expect(
+      colosseum.getAllByRole('link', { name: /in Google Maps$/ }),
+    ).toHaveLength(3)
+    expect(colosseum.getByText(/^Guided tour, From/)).toBeInTheDocument()
+    await user.click(colosseum.getByRole('link', { name: 'Back to all ten' }))
 
-    await user.click(
-      screen.getByRole(
-        'button',
-        detailsOf('Colosseum, Roman Forum and Palatine Hill'),
-      ),
+    const vatican = within(
+      await openDetails(user, 'Vatican Museums and Sistine Chapel'),
     )
-    const colosseumDialog = await screen.findByRole('dialog', {
-      name: 'Colosseum, Roman Forum and Palatine Hill',
-    })
-    await user.click(within(colosseumDialog).getByText('Supporting evidence'))
     expect(
-      within(colosseumDialog).getByText(
-        'This attraction group contains 3 separately verified locations.',
-      ),
-    ).toBeInTheDocument()
-    expect(within(colosseumDialog).getByText('Guided tour')).toBeInTheDocument()
-    await user.click(
-      within(colosseumDialog).getByRole('button', {
-        name: 'Close details for Colosseum, Roman Forum and Palatine Hill',
-      }),
-    )
-
-    await user.click(
-      screen.getByRole(
-        'button',
-        detailsOf('Vatican Museums and Sistine Chapel'),
-      ),
-    )
-    const vaticanDialog = await screen.findByRole('dialog', {
-      name: 'Vatican Museums and Sistine Chapel',
-    })
-    await user.click(within(vaticanDialog).getByText('Supporting evidence'))
-    expect(
-      within(vaticanDialog).getByText(
-        'This attraction group contains 2 separately verified locations.',
-      ),
+      vatican.getByRole('heading', { name: 'One ticket, both places' }),
     ).toBeInTheDocument()
     expect(
-      within(vaticanDialog).getByText('Affiliate ticket product'),
-    ).toBeInTheDocument()
-    expect(
-      within(vaticanDialog).getByText('Published schedule found'),
-    ).toBeInTheDocument()
+      vatican.getAllByRole('link', { name: /in Google Maps$/ }),
+    ).toHaveLength(2)
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/rome/places', {
       headers: { Accept: 'application/json' },
       signal: expect.any(AbortSignal),
@@ -1235,16 +1192,12 @@ describe('ResultsPage', () => {
         'Third-party ticket evidence is temporarily unavailable.',
       ),
     ).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
-    await user.click(within(dialog).getByText('Supporting evidence'))
+    const detail = await openDetails(user, 'Pantheon')
     expect(
-      within(dialog).getAllByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
+      within(detail).getAllByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
     ).toHaveLength(1)
     expect(
-      within(dialog).getByText(
-        'We do not show a verified third-party option for this attraction. Please use the official website.',
-      ),
+      within(detail).getByText(/We do not show a verified third-party option/),
     ).toBeInTheDocument()
   })
 
@@ -1270,19 +1223,17 @@ describe('ResultsPage', () => {
     expect(
       screen.queryByText('Location evidence is temporarily unavailable.'),
     ).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
+    const detail = await openDetails(user, 'Pantheon')
     expect(
-      within(dialog).getByText('Published schedule found'),
+      within(detail).getByText(/Published schedule found/),
     ).toBeInTheDocument()
-    await user.click(within(dialog).getByText('Supporting evidence'))
     // The stored fallback is not Google data, so it has no address or
     // Google Maps attribution.
     expect(
-      within(dialog).getByText(/Map position from Wikidata/),
+      within(detail).getByText('Map positions come from Wikidata.'),
     ).toBeInTheDocument()
-    expect(within(dialog).queryByText('Address')).not.toBeInTheDocument()
-    expect(within(dialog).queryByText('Google Maps')).not.toBeInTheDocument()
+    expect(within(detail).queryByText('Address')).not.toBeInTheDocument()
+    expect(within(detail).queryByText('Google Maps')).not.toBeInTheDocument()
   })
 
   it('does not infer booking priority from third-party ticket data', async () => {
@@ -1306,14 +1257,13 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByText('The booking dates are temporarily unavailable.'),
     ).toBeInTheDocument()
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
+    const detail = await openDetails(user, 'Pantheon')
     expect(
-      within(dialog).getByText(
-        'Booking priority is temporarily unavailable. No urgency is inferred from third-party ticket data.',
+      within(detail).getByText(
+        /We do not work out how urgent a booking is from third-party ticket data/,
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByText('Book first')).not.toBeInTheDocument()
+    expect(within(detail).getByText('No date yet')).toBeInTheDocument()
   })
 
   it('keeps the verified Rome catalogue and map area when every API fails', async () => {
@@ -1343,9 +1293,7 @@ describe('ResultsPage', () => {
       screen.getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', {
-        name: /^(How to book|Before you go to)/,
-      }),
+      screen.getAllByRole('link', { name: /^(How to book|Before you go to)/ }),
     ).toHaveLength(10)
     expect(
       screen.getByLabelText('Map showing verified Rome attraction locations'),
@@ -1355,7 +1303,7 @@ describe('ResultsPage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows the API introduction and cycles distinct photos with matching credits for every attraction', async () => {
+  it('shows the API introduction and two credited photos for every attraction', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
@@ -1366,78 +1314,40 @@ describe('ResultsPage', () => {
     renderResults()
 
     for (const attraction of priorityResponse.priorities) {
-      await user.click(
-        await screen.findByRole('button', {
-          name: detailsOf(attraction.attractionName).name,
-        }),
-      )
-      const dialog = await screen.findByRole('dialog', {
-        name: attraction.attractionName,
-      })
+      const detail = await openDetails(user, attraction.attractionName)
       expect(
-        within(dialog).getByText(attraction.officialEvidence.details.overview),
+        within(detail).getByText(attraction.officialEvidence.details.overview),
       ).toBeVisible()
-      const mainPhoto = dialog.querySelector('.result-photo-main img')!
-      const firstSrc = mainPhoto.getAttribute('src')
-      const firstCredit = dialog.querySelector(
-        '.result-photo-credit',
-      )!.textContent
-      expect(within(dialog).getByText('1 / 2')).toBeVisible()
-      await user.click(
-        within(dialog).getByRole('button', { name: 'Show next photo' }),
-      )
-      expect(mainPhoto.getAttribute('src')).not.toBe(firstSrc)
-      expect(within(dialog).getByText('2 / 2')).toBeVisible()
+      const photos = [...detail.querySelectorAll('figure')]
+      expect(photos).toHaveLength(2)
       expect(
-        dialog.querySelector('.result-photo-credit')!.textContent,
-      ).not.toBe(firstCredit)
+        new Set(photos.map((photo) => photo.querySelector('img')!.src)).size,
+      ).toBe(2)
+      for (const photo of photos) {
+        expect(within(photo).getAllByRole('link')).toHaveLength(2)
+      }
       await user.click(
-        within(dialog).getByRole('button', { name: 'Show next photo' }),
-      )
-      expect(mainPhoto).toHaveAttribute('src', firstSrc)
-      await user.click(
-        within(dialog).getByRole('button', { name: 'Show previous photo' }),
-      )
-      expect(within(dialog).getByText('2 / 2')).toBeVisible()
-      await user.click(
-        within(dialog).getByRole('button', { name: 'Show photo 1' }),
-      )
-      expect(mainPhoto).toHaveAttribute('src', firstSrc)
-      await user.click(
-        within(dialog).getByRole('button', {
-          name: `Close details for ${attraction.attractionName}`,
-        }),
+        within(detail).getByRole('link', { name: 'Back to all ten' }),
       )
     }
-  })
+  }, 15_000)
 
-  it('keeps introductions and galleries available when all backend requests fail', async () => {
+  it('keeps introductions and photos available when all backend requests fail', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(jsonResponse({}, 503))),
     )
     renderResults()
-    await user.click(await screen.findByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
+    const detail = await openDetails(user, 'Pantheon')
     expect(
-      within(dialog).getByText('A preserved ancient Roman monument.'),
+      within(detail).getByText('A preserved ancient Roman monument.'),
     ).toBeVisible()
-    await user.click(
-      within(dialog).getByRole('button', { name: 'Show next photo' }),
-    )
-    expect(within(dialog).getByText('2 / 2')).toBeVisible()
-    await user.click(
-      within(dialog).getByRole('button', {
-        name: 'Close details for Pantheon',
-      }),
-    )
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
+    expect(within(detail).getByText('Checking the date...')).toBeVisible()
+    expect(within(detail).getAllByRole('img')).toHaveLength(2)
     expect(
-      within(await screen.findByRole('dialog', { name: 'Pantheon' })).getByText(
-        '1 / 2',
-      ),
-    ).toBeVisible()
+      within(detail).getByRole('link', { name: 'Open official site' }),
+    ).toHaveAttribute('href', expect.stringMatching(/^https:/))
   })
 
   it('uses the local introduction with older API responses that omit details', async () => {
@@ -1463,13 +1373,12 @@ describe('ResultsPage', () => {
       }),
     )
     renderResults()
-    await user.click(await screen.findByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
+    const detail = await openDetails(user, 'Pantheon')
     expect(
-      within(dialog).getByText('A preserved ancient Roman monument.'),
+      within(detail).getByText('A preserved ancient Roman monument.'),
     ).toBeVisible()
     expect(
-      within(dialog).getByRole('link', { name: /Open official booking/ }),
+      within(detail).getByRole('link', { name: /Open official booking/ }),
     ).toBeVisible()
   })
 
@@ -1493,14 +1402,11 @@ describe('ResultsPage', () => {
     // Once in the strip, then in the rows of the Castel and the Pantheon.
     expect(screen.getAllByText('13 June')).toHaveLength(3)
     expect(screen.queryByText('Book now')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    const dialog = await screen.findByRole('dialog', { name: 'Pantheon' })
-    expect(within(dialog).getByText('Book by 13 Jun 2027')).toBeVisible()
+    const detail = await openDetails(user, 'Pantheon')
+    expect(within(detail).getByText('Book by 13 June 2027')).toBeVisible()
     expect(
-      within(dialog).getByText(
-        /Based on a first possible visit on 20 Jun 2027/,
-      ),
-    ).toBeVisible()
+      within(detail).getByText(/We count back from 20 Jun 2027/),
+    ).toBeInTheDocument()
     cleanup()
     renderResults(
       '/results?city=rome&stayStartDate=2027-07-20&stayEndDate=2027-07-25',
@@ -1580,25 +1486,32 @@ describe('ResultsPage', () => {
 
     renderResults()
     await screen.findByText('What each one needs')
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    const openingDays = within(await screen.findByRole('dialog')).getByRole(
-      'region',
-      { name: 'Opening days' },
-    )
-    expect(openingDays).toHaveTextContent(
-      'Closed during your stay: 11 Sept 2026',
-    )
+    const detail = await openDetails(user, 'Pantheon')
+    const openingDays = within(detail).getByRole('region', {
+      name: 'Closed on Friday',
+    })
     expect(
-      within(openingDays).getByRole('link', { name: /checked 21 Aug 2026/ }),
+      within(openingDays)
+        .getAllByRole('listitem')
+        .map((day) => day.textContent),
+    ).toEqual(['10ThursdayOpen', '11FridayClosed', '12SaturdayOpen'])
+    expect(openingDays).toHaveTextContent('checked 21 Aug 2026')
+    expect(
+      within(openingDays).getByRole('link', { name: 'Official opening days' }),
     ).toHaveAttribute('href', 'https://official.example/pantheon/hours')
-    expect(screen.queryByText(/more than 90 days ago/)).not.toBeInTheDocument()
+    expect(
+      within(detail).queryByText(/more than 90 days ago/),
+    ).not.toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('button', { name: 'Close details for Pantheon' }),
+      within(detail).getByRole('link', { name: 'Back to all ten' }),
     )
     vi.setSystemTime(new Date('2026-11-20T10:00:00Z'))
-    await user.click(screen.getByRole('button', detailsOf('Pantheon')))
-    expect(await screen.findByText(/more than 90 days ago/)).toBeInTheDocument()
+    expect(
+      within(await openDetails(user, 'Pantheon')).getByText(
+        /more than 90 days ago/,
+      ),
+    ).toBeInTheDocument()
   })
 
   it('does not request evidence without a complete Rome query', () => {

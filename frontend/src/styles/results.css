@@ -80,6 +80,10 @@
   grid-template-columns: var(--columns) var(--arrival);
 }
 
+.booking-strip-small {
+  --arrival: max(9.1%, 104px);
+}
+
 .booking-strip-small .strip-photos {
   height: 190px;
 }
@@ -885,8 +889,8 @@
   }
 
   /* The save button stays within reach of the thumb. */
-  .app-shell:has(.save-bar) {
-    padding-bottom: 78px;
+  .app-shell:has(.save-bar) .site-footer {
+    padding-bottom: 110px;
   }
 
   .save-bar {

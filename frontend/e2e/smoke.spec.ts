@@ -146,25 +146,20 @@ test('renders the verified Colosseum group without treating a guided tour as bas
   )
 
   await page
-    .getByRole('button', {
+    .getByRole('link', {
       name: 'How to book Colosseum, Roman Forum and Palatine Hill',
     })
     .click()
-  const dialog = page.getByRole('dialog', {
-    name: 'Colosseum, Roman Forum and Palatine Hill',
-  })
-  await dialog.getByText('Supporting evidence').click()
+  const detail = page.getByRole('article')
   await expect(
-    dialog.getByText(
-      'This attraction group contains 3 separately verified locations.',
-    ),
+    detail.getByRole('link', { name: /in Google Maps$/ }),
+  ).toHaveCount(3)
+  await detail.getByText('Third-party tickets').click()
+  await expect(detail.getByText('Guided tour, From €49.00')).toBeVisible()
+  await expect(
+    detail.getByText(/not the official basic admission ticket/),
   ).toBeVisible()
-  await expect(dialog.getByText('Guided tour')).toBeVisible()
-  await page
-    .getByRole('button', {
-      name: 'Close details for Colosseum, Roman Forum and Palatine Hill',
-    })
-    .click()
+  await detail.getByRole('link', { name: 'Back to all ten' }).click()
   await expect(page.locator('.map-pin')).toHaveCount(10)
   await page
     .getByRole('list', { name: 'Places on the map' })
@@ -255,29 +250,23 @@ test('renders the Vatican Museums and Sistine Chapel as one verified ticket grou
     }),
   ).toBeVisible()
   await page
-    .getByRole('button', {
+    .getByRole('link', {
       name: 'How to book Vatican Museums and Sistine Chapel',
     })
     .click()
-  const dialog = page.getByRole('dialog', {
-    name: 'Vatican Museums and Sistine Chapel',
-  })
-  await dialog.getByText('Supporting evidence').click()
+  const detail = page.getByRole('article')
   await expect(
-    dialog.getByText(
-      'This attraction group contains 2 separately verified locations.',
-    ),
+    detail.getByRole('link', { name: 'Vatican Museums in Google Maps' }),
   ).toBeVisible()
   await expect(
-    dialog.getByText('Vatican Museums', { exact: true }),
+    detail.getByRole('link', { name: 'Sistine Chapel in Google Maps' }),
+  ).toBeVisible()
+  await detail.getByText('Third-party tickets').click()
+  await expect(
+    detail.getByText('Affiliate ticket product, From €69.00'),
   ).toBeVisible()
   await expect(
-    dialog.getByText('Sistine Chapel', { exact: true }),
-  ).toBeVisible()
-  await expect(dialog.getByText('Affiliate ticket product')).toBeVisible()
-  await expect(dialog.getByText('From €69.00', { exact: true })).toBeVisible()
-  await expect(
-    dialog.getByText(/Sandbox evidence, not live availability/),
+    detail.getByText(/Sandbox test data from viator, not live availability/),
   ).toBeVisible()
 })
 
@@ -345,13 +334,15 @@ test('labels the Baths of Caracalla affiliate bundle separately from official ba
     page.getByRole('heading', { name: 'Baths of Caracalla' }),
   ).toBeVisible()
   await page
-    .getByRole('button', { name: 'How to book Baths of Caracalla' })
+    .getByRole('link', { name: 'How to book Baths of Caracalla' })
     .click()
-  const dialog = page.getByRole('dialog', { name: 'Baths of Caracalla' })
-  await expect(dialog.getByText('Ticket with audio guide')).toBeVisible()
-  await expect(dialog.getByText('From €15.00', { exact: true })).toBeVisible()
+  const detail = page.getByRole('article')
+  await detail.getByText('Third-party tickets').click()
   await expect(
-    dialog.getByText(/Sandbox evidence, not live availability/),
+    detail.getByText('Ticket with audio guide, From €15.00'),
+  ).toBeVisible()
+  await expect(
+    detail.getByText(/Sandbox test data from viator, not live availability/),
   ).toBeVisible()
 })
 
@@ -418,16 +409,17 @@ test('shows the Capitoline Museums Sandbox ticket without presenting it as the o
     page.getByRole('heading', { name: 'Capitoline Museums' }),
   ).toBeVisible()
   await page
-    .getByRole('button', { name: 'How to book Capitoline Museums' })
+    .getByRole('link', { name: 'How to book Capitoline Museums' })
     .click()
-  const dialog = page.getByRole('dialog', { name: 'Capitoline Museums' })
-  await expect(dialog.getByText('Affiliate ticket product')).toBeVisible()
-  await expect(dialog.getByText('From €30.00', { exact: true })).toBeVisible()
+  const detail = page.getByRole('article')
+  await detail.getByText('Third-party tickets').click()
   await expect(
-    dialog.getByText(/Sandbox evidence, not live availability/),
+    detail.getByText('Affiliate ticket product, From €30.00'),
   ).toBeVisible()
-  await expect(dialog.getByText('viator', { exact: true })).toBeVisible()
-  await expect(dialog.getByText(/official price/i)).toHaveCount(0)
+  await expect(
+    detail.getByText(/Sandbox test data from viator, not live availability/),
+  ).toBeVisible()
+  await expect(detail.getByText(/official price/i)).toHaveCount(0)
 })
 
 test('keeps the public preview within a mobile viewport', async ({ page }) => {
@@ -500,6 +492,33 @@ test('lists every attraction while the booking order is still loading', async ({
   ).toBe(true)
 })
 
+test("keeps the reader's place in the list after opening an attraction", async ({
+  page,
+}) => {
+  await page.route('**/api/v1/rome/**', (route) =>
+    route.fulfill({ status: 503 }),
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(
+    '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
+  )
+  const link = page.getByRole('link', { name: 'How to book Trevi Fountain' })
+  await link.scrollIntoViewIfNeeded()
+  const before = await page.evaluate(() => window.scrollY)
+  expect(before).toBeGreaterThan(500)
+  await link.click()
+
+  await expect(page).toHaveURL(/\/results\/trevi-fountain\?city=rome/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+  await page.getByRole('link', { name: 'Back to all ten' }).click()
+  await expect(link).toBeInViewport()
+})
+
 test('names each page and keeps trip links out of search', async ({ page }) => {
   for (const [path, title] of [
     ['/', 'Plan what to book first in Rome'],
@@ -515,6 +534,7 @@ test('names each page and keeps trip links out of search', async ({ page }) => {
   }
   for (const [path, title] of [
     ['/results', 'Rome booking plan'],
+    ['/results/pantheon', 'Pantheon'],
     ['/missing', 'Page not found'],
   ]) {
     await page.goto(path)

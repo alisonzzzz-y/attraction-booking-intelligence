@@ -26,7 +26,8 @@ export const router = createBrowserRouter([
         element: <PlanPage />,
       },
       {
-        path: 'results',
+        // One route, so the selection survives a visit to an attraction.
+        path: 'results/:attractionId?',
         element: <ResultsPage />,
       },
       {

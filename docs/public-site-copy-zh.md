@@ -68,6 +68,7 @@
 - `Plan what to book first in Rome`：规划在罗马先订什么（首页）
 - `Plan a Rome stay`：规划罗马行程
 - `Rome booking plan`：罗马预约计划（结果页）
+- `Pantheon`：景点名称（景点详情页）
 - `How we check` / `Terms of Use` / `Privacy Policy` / `Photo credits` / `Page not found`：我们如何核对 / 使用条款 / 隐私政策 / 图片来源 / 找不到页面
 
 ## 日期选择页
@@ -145,11 +146,6 @@
 - `Why this order`：为什么这样排序
 - `Generated from our booking rules, without AI.`：由我们的预约规则生成，没有使用 AI。
 - `Written by AI from our checked official facts.`：由 AI 根据我们核对过的官方事实撰写。
-- `See the facts behind it`：查看依据
-- `Not compared`：未作比较（第三方票务没有价格时显示）
-- `Price not provided`：来源未提供价格
-- `We do not show a verified third-party option for this attraction. Please use the official website.`：我们没有为这个景点展示经过核对的第三方选项，请使用官网。
-- `Map position from Wikidata`：地图位置来自 Wikidata
 - `Delete saved trip`：删除已保存的行程
 - `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
 - `Yes, delete it` / `Keep trip`：确认删除 / 保留行程
@@ -157,6 +153,50 @@
 - `The server may be waking up after a quiet period. This can take up to two minutes, and we will keep trying.`：服务器可能刚从空闲中醒来，最多需要两分钟，我们会继续尝试（加载、保存、删除行程和生成草稿时显示）。
 - `Many trips were saved in the last hour. Please try again later.`：过去一小时内保存的行程较多，请稍后再试。
 - `Page not found`：找不到页面。
+
+## 景点详情页
+
+- `Back to all ten`：返回全部十个景点
+- `Book by 21 April 2027` / `On sale 21 May 2027` / `Book now` / `Walk in` / `No date yet`：4 月 21 日前预订 / 5 月 21 日开售 / 现在就订 / 直接前往 / 还没有日期
+- `Checking the date...`：正在查询日期
+- `Open official booking` / `Open official site`：打开官方预订页 / 打开官网（不需要预约或日期尚未加载时）
+- `Added to your list. Save the trip on the results page to keep it.` / `Removed from your list. Save the trip on the results page to keep it.`：已加入 / 已移出你的列表。请在结果页保存行程，更改才会保留。
+- `Go from Monday` / `Go on Wednesday` / `Closed on Monday and Tuesday`：周一起可以去 / 周三去 / 周一和周二闭馆（示例，随停留日期变化）
+- `Open on every day of your stay` / `Open on 26 of your 31 days` / `Closed on every day of your stay`：停留期间每天开放 / 31 天中有 26 天开放 / 停留期间每天闭馆
+- `Opening days`：开放日（日期还不确定时的标题）
+- `Official opening days, checked 25 Dec 2026. Not ticket availability.`：官方开放日，核对于 2026 年 12 月 25 日。这不代表有票。
+- `Why 21 April` / `Why now` / `Why you can wait` / `The booking date`：为什么是 4 月 21 日 / 为什么是现在 / 为什么可以不急 / 预订日期
+- `The official site does not say how early to book. We allow 60 days so that you have time to choose a day. It is our planning date, not a sell-out forecast or an official deadline.`：官网没有说明要提前多久预订。我们预留 60 天，让你有时间选择日期。这是我们的规划日期，不是售罄预测，也不是官方截止日期。
+- `Standard tickets go on sale 30 days before the visit. Aim to book on that day. Check the exact release time and special admission days with the operator.`：标准票在参观前 30 天开售，尽量在当天预订。具体开售时间和特殊开放日请向运营方确认。
+- `Our date was 5 Nov 2026, which has passed. Check the official calendar now, and book if your day is available. A passed date does not mean that tickets are sold out.`：我们估算的日期是 2026 年 11 月 5 日，已经过去。请现在查看官方日历，如果你的日期可选就预订。日期已过不代表售罄。
+- `Ordinary entry is free. Choose the optional paid reservation only if you want a guaranteed time and the included audio guide.`：普通入场免费。只有想要确定的入场时间和附带的语音导览时，才需要选择付费预约。
+- `The official site does not ask for a reservation for an ordinary visit. You can decide on the day, but check the opening conditions before you go.`：官网没有要求普通参观提前预约。可以当天再决定，但出发前请查看开放情况。
+- `The outside view is free. Buy a ticket only if you want to enter the enclosed inner area.`：在外面观赏免费。只有想进入围起来的内侧区域时才需要买票。
+- `The first day of this stay has passed. Change your dates to get a new booking date.`：这次停留的第一天已经过去，请修改日期以获得新的预订日期。
+- `We last checked this official rule on 21 Aug 2026, more than 90 days ago. It may have changed, so confirm it on the official site.`：我们上次核对这条官方规则是在 2026 年 8 月 21 日，已超过 90 天。规则可能有变化，请在官网确认。
+- `When tickets go on sale`：何时开售
+- `We have not verified an official release date for this ticket. Book once your visit date is open on the official site. A missing date does not mean that it is sold out.`：我们没有核实到这种票的官方开售日期。官网开放你的参观日期后即可预订。没有显示日期不代表售罄。
+- `Sales open on 21 May 2027 for a visit on 20 Jun 2027. This does not confirm that tickets are available.`：2027 年 6 月 20 日参观的门票于 5 月 21 日开售。这不代表一定有票。
+- `The operator says that tickets open in the middle of the previous month, so around 15 May 2027. The 15th is an approximate reminder, not a confirmed release day.`：运营方表示门票在前一个月中旬开售，即 2027 年 5 月 15 日左右。15 日只是大致提醒，不是确认的开售日。
+- `If you visit later in your stay`：如果你在停留后几天才参观
+- `We count back from 20 Jun 2027, your first possible day. If you visit later, move the date by the same number of days. Dates use Rome time.`：我们从你最早可以参观的 2027 年 6 月 20 日倒推。如果晚几天参观，预订日期也顺延相同天数。日期按罗马时间计算。
+- `Sources and checks`：来源和核对
+- `Map positions come from Wikidata.`：地图位置来自 Wikidata。
+- `Address` / `Addresses`：地址
+- `Third-party tickets`：第三方门票
+- `Sandbox test data from viator, not live availability.`：来自 viator 的沙盒测试数据，不是实时余票。
+- `price not provided`：来源未提供价格
+- `We do not show a verified third-party option for this attraction. Please use the official website.`：我们没有为这个景点展示经过核对的第三方选项，请使用官网。
+- `The booking dates are temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.`：预订日期暂时无法显示。我们不会根据第三方票务数据推断预订的紧急程度。
+- `What the ticket covers` / `One ticket, both places` / `One ticket, all three places`：门票包含什么 / 一张票，两个地方 / 一张票，三个地方
+- `What free entry covers` / `What the optional ticket covers`：免费入场包含什么 / 可选门票包含什么
+- `Official ticket page` / `Official tickets`：官方票务页面 / 官方门票
+- `Near the Vatican Museums`：梵蒂冈博物馆附近
+- `About 0.5 km in a straight line.`：直线距离约 0.5 公里。
+- `Then the Colosseum, on sale 21 May` / `Book the Vatican Museums first, by 21 April`：接下来是斗兽场，5 月 21 日开售 / 先在 4 月 21 日前预订梵蒂冈博物馆
+- `Then you arrive on 20 June`：然后你在 6 月 20 日到达
+- `See the Colosseum` / `See all ten`：查看斗兽场 / 查看全部十个景点
+- `Attraction not found` / `We do not cover an attraction with this address.` / `See all ten attractions`：找不到这个景点 / 这个地址不是我们收录的景点 / 查看全部十个景点
 
 ## “How we check” 页面
 

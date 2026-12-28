@@ -36,12 +36,11 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
     page.getByText('Arranged by our rules, without AI.'),
   ).toBeVisible({ timeout: 30_000 })
 
-  await page
-    .getByRole('button', { name: 'How to book Borghese Gallery' })
-    .click()
+  await page.getByRole('link', { name: 'How to book Borghese Gallery' }).click()
   await expect(
-    page.getByRole('dialog', { name: 'Borghese Gallery' }),
-  ).toContainText('Opening days')
+    page.getByRole('heading', { level: 1, name: 'Borghese Gallery' }),
+  ).toBeVisible()
+  await expect(page.getByRole('article')).toContainText('Official opening days')
 
   // A shared link must work without going through the home page.
   await page.goto('/privacy')

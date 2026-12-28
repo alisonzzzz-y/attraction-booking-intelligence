@@ -114,7 +114,9 @@ export function RomeResultsMap({
     markersRef.current.forEach(({ marker, pin }) => {
       const isSelected = pin.attractionId === selectedAttractionId
       marker.getElement()?.classList.toggle(SELECTED_PIN_CLASS, isSelected)
-      if (isSelected) mapRef.current?.panTo(marker.getLatLng())
+      if (isSelected && onSelectRef.current) {
+        mapRef.current?.panTo(marker.getLatLng())
+      }
     })
   }, [mapState, pins, selectedAttractionId])
 
