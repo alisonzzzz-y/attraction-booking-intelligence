@@ -344,3 +344,10 @@
     margin: 14px 0 22px;
   }
 }
+
+/* The phone photo is already cropped, so the same view starts further along. */
+@media (max-width: 480px) {
+  .home-hero img {
+    object-position: 18% 50%;
+  }
+}

@@ -49,6 +49,11 @@ export function HomePage({
       <header className="home-hero">
         <figure>
           <picture>
+            {/* The left three quarters, which is all that a phone shows. */}
+            <source
+              media="(max-width: 480px)"
+              srcSet="/images/rome/castel-sant-angelo-phone.webp"
+            />
             <source
               media="(max-width: 700px)"
               srcSet="/images/rome/castel-sant-angelo-1600.webp"
