@@ -1,21 +1,19 @@
-/* One attraction */
-
 .detail h1:focus-visible {
   outline: none;
 }
 
-.detail figure {
+:is(.detail, .home) figure {
   position: relative;
   margin: 0;
 }
 
-.detail figure img {
+:is(.detail, .home) figure img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.detail figcaption {
+:is(.detail, .home) figcaption {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -23,12 +21,12 @@
   background: var(--caption-shade);
 }
 
-.detail figcaption .photo-credit {
+:is(.detail, .home) figcaption .photo-credit {
   color: #fff;
 }
 
 /* The photo reaches the top of the page, behind the navigation. */
-.app-shell:has(.detail-hero) {
+.app-shell:has(.detail-hero, .home-hero) {
   .site-header {
     position: absolute;
     inset: 0 0 auto;

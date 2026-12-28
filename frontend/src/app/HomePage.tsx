@@ -1,147 +1,159 @@
 import { Link } from 'react-router-dom'
+import {
+  formatPlanningDate,
+  romeCalendarDate,
+} from '../features/attractions/bookingGuidance'
+import { BookingStrip } from '../features/attractions/BookingStrip'
+import { formatStay } from '../features/attractions/bookingTimeline'
+import { exampleStay, exampleSteps } from '../features/attractions/exampleStay'
+import { listNames } from '../features/attractions/openingDays'
+import { PhotoCredit } from '../features/attractions/PhotoCredit'
+import {
+  romeAttractionOverview,
+  shortAttractionName,
+} from '../features/attractions/romeAttractionOverviews'
+import { localPhotosForAttraction } from '../features/attractions/romeLocalPhotos'
+import { StaySentenceForm } from '../features/trips/StaySentenceForm'
 import { useDocumentTitle } from '../shared/useDocumentTitle'
 
-const decisionSteps = [
+// When we last read each official page. Keep it in step with
+// RomeOfficialBookingEvidenceRepository.java.
+const officialChecks = [
+  { attractionIds: ['vatican-museums-sistine-chapel'], on: '2026-12-25' },
+  { attractionIds: ['st-peters-basilica'], on: '2026-12-25' },
+  { attractionIds: ['capitoline-museums'], on: '2026-12-25' },
+  { attractionIds: ['baths-of-caracalla'], on: '2026-12-25' },
+  { attractionIds: ['trevi-fountain'], on: '2026-12-25' },
   {
-    number: '01',
-    title: 'Start with the trip',
-    description:
-      'Choose a city and travel date before looking at individual ticket options.',
+    attractionIds: ['colosseum-archaeological-park', 'domus-aurea'],
+    on: '2026-12-22',
   },
-  {
-    number: '02',
-    title: 'Check authorised sources',
-    description:
-      'Keep each provider response tied to its source, retrieval time, and permitted use.',
-  },
-  {
-    number: '03',
-    title: 'Make uncertainty visible',
-    description:
-      'Separate unavailable, stale, and failed responses instead of turning them into a false answer.',
-  },
+  { attractionIds: ['castel-sant-angelo'], on: '2026-12-18' },
+  { attractionIds: ['borghese-gallery'], on: '2026-11-24' },
+  { attractionIds: ['pantheon'], on: '2026-10-29' },
 ]
 
-const evidencePrinciples = [
-  'Every ticket fact keeps its provider and retrieval time.',
-  'A failed request is not treated as a sold-out attraction.',
-  'AI may explain verified facts, but it cannot create them.',
-]
+const [castelPhoto] = localPhotosForAttraction('castel-sant-angelo')
+const [treviPhoto] = localPhotosForAttraction('trevi-fountain')
 
-export function HomePage() {
-  useDocumentTitle('Plan what to book first in Rome')
+export function HomePage({
+  today = romeCalendarDate(new Date()),
+}: {
+  today?: string
+}) {
+  useDocumentTitle('Know what to book first in Rome')
+  const { stayEndDate, stayStartDate } = exampleStay(today)
 
   return (
-    <>
-      <section className="hero page-section" aria-labelledby="page-title">
-        <div className="hero-copy">
-          <h1 id="page-title">Plan the attractions that cannot wait.</h1>
-          <p className="intro">
-            A decision tool for independent travellers who need to know what to
-            book early, what can wait, and what the available evidence actually
-            supports.
+    <div className="home">
+      <header className="home-hero">
+        <figure>
+          <picture>
+            <source
+              media="(max-width: 700px)"
+              srcSet="/images/rome/castel-sant-angelo-1600.webp"
+            />
+            <img
+              alt={castelPhoto.alt}
+              fetchPriority="high"
+              sizes="100vw"
+              src="/images/rome/castel-sant-angelo-1600.webp"
+              srcSet="/images/rome/castel-sant-angelo-1600.webp 1600w, /images/rome/castel-sant-angelo-2560.webp 2560w"
+            />
+          </picture>
+          <figcaption>
+            <PhotoCredit photo={castelPhoto} />
+          </figcaption>
+        </figure>
+        <h1>Know what to book first in Rome</h1>
+      </header>
+
+      <StaySentenceForm
+        initialEndDate={stayEndDate}
+        initialStartDate={stayStartDate}
+        today={today}
+      />
+
+      <section aria-labelledby="example-title" className="home-example">
+        <div className="page-section">
+          <h2 id="example-title">One Rome trip, seven bookings to make</h2>
+          <p className="soft">
+            An example for a stay from {formatStay(stayStartDate, stayEndDate)}.
+            The Vatican Museums come first by a month. The last four fall within
+            two weeks of arrival.
           </p>
-          <div className="hero-actions">
-            <Link className="button" to="/plan">
-              Plan a Rome stay
-            </Link>
-            <Link className="button button-secondary" to="/methodology">
-              See how the data works
-            </Link>
-          </div>
         </div>
-
-        <aside className="preview-card" aria-label="How it works">
-          <div className="preview-card-header">
-            <span className="status-dot" aria-hidden="true" />
-            <span>How it works</span>
-          </div>
-          <ol className="preview-list">
-            <li>
-              <span>Your stay</span>
-              <strong>Rome · up to 31 days</strong>
-            </li>
-            <li>
-              <span>Evidence</span>
-              <strong>Official booking rules, checked by hand</strong>
-            </li>
-            <li>
-              <span>Booking order</span>
-              <strong>What to book first, and by when</strong>
-            </li>
-          </ol>
-          <p className="preview-disclaimer">
-            No live prices or availability. Always confirm on the official site.
-          </p>
-        </aside>
-      </section>
-
-      <section
-        className="page-section decision-section"
-        aria-labelledby="decision-title"
-      >
-        <div className="home-heading">
-          <h2 id="decision-title">
-            One question, supported by visible evidence.
-          </h2>
+        <BookingStrip
+          stayStartDate={stayStartDate}
+          steps={exampleSteps(stayStartDate)}
+        >
           <p>
-            The product is designed around the decision a traveller needs to
-            make, not around a wall of unexplained listings.
+            Each photo is sized by the days until the next booking. The dates
+            are our planning estimates, except the Colosseum, which follows its
+            official sale date.
           </p>
-        </div>
-        <div className="step-grid">
-          {decisionSteps.map((step) => (
-            <article className="step-card" key={step.number}>
-              <span className="step-number">{step.number}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="evidence-band" aria-labelledby="evidence-title">
-        <div className="page-section evidence-layout">
-          <div>
-            <h2 id="evidence-title">Built to keep facts and guesses apart.</h2>
-          </div>
-          <ul className="principle-list">
-            {evidencePrinciples.map((principle) => (
-              <li key={principle}>{principle}</li>
-            ))}
-          </ul>
-        </div>
+        </BookingStrip>
       </section>
 
       <section
-        className="page-section build-section"
-        id="build-status"
-        aria-labelledby="build-title"
+        aria-labelledby="checked-title"
+        className="page-section home-checks"
       >
-        <div className="build-status-card">
-          <div>
-            <h2 id="build-title">The Rome booking planner is ready to use.</h2>
-          </div>
-          <span className="status-badge">Public preview</span>
+        <div>
+          <h2 id="checked-title">Checked against the official page</h2>
+          <p className="soft">
+            Every rule links to the site that runs the attraction, with the date
+            we checked it.
+          </p>
+          <p className="soft">
+            When a site does not say how early to book, we tell you and mark the
+            date as our estimate. We do not show live prices or ticket
+            availability.
+          </p>
+          <p>
+            <Link to="/methodology">Read how we check</Link>
+          </p>
         </div>
-        <div className="build-columns">
-          <div>
-            <h3>Available now</h3>
-            <p>
-              Choose your dates to see ten Rome attractions in booking order,
-              with a target date and official source for each. You can also save
-              your trip and reopen it from its link.
-            </p>
-          </div>
-          <div>
-            <h3>Not available yet</h3>
-            <p>
-              Live prices, real-time availability and third-party booking links.
-              For now, book through the official website of each attraction.
-            </p>
-          </div>
+        <ul>
+          {officialChecks.map(({ attractionIds, on }) => {
+            const { sourceUrl } = romeAttractionOverview(attractionIds[0])!
+            return (
+              <li key={attractionIds[0]}>
+                <h3>
+                  {listNames(
+                    attractionIds.map((id) =>
+                      shortAttractionName(id, romeAttractionOverview(id)!.name),
+                    ),
+                  )}
+                </h3>
+                <span>Checked {formatPlanningDate(on)}</span>
+                <a href={sourceUrl} rel="noreferrer" target="_blank">
+                  {new URL(sourceUrl).hostname.replace('www.', '')}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="keep-title" className="home-keep">
+        <figure>
+          <img alt={treviPhoto.alt} loading="lazy" src={treviPhoto.src} />
+          <figcaption>
+            <PhotoCredit photo={treviPhoto} />
+          </figcaption>
+        </figure>
+        <div>
+          <h2 id="keep-title">
+            Draft your days, save the dates and keep your trip without an
+            account
+          </h2>
+          <p className="soft">Reopen it any time from its own link.</p>
+          <Link className="button" to="/plan">
+            Choose your dates
+          </Link>
         </div>
       </section>
-    </>
+    </div>
   )
 }

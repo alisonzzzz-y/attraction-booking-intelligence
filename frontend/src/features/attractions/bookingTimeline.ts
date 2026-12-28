@@ -1,5 +1,8 @@
-import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import { bookingGuidance, type BookingGuidance } from './bookingGuidance'
+import {
+  bookingGuidance,
+  type BookingGuidance,
+  type BookingRule,
+} from './bookingGuidance'
 import { shortAttractionName } from './romeAttractionOverviews'
 
 const DAY_MS = 86_400_000
@@ -56,13 +59,13 @@ export type BookingStep = {
   // Days until the next booking date, or until arrival for the last step.
   days: number
   isNow: boolean
-  bookings: { guidance: BookingGuidance; priority: RomeBookingPriority }[]
+  bookings: { guidance: BookingGuidance; priority: BookingRule }[]
 }
 
 // Attractions that need a booking, grouped by date. Walk-in attractions and
 // stays that have already started have no booking date.
 export function bookingSteps(
-  priorities: RomeBookingPriority[],
+  priorities: BookingRule[],
   stayStartDate: string,
   now = new Date(),
 ): BookingStep[] {

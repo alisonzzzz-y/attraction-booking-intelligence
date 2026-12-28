@@ -14,7 +14,6 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
 
   const nextYear = new Date().getUTCFullYear() + 1
   await page.goto('/')
-  await page.getByRole('link', { name: 'Plan a Rome stay' }).first().click()
   await page.getByLabel('Arrival date').fill(`${nextYear}-06-20`)
   await page.getByLabel('Departure date').fill(`${nextYear}-06-25`)
   await page.getByRole('button', { name: 'See my booking dates' }).click()

@@ -40,12 +40,19 @@ test('loads the public preview and opens the methodology page', async ({
   ).toBe(true)
   await expect(
     page.getByRole('heading', {
-      name: 'Plan the attractions that cannot wait.',
+      name: 'Know what to book first in Rome',
     }),
   ).toBeVisible()
-  await expect(page.getByText('Public preview')).toBeVisible()
+  // The opening photo must load, because the text on it is white.
+  await expect
+    .poll(() =>
+      page
+        .locator('.home-hero img')
+        .evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(1000)
 
-  await page.getByRole('link', { name: 'How we check' }).click()
+  await page.getByRole('link', { name: 'How we check', exact: true }).click()
 
   await expect(
     page.getByRole('heading', {
@@ -433,7 +440,7 @@ test('keeps the public preview within a mobile viewport', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(navigation).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'See how the data works' }),
+    page.getByRole('link', { name: 'My dates are flexible' }),
   ).toBeVisible()
 
   const hasHorizontalOverflow = await page.evaluate(
@@ -521,7 +528,7 @@ test("keeps the reader's place in the list after opening an attraction", async (
 
 test('names each page and keeps trip links out of search', async ({ page }) => {
   for (const [path, title] of [
-    ['/', 'Plan what to book first in Rome'],
+    ['/', 'Know what to book first in Rome'],
     ['/plan', 'Plan a Rome stay'],
     ['/methodology', 'How we check'],
     ['/terms', 'Terms of Use'],

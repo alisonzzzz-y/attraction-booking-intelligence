@@ -17,9 +17,9 @@ The Rome MVP stores a cover image and a second gallery image for each supported 
 | Domus Aurea | domus-aurea.jpg | Rabax63 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:EingangDomusAurea.jpg |
 | Trevi Fountain | trevi-fountain.jpg | Wilfredor | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Fontaine_Trevi_-_Rome.jpg |
 
-All local images were resized to at most 1280 pixels on the longer side and recompressed on 27 December 2026. No other change was made.
+All local images were resized to at most 1280 pixels on the longer side and recompressed on 27 December 2026. On the same day, the white border and printed caption were cropped from `st-peters-basilica-detail.jpg`. The home page also uses the Castel Sant Angelo photo above as `castel-sant-angelo-1600.webp` and `castel-sant-angelo-2560.webp`, resized from the same source. No other change was made.
 
-2026-12-27 已将所有本地图片的长边缩小到最多 1280 像素并重新压缩，没有其他修改。
+2026-12-27 已将所有本地图片的长边缩小到最多 1280 像素并重新压缩，并裁掉 `st-peters-basilica-detail.jpg` 的白边和印刷说明。首页另外使用上表中圣天使堡照片的两个较大版本：`castel-sant-angelo-1600.webp` 和 `castel-sant-angelo-2560.webp`，来自同一来源。没有其他修改。
 
 ## Additional gallery images
 

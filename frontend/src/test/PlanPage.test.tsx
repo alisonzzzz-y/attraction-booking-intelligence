@@ -76,6 +76,18 @@ describe('PlanPage', () => {
     )
   })
 
+  it('opens with flexible dates from the home page link', () => {
+    render(
+      <MemoryRouter initialEntries={['/plan?dateMode=flexible']}>
+        <PlanPage today="2026-09-16" />
+      </MemoryRouter>,
+    )
+    expect(
+      screen.getByRole('radio', { name: 'My dates are flexible' }),
+    ).toBeChecked()
+    expect(screen.getByLabelText('Travel month')).toHaveValue('2026-09')
+  })
+
   it('starts from the current dates and keeps the saved trip when they change', async () => {
     const user = userEvent.setup()
     render(

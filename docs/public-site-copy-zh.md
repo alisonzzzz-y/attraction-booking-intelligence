@@ -1,6 +1,6 @@
 # 公开网站英文文案中文对照
 
-最后更新：2026-12-27
+最后更新：2026-12-28
 
 本文件用于审阅公开网站的英文文案。网站首版保持英文界面，中文不会同时显示在页面上。
 
@@ -21,51 +21,37 @@
 
 ### 首屏
 
-- `Plan the attractions that cannot wait.`：先规划那些不能等到最后才决定的景点。
-- `A decision tool for independent travellers who need to know what to book early, what can wait, and what the available evidence actually supports.`：这是一个面向自由行旅客的决策工具，帮助用户判断哪些景点需要提前预订，哪些可以稍后决定，以及现有证据究竟能够支持什么结论。
-- `See how the data works`：查看数据如何工作
-- `Plan a Rome stay`：规划罗马行程
+- `Know what to book first in Rome`：知道在罗马先订什么
+- `I arrive on 20 June 2027 and leave on 25 June 2027`：我在 2027 年 6 月 20 日到达，6 月 25 日离开（日期可以点开修改；没有日期时显示 `a date`，即某一天）
+- `We cover ten attractions. Three need no booking.`：我们收录十个景点，其中三个不需要预订。
+- `My dates are flexible`：我的日期还不确定
+- `See my booking dates`：查看我的预订日期
 
-### 使用流程
+### 示例行程
 
-- `How it works`：使用流程
-- `Your stay`：停留日期
-- `Rome · up to 31 days`：罗马 · 最长 31 天
-- `Evidence`：证据
-- `Official booking rules, checked by hand`：人工核对的官方预约规则
-- `Booking order`：预订顺序
-- `What to book first, and by when`：先订什么，以及何时预订
-- `No live prices or availability. Always confirm on the official site.`：不提供实时价格或余票，请始终以官网为准。
+- `One Rome trip, seven bookings to make`：一次罗马之行，要订七项
+- `An example for a stay from 20 to 25 June 2027. The Vatican Museums come first by a month. The last four fall within two weeks of arrival.`：以 2027 年 6 月 20 日至 25 日的停留为例。梵蒂冈博物馆比其他景点早一个月，最后四项都在到达前两周内。
+- `Each photo is sized by the days until the next booking. The dates are our planning estimates, except the Colosseum, which follows its official sale date.`：每张照片的大小代表距离下一次预订的天数。日期是我们的规划估算，只有斗兽场采用官方开售日期。
 
-### 决策步骤
+### 官方核对
 
-- `One question, supported by visible evidence.`：围绕一个明确问题，用可见证据支持答案。
-- `The product is designed around the decision a traveller needs to make, not around a wall of unexplained listings.`：产品围绕旅客真正需要做出的决定来设计，而不是堆积大量缺乏解释的产品列表。
-- `Start with the trip`：先从行程出发
-- `Choose a city and travel date before looking at individual ticket options.`：先选择城市和旅行日期，再查看具体票务选项。
-- `Check authorised sources`：查询经过授权的数据源
-- `Keep each provider response tied to its source, retrieval time, and permitted use.`：每条 Provider 响应都保留来源、获取时间和允许使用的范围。
-- `Make uncertainty visible`：让不确定性清楚可见
-- `Separate unavailable, stale, and failed responses instead of turning them into a false answer.`：区分不可用、过期和请求失败，不把它们转换成错误的确定答案。
+- `Checked against the official page`：对照官方页面核对
+- `Every rule links to the site that runs the attraction, with the date we checked it.`：每条规则都链接到景点运营方的网站，并注明我们核对的日期。
+- `When a site does not say how early to book, we tell you and mark the date as our estimate. We do not show live prices or ticket availability.`：如果官网没有说明要提前多久预订，我们会告诉你，并把日期标为我们的估算。我们不展示实时价格或余票。
+- `Read how we check`：了解我们如何核对
+- `Checked 25 Dec 2026`：核对于 2026 年 12 月 25 日
 
-### 数据与当前状态
+### 保存行程
 
-- `Built to keep facts and guesses apart.`：从设计上把事实和猜测分开。
-- `Every ticket fact keeps its provider and retrieval time.`：每条票务事实都保留 Provider 和获取时间。
-- `A failed request is not treated as a sold-out attraction.`：请求失败不会被当作景点售罄。
-- `AI may explain verified facts, but it cannot create them.`：AI 可以解释已经确认的事实，但不能创造事实。
-- `The Rome booking planner is ready to use.`：罗马预订规划工具已经可以使用。
-- `Public preview`：公开预览版
-- `Available now`：当前可用
-- `Choose your dates to see ten Rome attractions in booking order, with a target date and official source for each. You can also save your trip and reopen it from its link.`：选择日期后，可以按预订顺序查看 10 个罗马景点，每个景点都有订票目标日期和官方来源。你也可以保存行程，之后通过链接重新打开。
-- `Not available yet`：暂不提供
-- `Live prices, real-time availability and third-party booking links. For now, book through the official website of each attraction.`：实时价格、实时余票和第三方购票链接。目前请通过各景点官网预订。
+- `Draft your days, save the dates and keep your trip without an account`：安排每天的行程，记下日期，不用注册就能保存行程
+- `Reopen it any time from its own link.`：随时通过行程链接重新打开。
+- `Choose your dates`：选择日期
 
 ## 浏览器标题
 
 每页标题后都有 `| Attraction Booking Intelligence`。
 
-- `Plan what to book first in Rome`：规划在罗马先订什么（首页）
+- `Know what to book first in Rome`：知道在罗马先订什么（首页）
 - `Plan a Rome stay`：规划罗马行程
 - `Rome booking plan`：罗马预约计划（结果页）
 - `Pantheon`：景点名称（景点详情页）

@@ -83,3 +83,29 @@ export function selectedAttractionIds(state: unknown): string[] | undefined {
     ? ids
     : undefined
 }
+
+const MAX_STAY_DAYS = 31
+
+// What is wrong with the dates in the form, or an empty string.
+export function exactStayError(
+  stayStartDate: string,
+  stayEndDate: string,
+  today: string,
+) {
+  if (!stayStartDate || !stayEndDate) {
+    return 'Choose both your arrival and departure dates.'
+  }
+  if (stayEndDate < stayStartDate) {
+    return 'Departure must be on or after arrival.'
+  }
+  if (stayStartDate < today) return 'Choose an arrival date today or later.'
+  const inclusiveDays =
+    Math.round(
+      (Date.parse(`${stayEndDate}T00:00:00Z`) -
+        Date.parse(`${stayStartDate}T00:00:00Z`)) /
+        86_400_000,
+    ) + 1
+  return inclusiveDays > MAX_STAY_DAYS
+    ? `Choose a Rome stay of ${MAX_STAY_DAYS} days or fewer.`
+    : ''
+}

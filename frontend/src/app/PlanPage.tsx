@@ -4,12 +4,12 @@ import { useDocumentTitle } from '../shared/useDocumentTitle'
 import { romeCalendarDate } from '../features/attractions/bookingGuidance'
 import {
   addTripToQuery,
+  exactStayError,
   parseTripQuery,
   selectedAttractionIds,
   type TripDateMode,
 } from '../features/trips/tripDates'
 
-const MAX_STAY_DAYS = 31
 const FLEXIBLE_MONTH_COUNT = 8
 const FLEXIBLE_TRIP_LENGTHS = [3, 5, 7, 10] as const
 const FLEXIBLE_LENGTH_OPTIONS = [0, 1, 2] as const
@@ -67,7 +67,8 @@ export function PlanPage({
     currentPlan?.dateMode === 'exact' ? currentPlan : undefined
 
   const [dateMode, setDateMode] = useState<TripDateMode>(
-    currentPlan?.dateMode ?? 'exact',
+    currentPlan?.dateMode ??
+      (searchParams.get('dateMode') === 'flexible' ? 'flexible' : 'exact'),
   )
   const [stayStartDate, setStayStartDate] = useState(
     currentExactPlan?.stayStartDate ?? '',
@@ -133,27 +134,9 @@ export function PlanPage({
       return
     }
 
-    if (!stayStartDate || !stayEndDate) {
-      setError('Choose both your arrival and departure dates.')
-      return
-    }
-    if (stayEndDate < stayStartDate) {
-      setError('Departure must be on or after arrival.')
-      return
-    }
-    if (stayStartDate < today) {
-      setError('Choose an arrival date today or later.')
-      return
-    }
-
-    const inclusiveDays =
-      Math.round(
-        (Date.parse(`${stayEndDate}T00:00:00Z`) -
-          Date.parse(`${stayStartDate}T00:00:00Z`)) /
-          86_400_000,
-      ) + 1
-    if (inclusiveDays > MAX_STAY_DAYS) {
-      setError('Choose a Rome stay of 31 days or fewer.')
+    const problem = exactStayError(stayStartDate, stayEndDate, today)
+    if (problem) {
+      setError(problem)
       return
     }
 

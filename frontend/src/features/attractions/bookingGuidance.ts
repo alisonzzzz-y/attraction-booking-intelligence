@@ -143,8 +143,14 @@ function releaseFor(
   return undefined
 }
 
+// The parts of a priority that decide its date.
+export type BookingRule = Pick<
+  RomeBookingPriority,
+  'attractionId' | 'attractionName' | 'planningLeadDays' | 'priority'
+> & { officialEvidence?: RomeBookingPriority['officialEvidence'] }
+
 export function bookingGuidance(
-  priority: RomeBookingPriority,
+  priority: BookingRule,
   stayStartDate: string,
   now = new Date(),
 ): BookingGuidance {
@@ -156,7 +162,7 @@ export function bookingGuidance(
   }
 
   if (priority.priority === 'CAN_WAIT') {
-    switch (priority.officialEvidence.policy) {
+    switch (priority.officialEvidence?.policy) {
       case 'FREE_GENERAL_ENTRY':
         return {
           why: 'Ordinary entry is free. Choose the optional paid reservation only if you want a guaranteed time and the included audio guide.',
