@@ -52,7 +52,7 @@
   inset: 0 0 auto;
   z-index: 1;
   height: 170px;
-  background: linear-gradient(#ffffffd9, #ffffff99 45%, #fff0);
+  background: linear-gradient(#f7f5efd9, #f7f5ef99 45%, #f7f5ef00);
   content: '';
 }
 
@@ -243,7 +243,7 @@
 .detail-notes .google-maps-attribution {
   padding: 2px 6px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--paper);
 }
 
 /* What the ticket covers */
@@ -442,7 +442,7 @@
     flex-direction: row-reverse;
     gap: 18px;
     border-top: 1px solid var(--line);
-    background: #fff;
+    background: var(--paper);
   }
 
   .detail-actions .button {
