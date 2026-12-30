@@ -15,9 +15,10 @@
 
 :is(.detail, .home) figcaption {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  padding: 4px 12px;
+  right: 14px;
+  bottom: 14px;
+  padding: 4px 13px;
+  border-radius: var(--pill);
   background: var(--caption-shade);
 }
 
@@ -29,7 +30,7 @@
 .app-shell:has(.detail-hero, .home-hero) {
   .site-header {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 8px 0 auto;
   }
 
   main {
@@ -45,6 +46,12 @@
   min-height: 820px;
   display: grid;
   grid-template-columns: 47fr 53fr;
+}
+
+.detail-hero figure {
+  margin: var(--inset) var(--inset) 0 0;
+  overflow: hidden;
+  border-radius: var(--radius-area);
 }
 
 .detail-hero figure::before {
@@ -69,7 +76,7 @@
 }
 
 .detail-intro h1 {
-  margin-top: 34px;
+  margin-top: 28px;
 }
 
 .detail-intro > p {
@@ -84,7 +91,7 @@
 }
 
 .detail-date > div:first-child .display {
-  font-size: 54px;
+  font-size: 44px;
 }
 
 .detail-date [role] {
@@ -101,7 +108,13 @@
   margin-top: 26px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 10px;
+}
+
+.detail-actions .save-button {
+  min-height: 54px;
+  padding-inline: 20px 24px;
+  font-size: 17px;
 }
 
 .detail-save-note:not(:empty) {
@@ -127,17 +140,26 @@
   font-size: 18px;
 }
 
+/* One card for each day */
 .day-numerals {
-  margin: 56px 0 0;
+  margin: 40px 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(var(--days), minmax(0, 230px));
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
   list-style: none;
 }
 
 .day-numerals li {
-  padding-bottom: 22px;
+  padding: 22px 22px 18px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-edge);
+}
+
+.day-numerals .day-is-closed {
+  background: var(--chip);
+  box-shadow: none;
 }
 
 .day-numerals span {
@@ -146,20 +168,24 @@
 }
 
 .day-numerals .display {
-  margin: 0 0 14px -6px;
-  font-size: clamp(66px, 10.4vw, 150px);
-  font-weight: 400;
-  line-height: 0.9;
+  margin-bottom: 16px;
+  font-size: clamp(48px, 5.6vw, 84px);
+  font-weight: 700;
+  line-height: 0.95;
   letter-spacing: -0.04em;
 }
 
 .day-numerals-long {
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.day-numerals-long li {
+  padding: 14px 14px 12px;
 }
 
 .day-numerals-long .display {
-  margin: 0 0 6px -2px;
-  font-size: 58px;
+  margin-bottom: 6px;
+  font-size: 34px;
 }
 
 .day-numerals-long span {
@@ -182,10 +208,12 @@
 /* Why this date */
 
 .detail-why {
-  padding: 104px var(--margin);
+  margin-inline: var(--inset);
+  padding: 88px var(--area-space);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 90px;
+  gap: 70px;
+  border-radius: var(--radius-area);
   color: var(--on-sky);
   background: var(--sky);
 }
@@ -201,12 +229,13 @@
 }
 
 .detail-notes details {
-  padding: 21px 0;
-  border-top: 1px solid var(--on-sky-line);
+  padding: 20px 24px;
+  border-radius: var(--radius-card);
+  background: var(--card);
 }
 
-.detail-notes details:last-child {
-  border-bottom: 1px solid var(--on-sky-line);
+.detail-notes details + details {
+  margin-top: 10px;
 }
 
 .detail-notes summary {
@@ -214,7 +243,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  font: 400 25px/1.2 var(--display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   list-style: none;
   cursor: pointer;
 }
@@ -246,14 +278,15 @@
 }
 
 .detail-notes .google-maps-attribution {
-  padding: 2px 6px;
-  border-radius: 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--paper);
 }
 
 /* What the ticket covers */
 
 .detail-ticket {
+  margin: var(--inset) var(--inset) 0;
   display: grid;
   grid-template-columns: 58fr 42fr;
   align-items: center;
@@ -265,10 +298,12 @@
 
 .detail-ticket figure {
   height: 620px;
+  overflow: hidden;
+  border-radius: var(--radius-area);
 }
 
 .detail-ticket > div {
-  padding: 48px var(--margin) 48px 80px;
+  padding: 48px calc(var(--margin) - var(--inset)) 48px 64px;
 }
 
 .detail-ticket div p {
@@ -283,10 +318,12 @@
 }
 
 .detail-ticket li {
-  padding: 18px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--line);
-  color: var(--ink);
-  font: 400 28px/1.25 var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .detail-ticket li:last-child {
@@ -296,44 +333,54 @@
 /* What is near */
 
 .detail-near {
+  margin: var(--inset) var(--inset) 0;
   display: grid;
   grid-template-columns: 42fr 58fr;
 }
 
 .detail-near > div:first-child {
-  padding: 90px 60px 60px var(--margin);
+  padding: 72px 48px 48px calc(var(--margin) - var(--inset));
 }
 
 .detail-near .map-frame {
   height: auto;
   min-height: 620px;
+  border-radius: var(--radius-area);
 }
 
 .detail-near ul {
-  margin: 32px 0 20px;
+  margin: 28px 0 24px;
   padding: 0;
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
   list-style: none;
 }
 
+/* The link covers its card. */
 .detail-near li {
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
+  position: relative;
+  padding: 18px 22px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-edge);
+  transition: background-color 160ms ease;
 }
 
-.detail-near h3 {
-  font-size: 29px;
+.detail-near li:hover {
+  background: var(--pale);
+}
+
+.detail-near h3 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
 }
 
 .detail-near h3 a {
   color: inherit;
-  font-weight: 400;
+  font-weight: inherit;
   text-decoration: none;
-}
-
-.detail-near h3 a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
 }
 
 .detail-near li p {
@@ -369,7 +416,7 @@
   }
 
   .detail-date > div:first-child .display {
-    font-size: 40px;
+    font-size: 36px;
   }
 
   .detail-why,
@@ -399,6 +446,7 @@
 
   .detail-hero figure {
     height: 280px;
+    margin: 0 var(--inset);
   }
 
   .detail-hero figure::before {
@@ -424,7 +472,7 @@
   }
 
   .detail-date > div:first-child .display {
-    font-size: 38px;
+    font-size: 32px;
   }
 
   .detail-date > div:first-child .soft {
@@ -438,9 +486,10 @@
     margin: 0;
     padding: 10px var(--margin) 14px;
     flex-direction: row-reverse;
-    gap: 18px;
-    border-top: 1px solid var(--line);
-    background: var(--paper);
+    gap: 10px;
+    border-radius: var(--radius-area) var(--radius-area) 0 0;
+    background: var(--card);
+    box-shadow: 0 -6px 24px #1d20251a;
   }
 
   .detail-actions .button {
@@ -462,18 +511,17 @@
   }
 
   .day-numerals:not(.day-numerals-long) {
-    margin-top: 30px;
-    padding-bottom: 20px;
+    margin-top: 24px;
     grid-template-columns: repeat(3, 1fr);
-    gap: 22px 0;
+    gap: 10px;
 
     li {
-      padding: 0;
+      padding: 16px 14px 13px;
     }
 
     .display {
-      margin: 0 0 6px -3px;
-      font-size: clamp(68px, 21vw, 82px);
+      margin-bottom: 8px;
+      font-size: 46px;
     }
 
     span:not(.display) {
@@ -483,17 +531,22 @@
 
   .day-numerals-long {
     margin-top: 26px;
-    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+  }
+
+  .day-numerals-long li {
+    padding: 11px 11px 9px;
   }
 
   .day-numerals-long .display {
-    font-size: 44px;
+    font-size: 27px;
   }
 
   .detail-why {
-    padding-block: 60px;
+    padding-block: 40px 20px;
     grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
+    gap: 26px;
   }
 
   .detail-why > div:first-child > p {
@@ -501,8 +554,17 @@
     font-size: 16px;
   }
 
+  /* The cards use the width of the blue area. */
+  .detail-notes {
+    margin-inline: calc(10px - var(--area-space));
+  }
+
+  .detail-notes details {
+    padding: 17px 18px;
+  }
+
   .detail-notes summary {
-    font-size: 21px;
+    font-size: 17px;
   }
 
   .detail-ticket,
@@ -515,12 +577,12 @@
   }
 
   .detail-ticket > div {
-    padding: 36px var(--margin) 60px;
+    padding: 28px calc(var(--margin) - var(--inset)) 44px;
   }
 
   .detail-ticket li {
-    padding: 14px 0;
-    font-size: 23px;
+    padding: 13px 0;
+    font-size: 18px;
   }
 
   .detail-ticket ul {
@@ -528,15 +590,11 @@
   }
 
   .detail-near > div:first-child {
-    padding: 0 var(--margin) 32px;
+    padding: 0 calc(var(--margin) - var(--inset)) 28px;
   }
 
   .detail-near .map-frame {
     min-height: 320px;
-  }
-
-  .detail-near h3 {
-    font-size: 24px;
   }
 
   .detail-near ul {
@@ -544,7 +602,7 @@
   }
 
   .detail-near li {
-    padding: 14px 0;
+    padding: 15px 18px;
   }
 
   .detail-next {

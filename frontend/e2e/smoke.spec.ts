@@ -28,11 +28,15 @@ test('loads the public preview and opens the methodology page', async ({
   ).toContainText('Attraction Booking Intelligence')
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
     'font-family',
-    /Marcellus/,
+    /Figtree/,
   )
   // The font file can arrive after the heading is shown.
   await expect
-    .poll(() => page.evaluate(() => document.fonts.check('16px Marcellus')))
+    .poll(() =>
+      page.evaluate(() =>
+        document.fonts.check('16px "Figtree Variable"', 'Rome'),
+      ),
+    )
     .toBe(true)
   await expect(
     page.getByRole('heading', {
