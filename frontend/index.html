@@ -4,6 +4,52 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // A release removes the files of the version before it, so a page that
+      // arrives at that moment can miss its styles or its code. It reloads when
+      // the server sends a page without the missing file, and not again until a
+      // page has loaded in full.
+      ;(() => {
+        let missingPath
+
+        const pageIsNew = async () => {
+          try {
+            const response = await fetch(location.href, { cache: 'no-store' })
+            return response.ok && !(await response.text()).includes(missingPath)
+          } catch {
+            return false
+          }
+        }
+
+        const reloadWhenReady = async () => {
+          // For a few seconds the server can send either version, so wait for
+          // the new one twice in a row.
+          let newPages = 0
+          for (let attempt = 0; attempt < 20 && newPages < 2; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1000))
+            newPages = (await pageIsNew()) ? newPages + 1 : 0
+          }
+          if (newPages < 2) return
+          history.replaceState({ ...history.state, reloaded: true }, '')
+          location.reload()
+        }
+
+        const onError = ({ target }) => {
+          if (missingPath || !target.matches?.('link, script')) return
+          const { pathname } = new URL(target.href || target.src)
+          if (!pathname.startsWith('/assets/')) return
+          missingPath = pathname
+          if (!history.state?.reloaded) reloadWhenReady()
+        }
+
+        addEventListener('error', onError, true)
+        addEventListener('load', () => {
+          removeEventListener('error', onError, true)
+          if (missingPath || !history.state?.reloaded) return
+          history.replaceState({ ...history.state, reloaded: undefined }, '')
+        })
+      })()
+    </script>
     <meta
       name="description"
       content="See which Rome attractions to book first, and by when. Booking dates come from official rules that we check by hand."

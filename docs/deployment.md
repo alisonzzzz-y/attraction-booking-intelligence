@@ -1,6 +1,6 @@
 # 前端部署记录
 
-最后更新：2026-12-25
+最后更新：2026-12-30
 
 ## 当前部署
 
@@ -22,7 +22,17 @@ Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并�
 | Install Command | `npm install`（Vercel 自动识别） |
 | Environment Variables | `VITE_API_BASE_URL`。地图使用 OpenFreeMap，不需要 key；不得配置服务端 secret |
 
-`frontend/vercel.json` 将所有路径重写到 `index.html`，因此 React Router 的深层路由可以由静态托管服务处理。
+`frontend/vercel.json` 将 `/assets/` 以外的路径重写到 `index.html`，因此 React Router 的深层路由可以由静态托管服务处理。`/assets/` 下不存在的文件返回 404，浏览器才能发现文件缺失。
+
+## 发布时的自动刷新
+
+每次发布都会删除上一个版本的文件。切换期间的几秒内，Vercel 可能返回旧页面，但旧页面需要的样式或代码已经不存在。`frontend/index.html` 中的一小段脚本会处理这种情况：
+
+- 样式或代码加载失败后，每秒检查一次服务器上的页面，最多 20 次。连续两次都是新版本时，自动刷新。
+- 刷新后仍然失败就不再刷新，避免反复刷新。页面完整加载一次后，这个限制才会解除。
+- 没有新版本时不刷新，例如只是网络中断。
+- 刷新标记只保存在当前标签页的历史记录状态中，不使用 cookie 或浏览器存储。
+- 地图程序在页面加载完成后才下载，不在此范围内。它加载失败时，地图位置会提示手动刷新。
 
 ## 验证状态
 

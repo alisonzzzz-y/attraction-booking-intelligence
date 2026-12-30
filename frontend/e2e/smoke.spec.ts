@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { stubMap } from './stubMap'
 
 test.beforeEach(async ({ page }) => {
@@ -678,4 +678,65 @@ test('serves the crawler files instead of the app', async ({ request }) => {
   expect(robots).toContain('/sitemap.xml')
   const sitemap = await (await request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('<urlset')
+})
+
+test.describe('during a release', () => {
+  // Sends the page of the version before, whose styles no longer exist: for the
+  // first visits, and for the first times that the page asks for a new one.
+  async function serveOldPage(
+    page: Page,
+    old: { checks: number; visits: number },
+  ) {
+    const seen = { checks: 0, visits: 0 }
+    await page.route('**/assets/index-old.css', (route) =>
+      route.fulfill({ status: 404 }),
+    )
+    await page.route('**/plan', async (route) => {
+      const kind =
+        route.request().resourceType() === 'document' ? 'visits' : 'checks'
+      seen[kind] += 1
+      const response = await route.fetch()
+      const html = await response.text()
+      await route.fulfill({
+        response,
+        body:
+          seen[kind] > old[kind]
+            ? html
+            : html.replace(
+                '</head>',
+                '<link rel="stylesheet" href="/assets/index-old.css"></head>',
+              ),
+      })
+    })
+    await page.goto('/plan')
+    return seen
+  }
+
+  // A page may still be asking for a new version when its test ends.
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
+  test('a page without its styles reloads by itself', async ({ page }) => {
+    const seen = await serveOldPage(page, { checks: 1, visits: 1 })
+    await expect.poll(() => seen.visits, { timeout: 10_000 }).toBe(2)
+    expect(seen.checks).toBe(3)
+    await expect(page.getByLabel('Arrival date')).toBeVisible()
+    await expect(
+      page.locator('link[href="/assets/index-old.css"]'),
+    ).toHaveCount(0)
+  })
+
+  test('a page that is still broken does not reload again', async ({
+    page,
+  }) => {
+    const seen = await serveOldPage(page, { checks: 0, visits: Infinity })
+    await expect.poll(() => seen.visits, { timeout: 10_000 }).toBe(2)
+    await page.waitForTimeout(3_500)
+    expect(seen).toEqual({ checks: 2, visits: 2 })
+  })
+
+  test('a page waits while the server has nothing new', async ({ page }) => {
+    const seen = await serveOldPage(page, { checks: Infinity, visits: 1 })
+    await expect.poll(() => seen.checks, { timeout: 10_000 }).toBe(3)
+    expect(seen.visits).toBe(1)
+  })
 })
