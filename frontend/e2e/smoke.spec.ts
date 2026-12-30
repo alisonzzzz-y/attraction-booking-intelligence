@@ -102,7 +102,7 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
   await page.getByRole('button', { name: 'See my booking dates' }).click()
 
   await expect(
-    page.getByRole('heading', { name: 'Ten Rome attractions' }),
+    page.getByRole('heading', { name: 'What each one needs' }),
   ).toBeVisible()
   await expect(page).toHaveURL(
     /\/results\?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12$/,
@@ -594,7 +594,17 @@ test('lists every attraction while the booking order is still loading', async ({
   )
 
   await expect(page.locator('.ledger-row')).toHaveCount(10)
-  await expect(page.getByText('Loading your booking order...')).toBeVisible()
+  await expect(page.getByText('Loading the official details...')).toBeVisible()
+  // Our own dates do not wait for the backend.
+  await expect(page.locator('.ledger-date .display')).toHaveText([
+    '21 April',
+    '21 May',
+    '21 May',
+    '6 June',
+    '13 June',
+    '13 June',
+    '17 June',
+  ])
   await expect(page.getByText(/The server may be waking up/)).toBeVisible({
     timeout: 8_000,
   })

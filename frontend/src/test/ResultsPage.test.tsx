@@ -435,6 +435,17 @@ function attractionNames() {
     .map((heading) => heading.textContent)
 }
 
+// Only the backend says which attractions need no booking.
+function officialDetails() {
+  return screen.findByRole('heading', { name: /you can walk into$/ })
+}
+
+function ledgerDates() {
+  return [...document.querySelectorAll('.ledger-date .display')].map(
+    (date) => date.textContent,
+  )
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -1036,26 +1047,50 @@ describe('ResultsPage', () => {
     // No waiting here: the list must be part of the first render.
     const namesBefore = attractionNames()
     expect(namesBefore).toHaveLength(10)
-    expect(screen.getByText('Ten Rome attractions')).toBeInTheDocument()
     expect(
-      screen.getByText('Loading your booking order...'),
+      screen.getByText('Loading the official details...'),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('Checking...')).toHaveLength(10)
-    expect(screen.queryByText('No date yet')).not.toBeInTheDocument()
+    // Our own dates do not wait for the backend.
+    const datesBefore = ledgerDates()
+    expect(datesBefore).toEqual([
+      'Book now',
+      '11 August',
+      '11 August',
+      '27 August',
+      '3 September',
+      '3 September',
+      '7 September',
+    ])
+    expect(document.body).not.toHaveTextContent(/checking|no date yet/i)
 
     await user.click(screen.getByRole('button', { name: 'Save Pantheon' }))
     expect(screen.getByRole('button', { name: 'Save trip' })).toBeDisabled()
 
     deliverPriorities()
-    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Loading the official details...'),
+      ).not.toBeInTheDocument(),
+    )
     expect(attractionNames()).toEqual(namesBefore)
-    expect(
-      screen.queryByText('Loading your booking order...'),
-    ).not.toBeInTheDocument()
+    expect(ledgerDates()).toEqual(datesBefore)
     expect(
       screen.getByRole('button', { name: 'Remove Pantheon' }),
     ).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled()
+  })
+
+  it('leaves out the date column when the stay has started', async () => {
+    renderResults(
+      '/results?city=rome&stayStartDate=2026-07-30&stayEndDate=2026-08-05',
+    )
+    expect(
+      await screen.findByText('The first day of this stay has passed.'),
+    ).toBeInTheDocument()
+    expect(document.querySelector('.ledger-date')).toBeNull()
+    expect(document.querySelector('.ledger')).not.toHaveTextContent(
+      /no date yet/i,
+    )
   })
 
   it('recovers the booking order by itself after a temporary 503', async () => {
@@ -1072,9 +1107,7 @@ describe('ResultsPage', () => {
     )
 
     renderResults()
-    expect(
-      await screen.findByText('What each one needs', {}, { timeout: 3_000 }),
-    ).toBeInTheDocument()
+    await officialDetails()
     expect(requests).toBe(2)
   })
 
@@ -1095,7 +1128,7 @@ describe('ResultsPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Pantheon' }),
     ).toBeInTheDocument()
-    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
+    await officialDetails()
   })
 
   it('turns low-urgency official rules into practical same-day guidance', async () => {
@@ -1108,7 +1141,7 @@ describe('ResultsPage', () => {
 
     renderResults()
 
-    await screen.findByText('What each one needs')
+    await officialDetails()
     const stPetersCard = (
       await screen.findByRole('heading', {
         name: "St. Peter's Basilica",
@@ -1227,15 +1260,26 @@ describe('ResultsPage', () => {
     renderResults()
 
     expect(
-      await screen.findByText('The booking dates are temporarily unavailable.'),
+      await screen.findByText(
+        'The official details are temporarily unavailable.',
+      ),
     ).toBeInTheDocument()
-    const detail = await openDetails(user, 'Pantheon')
+    let detail = await openDetails(user, 'Pantheon')
+    expect(within(detail).getByRole('alert')).toHaveTextContent(
+      'The official details are temporarily unavailable.',
+    )
+    // Our own date does not depend on the request.
+    expect(within(detail).getByText('Why 3 September')).toBeInTheDocument()
+
+    await user.click(
+      within(detail).getByRole('link', { name: 'Back to all ten' }),
+    )
+    detail = await openDetails(user, 'Trevi Fountain')
     expect(
       within(detail).getByText(
         /We do not work out how urgent a booking is from third-party ticket data/,
       ),
     ).toBeInTheDocument()
-    expect(within(detail).getByText('No date yet')).toBeInTheDocument()
   })
 
   it('keeps the verified Rome catalogue and map area when every API fails', async () => {
@@ -1250,17 +1294,17 @@ describe('ResultsPage', () => {
     await act(() => vi.advanceTimersByTimeAsync(6_000))
     expect(screen.getByText(/The server may be waking up/)).toBeInTheDocument()
     expect(
-      screen.queryByText('The booking dates are temporarily unavailable.'),
+      screen.queryByText('The official details are temporarily unavailable.'),
     ).not.toBeInTheDocument()
 
     await act(() => vi.advanceTimersByTimeAsync(120_000))
     expect(
-      screen.getByText('The booking dates are temporarily unavailable.'),
+      screen.getByText('The official details are temporarily unavailable.'),
     ).toBeInTheDocument()
     expect(
       screen.queryByText(/The server may be waking up/),
     ).not.toBeInTheDocument()
-    expect(screen.getAllByText('No date yet')).toHaveLength(10)
+    expect(ledgerDates()).toHaveLength(7)
     expect(
       screen.getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()
@@ -1315,7 +1359,8 @@ describe('ResultsPage', () => {
     expect(
       within(detail).getByText('A preserved ancient Roman monument.'),
     ).toBeVisible()
-    expect(within(detail).getByText('Checking the date...')).toBeVisible()
+    expect(within(detail).getByText('Why 3 September')).toBeVisible()
+    expect(detail).not.toHaveTextContent(/checking the date/i)
     expect(within(detail).getAllByRole('img')).toHaveLength(2)
     expect(
       within(detail).getByRole('link', { name: 'Open official site' }),
@@ -1398,7 +1443,7 @@ describe('ResultsPage', () => {
     )
 
     renderResults()
-    await screen.findByText('What each one needs')
+    await officialDetails()
     const detail = await openDetails(user, 'Pantheon')
     const openingDays = within(detail).getByRole('region', {
       name: 'Closed on Friday',

@@ -7,6 +7,7 @@ import {
   needsRecheck,
 } from './bookingGuidance'
 import { formatDayMonth } from './bookingTimeline'
+import { planningRule } from './planningRules'
 import type { MapPlace } from './romeMapReferences'
 import {
   availabilityCopy,
@@ -18,20 +19,21 @@ import {
 // The reason for the booking date, with sources and small print folded below.
 export function AttractionNotes({
   attraction,
+  attractionId,
   places,
   priority,
   priorityIsPending,
   stayStartDate,
 }: {
   attraction?: RomeAttraction
+  attractionId: string
   places: MapPlace[]
   priority?: RomeBookingPriority
   priorityIsPending: boolean
   stayStartDate: string
 }) {
-  const guidance = priority
-    ? bookingGuidance(priority, stayStartDate)
-    : undefined
+  const rule = priority ?? planningRule(attractionId)
+  const guidance = rule ? bookingGuidance(rule, stayStartDate) : undefined
   const evidence = priority?.officialEvidence
   const isLate =
     guidance?.targetDate && guidance.originalTargetDate! < guidance.targetDate
@@ -54,8 +56,8 @@ export function AttractionNotes({
         <p>
           {guidance?.why ??
             (priorityIsPending
-              ? 'We are still loading the official booking rule. The date appears here when it arrives.'
-              : 'The booking dates are temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.')}
+              ? 'We are still loading the official booking rule.'
+              : 'The official booking rule is temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.')}
         </p>
         {evidence && needsRecheck(evidence.checkedOn) ? (
           <p role="note">

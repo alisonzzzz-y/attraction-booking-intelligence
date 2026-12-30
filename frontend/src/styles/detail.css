@@ -87,6 +87,11 @@
   font-size: 54px;
 }
 
+.detail-date [role] {
+  margin-top: 10px;
+  color: var(--soft);
+}
+
 .detail-date > div:first-child .soft {
   max-width: 26em;
   margin-top: 8px;
@@ -280,7 +285,7 @@
 .detail-ticket li {
   padding: 18px 0;
   border-top: 1px solid var(--line);
-  color: var(--heading);
+  color: var(--ink);
   font: 400 28px/1.25 var(--display);
 }
 
@@ -321,6 +326,7 @@
 }
 
 .detail-near h3 a {
+  color: inherit;
   font-weight: 400;
   text-decoration: none;
 }
@@ -337,14 +343,6 @@
 .detail-near > div:first-child > p {
   margin-top: 8px;
   font-size: 16px;
-}
-
-.detail-near .map-pin-selected {
-  width: 48px !important;
-  height: 48px !important;
-  margin: -24px 0 0 -24px !important;
-  outline: 0;
-  font-size: 23px;
 }
 
 /* What to book next */

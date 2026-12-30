@@ -1,15 +1,5 @@
 import { bookingSteps } from './bookingTimeline'
-import { romeAttractionOverview } from './romeAttractionOverviews'
-
-const bookableIds = [
-  'vatican-museums-sistine-chapel',
-  'colosseum-archaeological-park',
-  'borghese-gallery',
-  'domus-aurea',
-  'castel-sant-angelo',
-  'pantheon',
-  'capitoline-museums',
-]
+import { planningRules } from './planningRules'
 
 // Six days in June, far enough ahead that no booking date has passed.
 export function exampleStay(today: string) {
@@ -22,11 +12,7 @@ export function exampleStay(today: string) {
 // date rules as the results page.
 export function stepsForStay(stayStartDate: string, today: string) {
   return bookingSteps(
-    bookableIds.map((attractionId) => ({
-      attractionId,
-      attractionName: romeAttractionOverview(attractionId)!.name,
-      priority: 'BOOK_SOON',
-    })),
+    planningRules,
     stayStartDate,
     new Date(`${today}T12:00:00Z`),
   ).map((step) => ({

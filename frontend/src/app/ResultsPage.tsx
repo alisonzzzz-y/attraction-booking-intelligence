@@ -7,7 +7,6 @@ import {
   bookingSteps,
   formatStay,
   isOfficialSaleDate,
-  numberWord,
 } from '../features/attractions/bookingTimeline'
 import { detailLinkId } from '../features/attractions/detailLink'
 import { WalkInAttractions } from '../features/attractions/WalkInAttractions'
@@ -28,6 +27,7 @@ import {
   scrollToResult,
 } from '../features/attractions/listMapLink'
 import { mapPins } from '../features/attractions/mapPins'
+import { planningRule } from '../features/attractions/planningRules'
 import { DayPlanner } from '../features/itinerary/DayPlanner'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useForgetTrip, useSavedTrip } from '../features/trips/useSavedTrip'
@@ -244,7 +244,13 @@ function ResultsPageContent({
     tripPlan.tripLengthDays,
     tripPlan.lengthFlexDays,
   )
-  const steps = bookingSteps(priorities, tripPlan.stayStartDate)
+  const steps = bookingSteps(
+    orderedAttractionIds.flatMap(
+      (attractionId) =>
+        priorityById.get(attractionId) ?? planningRule(attractionId) ?? [],
+    ),
+    tripPlan.stayStartDate,
+  )
   const followsColosseumSale = steps.some((step) =>
     step.bookings.some(({ guidance }) => isOfficialSaleDate(guidance)),
   )
@@ -325,11 +331,7 @@ function ResultsPageContent({
         <div className="results-page">
           <div className="results-list">
             <header className="page-section results-top">
-              <h1 id="ledger-title">
-                {priorities.length > 0
-                  ? 'What each one needs'
-                  : `${numberWord(orderedAttractionIds.length)} Rome attractions`}
-              </h1>
+              <h1 id="ledger-title">What each one needs</h1>
               <div className="results-actions">
                 <p>
                   {flexibleDates ??
@@ -358,7 +360,7 @@ function ResultsPageContent({
                       saveFeedback
                     )}
                     {priorityIsPending && favouriteAttractionIds.length > 0
-                      ? 'You can save once the booking order loads.'
+                      ? 'You can save once the official details load.'
                       : null}
                   </p>
                   <p className="save-count">
@@ -402,10 +404,10 @@ function ResultsPageContent({
 
                 {priorityIsPending ? (
                   <div className="notice" role="status">
-                    <strong>Loading your booking order...</strong>
+                    <strong>Loading the official details...</strong>
                     <p>
-                      You can look around and save attractions now. The booking
-                      dates will appear here, and the order may change.
+                      You can look around and save attractions now. Entry rules
+                      and closing days will appear here soon.
                     </p>
                     <SlowServerNotice />
                   </div>
@@ -414,14 +416,14 @@ function ResultsPageContent({
                 {priorityIsError ? (
                   <div className="notice notice-error" role="alert">
                     <strong>
-                      The booking dates are temporarily unavailable.
+                      The official details are temporarily unavailable.
                     </strong>
                     <p>
                       {priorityError instanceof Error
                         ? priorityError.message
                         : 'The booking priority service could not complete this request.'}
                     </p>
-                    <p>The list below is not in order of urgency.</p>
+                    <p>Any dates below come from our own planning rules.</p>
                     <button
                       className="button"
                       onClick={() => refetchPriority()}
@@ -451,9 +453,6 @@ function ResultsPageContent({
                   datesAreFixed={datesAreFixed}
                   isSaved={isSaved}
                   map={listMapLink}
-                  missingDateText={
-                    priorityIsPending ? 'Checking...' : 'No date yet'
-                  }
                   detailTo={resultsTo}
                   onToggleSaved={toggleFavourite}
                   rows={orderedAttractionIds

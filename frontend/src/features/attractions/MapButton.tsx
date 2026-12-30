@@ -1,4 +1,5 @@
 import type { ListMapLink } from './listMapLink'
+import { PinShape } from './PinShape'
 
 export function MapButton({
   attractionId,
@@ -17,7 +18,7 @@ export function MapButton({
       onClick={() => map.onShowOnMap(attractionId)}
       type="button"
     >
-      <span>{map.pinLabel(attractionId)}</span>
+      <PinShape label={map.pinLabel(attractionId)} />
       Map
     </button>
   )

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MapSelection } from './listMapLink'
 import { loadMapLibrary } from './mapLibrary'
 import { mapStyle } from './mapStyle'
+import { PIN_PATH, PIN_VIEW_BOX } from './pinPath'
 
 type MapState = 'loading' | 'ready' | 'failed'
 
@@ -27,7 +28,8 @@ const SELECTED_PIN_CLASS = 'map-pin-selected'
 function pinElement(pin: MapPin, onClick: () => void) {
   const element = document.createElement('div')
   element.className = `map-pin${pin.needsBooking ? '' : ' map-pin-walk-in'}`
-  element.textContent = pin.label
+  element.innerHTML = `<div class="pin-shape"><svg aria-hidden="true" viewBox="${PIN_VIEW_BOX}"><path d="${PIN_PATH}"/></svg><span></span></div>`
+  element.querySelector('span')!.textContent = pin.label
   element.title = pin.name
   element.addEventListener('click', onClick)
   return element
@@ -71,7 +73,11 @@ export function RomeResultsMap({
           // One finger and the mouse wheel keep scrolling the page.
           cooperativeGestures: matchMedia('(pointer: coarse)').matches,
           dragRotate: false,
-          fitBoundsOptions: { maxZoom: 15, padding: 44 },
+          // A pin stands above its place, so it needs more room at the top.
+          fitBoundsOptions: {
+            maxZoom: 15,
+            padding: { bottom: 40, left: 40, right: 40, top: 72 },
+          },
           maxPitch: 0,
           scrollZoom: false,
           style: mapStyle,
@@ -95,6 +101,7 @@ export function RomeResultsMap({
 
         markersRef.current = pins.map((pin) => ({
           marker: new Marker({
+            anchor: 'bottom',
             element: pinElement(pin, () =>
               onSelectRef.current?.(pin.attractionId),
             ),

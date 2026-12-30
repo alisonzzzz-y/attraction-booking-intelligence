@@ -116,7 +116,7 @@
 - `Change dates`：修改日期
 - `Book now`：现在就订
 - `The dates are our planning estimates, except the Colosseum, which follows its official sale date. We do not check ticket availability.`：日期是我们的规划估算，只有斗兽场采用官方开售日期。我们不查询余票。
-- `What each one needs`：每个景点需要什么（还没有日期时显示 `Ten Rome attractions`）
+- `What each one needs`：每个景点需要什么
 - `Our estimate, 60 days ahead`：我们的估算，提前 60 天
 - `Official sale date`：官方开售日期
 - `Our date was 5 November. Check the official calendar now.`：我们估算的日期是 11 月 5 日，请现在查看官方日历。
@@ -129,11 +129,12 @@
 - `No booking needed for an ordinary visit. Check the official page before you go.`：普通参观不需要预约，出发前请查看官网。
 - `Where they are`：它们在哪里（只供屏幕阅读器使用）
 - `Map` / `Show Pantheon on the map`：地图 / 在地图上显示万神殿（后者供屏幕阅读器使用）
-- `Numbers follow the booking order. White pins need no booking.`：编号按预订顺序，白色标记不需要预约。
-- `Loading your booking order...`：正在加载预订顺序
-- `You can look around and save attractions now. The booking dates will appear here, and the order may change.`：现在就可以浏览和收藏景点。预订日期会显示在这里，顺序可能变化。
-- `The booking dates are temporarily unavailable.`：预订日期暂时无法显示。
-- `The list below is not in order of urgency.`：下面的列表没有按紧急程度排序。
+- `Numbers follow the booking order. White pins need no booking.`：编号按预订顺序，白色图钉不需要预约。
+- `Loading the official details...`：正在加载官方信息
+- `You can look around and save attractions now. Entry rules and closing days will appear here soon.`：现在就可以浏览和收藏景点。入场规则和闭馆日很快会显示在这里。
+- `You can save once the official details load.`：官方信息加载后就可以保存。
+- `The official details are temporarily unavailable.`：官方信息暂时无法显示。
+- `Any dates below come from our own planning rules.`：下面的日期来自我们自己的规划规则。
 - `The first day of this stay has passed.`：这次停留的第一天已经过去。
 - `Delete saved trip`：删除已保存的行程
 - `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
@@ -146,9 +147,8 @@
 ## 景点详情页
 
 - `Back to all ten`：返回全部十个景点
-- `Book by 21 April 2027` / `On sale 21 May 2027` / `Book now` / `Walk in` / `No date yet`：4 月 21 日前预订 / 5 月 21 日开售 / 现在就订 / 直接前往 / 还没有日期
-- `Checking the date...`：正在查询日期
-- `Open official booking` / `Open official site`：打开官方预订页 / 打开官网（不需要预约或日期尚未加载时）
+- `Book by 21 April 2027` / `On sale 21 May 2027` / `Book now` / `Walk in` / `No date yet`：4 月 21 日前预订 / 5 月 21 日开售 / 现在就订 / 直接前往 / 还没有日期（停留已经开始时）
+- `Open official booking` / `Open official site`：打开官方预订页 / 打开官网（不需要预约或官方信息尚未加载时）
 - `Added to your list. Save the trip on the results page to keep it.` / `Removed from your list. Save the trip on the results page to keep it.`：已加入 / 已移出你的列表。请在结果页保存行程，更改才会保留。
 - `Go from Monday` / `Go on Wednesday` / `Closed on Monday and Tuesday`：周一起可以去 / 周三去 / 周一和周二闭馆（示例，随停留日期变化）
 - `Open on every day of your stay` / `Open on 26 of your 31 days` / `Closed on every day of your stay`：停留期间每天开放 / 31 天中有 26 天开放 / 停留期间每天闭馆
@@ -176,7 +176,8 @@
 - `Sandbox test data from viator, not live availability.`：来自 viator 的沙盒测试数据，不是实时余票。
 - `price not provided`：来源未提供价格
 - `We do not show a verified third-party option for this attraction. Please use the official website.`：我们没有为这个景点展示经过核对的第三方选项，请使用官网。
-- `The booking dates are temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.`：预订日期暂时无法显示。我们不会根据第三方票务数据推断预订的紧急程度。
+- `We are still loading the official booking rule.`：正在加载官方预订规则。
+- `The official booking rule is temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.`：官方预订规则暂时无法显示。我们不会根据第三方票务数据推断预订的紧急程度。
 - `What the ticket covers` / `One ticket, both places` / `One ticket, all three places`：门票包含什么 / 一张票，两个地方 / 一张票，三个地方
 - `What free entry covers` / `What the optional ticket covers`：免费入场包含什么 / 可选门票包含什么
 - `Official ticket page` / `Official tickets`：官方票务页面 / 官方门票

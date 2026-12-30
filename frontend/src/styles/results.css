@@ -29,15 +29,15 @@
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: var(--heading);
+  stroke: var(--link);
   stroke-width: 1.7;
 }
 
 .save-button[aria-pressed='true'] svg {
-  fill: var(--heading);
+  fill: var(--link);
 }
 
-/* The same number and colours as the pin on the map */
+/* The same pin as on the map */
 .map-button {
   min-height: 44px;
   padding: 0;
@@ -50,26 +50,49 @@
   font-weight: 500;
 }
 
-.map-button span {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--heading);
-  border-radius: 50%;
+.pin-shape {
+  --pin-width: 23px;
+
+  position: relative;
+  width: var(--pin-width);
+  aspect-ratio: 30 / 40;
+  display: block;
+  flex: none;
   color: #fff;
-  background: var(--heading);
-  font: 400 14px/1 var(--display);
 }
 
-.map-button span:empty {
-  width: 12px;
-  height: 12px;
+.pin-shape svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  fill: var(--pin);
+  stroke: var(--pin-edge);
+  stroke-width: 1.4;
 }
 
-.walk-in-list .map-button span {
-  color: var(--heading);
-  background: var(--paper);
+.pin-shape span {
+  position: absolute;
+  top: 37%;
+  left: 50%;
+  translate: -50% -50%;
+  font: 600 calc(var(--pin-width) * 0.5) / 1 var(--body);
+}
+
+/* A dot stands in for the number while the booking order is unknown. */
+.pin-shape span:empty {
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pin-edge);
+}
+
+:is(.walk-in-list, .map-pin-walk-in) .pin-shape {
+  color: var(--pin-edge);
+}
+
+:is(.walk-in-list, .map-pin-walk-in) .pin-shape svg {
+  fill: #fff;
 }
 
 /* The strip: every day until the next booking has the same width */
@@ -189,13 +212,13 @@
 
 .strip-label-left {
   left: var(--x);
-  border-left: 1px solid var(--heading);
+  border-left: 1px solid var(--faint);
 }
 
 .strip-label-right {
   right: calc(100% - var(--x));
   align-items: flex-end;
-  border-right: 1px solid var(--heading);
+  border-right: 1px solid var(--faint);
   text-align: right;
 }
 
@@ -222,7 +245,7 @@
 }
 
 .booking-explanation summary {
-  color: var(--heading);
+  color: var(--link);
   font-weight: 600;
   cursor: pointer;
 }
@@ -390,6 +413,11 @@
   .ledger-row:hover:not([data-on-map]) {
     background: var(--card-hover);
   }
+}
+
+/* Without dates the text starts at the margin. */
+.ledger-undated .ledger-row {
+  grid-template-columns: 1fr 330px;
 }
 
 .ledger-date .display {
@@ -750,27 +778,19 @@
 }
 
 .map-pin {
-  width: 36px;
-  height: 36px;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  color: #fff;
-  background: var(--heading);
-  box-shadow: 0 1px 5px #0e1f4766;
-  font: 400 18px/1 var(--display);
 }
 
-.map-pin-walk-in {
-  border-color: var(--heading);
-  color: var(--heading);
-  background: var(--paper);
+.map-pin .pin-shape {
+  --pin-width: 33px;
+
+  filter: drop-shadow(0 2px 2px #0000004d);
+  transform-origin: 50% 100%;
+  transition: scale 180ms ease;
 }
 
-.map-pin-selected {
-  outline: 4px solid var(--on-sky);
+.map-pin-selected .pin-shape {
+  scale: 1.4;
 }
 
 .map-message {
@@ -938,6 +958,10 @@
     gap: 24px;
   }
 
+  .ledger-undated .ledger-row {
+    grid-template-columns: minmax(0, 1fr) 23%;
+  }
+
   .ledger-date .display {
     font-size: 32px;
   }
@@ -1019,7 +1043,7 @@
       padding: 7px 14px 0;
       display: block;
       border: 0;
-      border-top: 1px solid var(--heading);
+      border-top: 1px solid var(--faint);
       font-size: 14.5px;
       line-height: 1.25;
       text-align: left;
@@ -1050,6 +1074,10 @@
   .ledger-row {
     grid-template-columns: 190px 1fr 220px;
     gap: 28px;
+  }
+
+  .ledger-undated .ledger-row {
+    grid-template-columns: 1fr 220px;
   }
 
   .ledger-date .display {
@@ -1106,6 +1134,10 @@
     padding-block: 18px 14px;
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
+  }
+
+  .ledger-undated .ledger-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ledger-date {

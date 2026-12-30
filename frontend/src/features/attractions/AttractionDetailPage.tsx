@@ -5,7 +5,7 @@ import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities
 import { SlowServerNotice } from '../../shared/SlowServerNotice'
 import { AttractionDays } from './AttractionDays'
 import { AttractionNotes } from './AttractionNotes'
-import { bookingGuidance } from './bookingGuidance'
+import { bookingGuidance, type BookingRule } from './bookingGuidance'
 import { BookingStrip } from './BookingStrip'
 import {
   formatDayMonth,
@@ -17,6 +17,7 @@ import { cameFromResults } from './detailLink'
 import { mapPins } from './mapPins'
 import { nearestPins } from './nearbyAttractions'
 import { PhotoCredit } from './PhotoCredit'
+import { planningRule } from './planningRules'
 import { walkInCopy } from './resultPresentation'
 import {
   nameInSentence,
@@ -127,6 +128,7 @@ export function AttractionDetailPage({
 
           <div className="detail-date">
             <BookingDate
+              attractionId={attractionId}
               onRetry={onRetry}
               priority={priority}
               priorityIsPending={priorityIsPending}
@@ -187,6 +189,7 @@ export function AttractionDetailPage({
 
       <AttractionNotes
         attraction={attraction}
+        attractionId={attractionId}
         places={places}
         priority={priority}
         priorityIsPending={priorityIsPending}
@@ -252,59 +255,66 @@ export function AttractionDetailPage({
 }
 
 function BookingDate({
+  attractionId,
   onRetry,
   priority,
   priorityIsPending,
   stayStartDate,
 }: {
+  attractionId: string
   onRetry: () => void
   priority?: RomeBookingPriority
   priorityIsPending: boolean
   stayStartDate: string
 }) {
-  if (!priority) {
-    return priorityIsPending ? (
-      <div role="status">
-        <p className="display">Checking the date...</p>
-        <SlowServerNotice />
-      </div>
-    ) : (
-      <div role="alert">
-        <p className="display">No date yet</p>
-        <p className="soft">
-          The booking dates are temporarily unavailable.{' '}
+  const rule = priority ?? planningRule(attractionId)
+  return (
+    <div>
+      {rule ? <DateOfRule rule={rule} stayStartDate={stayStartDate} /> : null}
+      {priority ? null : priorityIsPending ? (
+        <div role="status">
+          <SlowServerNotice />
+        </div>
+      ) : (
+        <p className="soft" role="alert">
+          The official details are temporarily unavailable.{' '}
           <button className="link-button" onClick={onRetry} type="button">
             Try again
           </button>
         </p>
-      </div>
-    )
-  }
+      )}
+    </div>
+  )
+}
 
-  const guidance = bookingGuidance(priority, stayStartDate)
+function DateOfRule({
+  rule,
+  stayStartDate,
+}: {
+  rule: BookingRule
+  stayStartDate: string
+}) {
+  const guidance = bookingGuidance(rule, stayStartDate)
   const { originalTargetDate, targetDate } = guidance
   if (!targetDate) {
-    const isWalkIn = priority.priority === 'CAN_WAIT'
+    const policy = rule.officialEvidence?.policy
+    const isWalkIn = rule.priority === 'CAN_WAIT' && policy
     return (
-      <div>
+      <>
         <p className="display">{isWalkIn ? 'Walk in' : 'No date yet'}</p>
-        <p className="soft">
-          {isWalkIn
-            ? walkInCopy(priority.officialEvidence.policy)
-            : guidance.why}
-        </p>
-      </div>
+        <p className="soft">{isWalkIn ? walkInCopy(policy) : guidance.why}</p>
+      </>
     )
   }
   return (
-    <div>
+    <>
       <p className="display">
         {originalTargetDate! < targetDate
           ? 'Book now'
           : `${isOfficialSaleDate(guidance) ? 'On sale' : 'Book by'} ${formatDayMonth(targetDate, '').replace(' ', '\u00a0')}`}
       </p>
       <p className="soft">{targetReason(guidance, stayStartDate)}</p>
-    </div>
+    </>
   )
 }
 
