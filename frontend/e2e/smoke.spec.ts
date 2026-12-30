@@ -598,7 +598,6 @@ test('lists every attraction while the booking order is still loading', async ({
   )
 
   await expect(page.locator('.ledger-row')).toHaveCount(10)
-  await expect(page.getByText('Loading the official details...')).toBeVisible()
   // Our own dates do not wait for the backend.
   await expect(page.locator('.ledger-date .display')).toHaveText([
     '21 April',
@@ -609,9 +608,9 @@ test('lists every attraction while the booking order is still loading', async ({
     '13 June',
     '17 June',
   ])
-  await expect(page.getByText(/The server may be waking up/)).toBeVisible({
-    timeout: 8_000,
-  })
+  // The page stays quiet while it waits, also after a while.
+  await page.waitForTimeout(6_000)
+  await expect(page.getByText(/loading|waking up/i)).toHaveCount(0)
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

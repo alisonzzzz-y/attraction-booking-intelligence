@@ -130,8 +130,6 @@
 - `Where they are`：它们在哪里（只供屏幕阅读器使用）
 - `Map` / `Show Pantheon on the map`：地图 / 在地图上显示万神殿（后者供屏幕阅读器使用）
 - `Numbers follow the booking order. White pins need no booking.`：编号按预订顺序，白色图钉不需要预约。
-- `Loading the official details...`：正在加载官方信息
-- `You can look around and save attractions now. Entry rules and closing days will appear here soon.`：现在就可以浏览和收藏景点。入场规则和闭馆日很快会显示在这里。
 - `You can save once the official details load.`：官方信息加载后就可以保存。
 - `The official details are temporarily unavailable.`：官方信息暂时无法显示。
 - `Any dates below come from our own planning rules.`：下面的日期来自我们自己的规划规则。
@@ -140,7 +138,7 @@
 - `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
 - `Yes, delete it` / `Keep trip`：确认删除 / 保留行程
 - `Trip deleted. Its link no longer works.`：行程已删除，原链接不再有效。
-- `The server may be waking up after a quiet period. This can take up to two minutes, and we will keep trying.`：服务器可能刚从空闲中醒来，最多需要两分钟，我们会继续尝试（加载、保存、删除行程和生成草稿时显示）。
+- `The server may be waking up after a quiet period. This can take up to two minutes, and we will keep trying.`：服务器可能刚从空闲中醒来，最多需要两分钟，我们会继续尝试（打开已保存的行程、保存、删除行程、生成草稿和展开排序说明时显示）。
 - `Many trips were saved in the last hour. Please try again later.`：过去一小时内保存的行程较多，请稍后再试。
 - `Page not found`：找不到页面。
 

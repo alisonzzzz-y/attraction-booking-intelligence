@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
-import { SlowServerNotice } from '../../shared/SlowServerNotice'
 import { AttractionDays } from './AttractionDays'
 import { AttractionNotes } from './AttractionNotes'
 import { bookingGuidance, type BookingRule } from './bookingGuidance'
@@ -271,11 +270,7 @@ function BookingDate({
   return (
     <div>
       {rule ? <DateOfRule rule={rule} stayStartDate={stayStartDate} /> : null}
-      {priority ? null : priorityIsPending ? (
-        <div role="status">
-          <SlowServerNotice />
-        </div>
-      ) : (
+      {priority || priorityIsPending ? null : (
         <p className="soft" role="alert">
           The official details are temporarily unavailable.{' '}
           <button className="link-button" onClick={onRetry} type="button">

@@ -1047,9 +1047,6 @@ describe('ResultsPage', () => {
     // No waiting here: the list must be part of the first render.
     const namesBefore = attractionNames()
     expect(namesBefore).toHaveLength(10)
-    expect(
-      screen.getByText('Loading the official details...'),
-    ).toBeInTheDocument()
     // Our own dates do not wait for the backend.
     const datesBefore = ledgerDates()
     expect(datesBefore).toEqual([
@@ -1061,23 +1058,22 @@ describe('ResultsPage', () => {
       '3 September',
       '7 September',
     ])
-    expect(document.body).not.toHaveTextContent(/checking|no date yet/i)
+    expect(document.body).not.toHaveTextContent(
+      /checking|no date yet|loading the official|waking up/i,
+    )
 
     await user.click(screen.getByRole('button', { name: 'Save Pantheon' }))
     expect(screen.getByRole('button', { name: 'Save trip' })).toBeDisabled()
 
     deliverPriorities()
     await waitFor(() =>
-      expect(
-        screen.queryByText('Loading the official details...'),
-      ).not.toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled(),
     )
     expect(attractionNames()).toEqual(namesBefore)
     expect(ledgerDates()).toEqual(datesBefore)
     expect(
       screen.getByRole('button', { name: 'Remove Pantheon' }),
     ).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled()
   })
 
   it('leaves out the date column when the stay has started', async () => {
@@ -1292,7 +1288,9 @@ describe('ResultsPage', () => {
     renderResults()
 
     await act(() => vi.advanceTimersByTimeAsync(6_000))
-    expect(screen.getByText(/The server may be waking up/)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/The server may be waking up/),
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByText('The official details are temporarily unavailable.'),
     ).not.toBeInTheDocument()
@@ -1301,9 +1299,6 @@ describe('ResultsPage', () => {
     expect(
       screen.getByText('The official details are temporarily unavailable.'),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByText(/The server may be waking up/),
-    ).not.toBeInTheDocument()
     expect(ledgerDates()).toHaveLength(7)
     expect(
       screen.getByRole('button', { name: 'Try again' }),

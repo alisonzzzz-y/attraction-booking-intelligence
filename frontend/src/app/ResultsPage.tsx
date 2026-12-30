@@ -402,17 +402,6 @@ function ResultsPageContent({
                   </p>
                 ) : null}
 
-                {priorityIsPending ? (
-                  <div className="notice" role="status">
-                    <strong>Loading the official details...</strong>
-                    <p>
-                      You can look around and save attractions now. Entry rules
-                      and closing days will appear here soon.
-                    </p>
-                    <SlowServerNotice />
-                  </div>
-                ) : null}
-
                 {priorityIsError ? (
                   <div className="notice notice-error" role="alert">
                     <strong>
