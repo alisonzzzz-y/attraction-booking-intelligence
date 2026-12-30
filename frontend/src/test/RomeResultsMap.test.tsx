@@ -40,13 +40,34 @@ describe('RomeResultsMap', () => {
     rerender(
       <RomeResultsMap
         pins={pins}
-        selectedAttractionId="colosseum-archaeological-park"
+        selection={{ attractionId: 'colosseum-archaeological-park' }}
       />,
     )
     expect(selected()).toEqual(['Colosseum'])
 
-    rerender(<RomeResultsMap pins={pins} selectedAttractionId="pantheon" />)
+    rerender(
+      <RomeResultsMap pins={pins} selection={{ attractionId: 'pantheon' }} />,
+    )
     expect(selected()).toEqual(['Pantheon'])
+  })
+
+  it('keeps the selection when the booking order changes the pins', async () => {
+    const selection = { attractionId: 'pantheon' }
+    const { container, rerender } = render(
+      <RomeResultsMap pins={pins} selection={selection} />,
+    )
+    await screen.findByTitle('Pantheon')
+
+    rerender(
+      <RomeResultsMap pins={[...pins].reverse()} selection={selection} />,
+    )
+    await vi.waitFor(() =>
+      expect(container.querySelector('.map-pin-selected')).toHaveAttribute(
+        'title',
+        'Pantheon',
+      ),
+    )
+    expect(container.querySelectorAll('.map-pin-selected')).toHaveLength(1)
   })
 
   it('explains a map failure and recovers when images load', async () => {

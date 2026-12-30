@@ -110,6 +110,62 @@ test('shows the map in a tab that was opened before a new release', async ({
   await expect(page.getByText('The map could not be loaded.')).toHaveCount(0)
 })
 
+for (const { height, layout, width } of [
+  { height: 900, layout: 'beside', width: 1440 },
+  { height: 1100, layout: 'above', width: 820 },
+  { height: 844, layout: 'above', width: 390 },
+]) {
+  test(`links the list with the map ${layout} it at ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/rome/**', (route) =>
+      route.fulfill({ status: 503 }),
+    )
+    await page.setViewportSize({ width, height })
+    await page.goto(
+      '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
+    )
+    const map = page.locator('.map-panel')
+    const list = page.locator('.ledger')
+    await expect(page.locator('.map-pin')).toHaveCount(10)
+    const [mapBox, listBox] = [
+      (await map.boundingBox())!,
+      (await list.boundingBox())!,
+    ]
+    if (layout === 'beside') {
+      expect(mapBox.x).toBeGreaterThanOrEqual(listBox.x + listBox.width)
+    } else {
+      expect(mapBox.y + mapBox.height).toBeLessThanOrEqual(listBox.y)
+    }
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+
+    // The last attraction, so the page has to move in both directions.
+    const row = page.locator('#result-trevi-fountain')
+    const pin = page.locator('.map-pin[title="Trevi Fountain"]')
+    await page
+      .getByRole('button', { name: 'Show Trevi Fountain on the map' })
+      .click()
+    await expect(pin).toHaveClass(/map-pin-selected/)
+    await expect(pin).toBeInViewport({ ratio: 1 })
+
+    const otherRow = page.locator('#result-baths-of-caracalla')
+    await page.locator('.map-pin[title="Baths of Caracalla"]').click()
+    await expect(otherRow).toHaveAttribute('data-on-map', 'true')
+    await expect(row).not.toHaveAttribute('data-on-map')
+    await expect(otherRow).toBeInViewport({ ratio: 0.9 })
+
+    // The rest of a row selects it too.
+    await row.getByRole('heading').click()
+    await expect(pin).toHaveClass(/map-pin-selected/)
+    await expect(page).toHaveURL(/\/results\?/)
+  })
+}
+
 test('renders the verified Colosseum group without treating a guided tour as basic admission', async ({
   page,
 }) => {
@@ -190,8 +246,9 @@ test('renders the verified Colosseum group without treating a guided tour as bas
   await detail.getByRole('link', { name: 'Back to all ten' }).click()
   await expect(page.locator('.map-pin')).toHaveCount(10)
   await page
-    .getByRole('list', { name: 'Places on the map' })
-    .getByRole('button', { name: 'Colosseum' })
+    .getByRole('button', {
+      name: 'Show Colosseum, Roman Forum and Palatine Hill on the map',
+    })
     .click()
   await expect(page.locator('.map-pin-selected')).toHaveAttribute(
     'title',

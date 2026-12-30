@@ -122,7 +122,8 @@
 - `Save trip` / `Save changes`：保存行程 / 保存修改
 - `Three you can walk into`：三个可以直接去的景点
 - `No booking needed for an ordinary visit. Check the official page before you go.`：普通参观不需要预约，出发前请查看官网。
-- `Where they are`：它们在哪里
+- `Where they are`：它们在哪里（只供屏幕阅读器使用）
+- `Map` / `Show Pantheon on the map`：地图 / 在地图上显示万神殿（后者供屏幕阅读器使用）
 - `Numbers follow the booking order. White pins need no booking.`：编号按预订顺序，白色标记不需要预约。
 - `Loading your booking order...`：正在加载预订顺序
 - `You can look around and save attractions now. The booking dates will appear here, and the order may change.`：现在就可以浏览和收藏景点。预订日期会显示在这里，顺序可能变化。

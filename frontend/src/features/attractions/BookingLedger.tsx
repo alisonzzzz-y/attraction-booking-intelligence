@@ -4,6 +4,8 @@ import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities
 import { bookingGuidance } from './bookingGuidance'
 import { formatDayMonth, targetReason } from './bookingTimeline'
 import { detailLinkId, fromResults } from './detailLink'
+import { type ListMapLink, resultRowProps } from './listMapLink'
+import { MapButton } from './MapButton'
 import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
 import { romeAttractionOverview } from './romeAttractionOverviews'
@@ -18,6 +20,7 @@ export function BookingLedger({
   datesAreFixed,
   isSaved,
   detailTo,
+  map,
   missingDateText,
   onToggleSaved,
   rows,
@@ -26,6 +29,7 @@ export function BookingLedger({
 }: {
   datesAreFixed: boolean
   isSaved: (attractionId: string) => boolean
+  map: ListMapLink
   missingDateText: string
   detailTo: (attractionId: string) => string
   onToggleSaved: (attractionId: string) => void
@@ -60,6 +64,7 @@ export function BookingLedger({
           <li
             className={`ledger-row${repeatsDate ? ' ledger-row-same-date' : ''}`}
             key={attractionId}
+            {...resultRowProps(attractionId, map)}
           >
             <LedgerDate
               isRepeated={repeatsDate}
@@ -93,6 +98,7 @@ export function BookingLedger({
                   name={name}
                   onToggle={() => onToggleSaved(attractionId)}
                 />
+                <MapButton attractionId={attractionId} map={map} name={name} />
               </div>
             </div>
             {photo ? (

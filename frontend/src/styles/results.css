@@ -37,6 +37,41 @@
   fill: var(--heading);
 }
 
+/* The same number and colours as the pin on the map */
+.map-button {
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font-weight: 500;
+}
+
+.map-button span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--heading);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--heading);
+  font: 400 14px/1 var(--display);
+}
+
+.map-button span:empty {
+  width: 12px;
+  height: 12px;
+}
+
+.walk-in-list .map-button span {
+  color: var(--heading);
+  background: var(--paper);
+}
+
 /* Title */
 
 .results-header {
@@ -226,15 +261,66 @@
   font-weight: 600;
 }
 
+/* The list with the map beside it. The map comes first in the page, because
+   it is above the list on a small screen. */
+
+.results-list {
+  margin-top: var(--gap);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+}
+
+.results-notices:not(:empty) + .results-list {
+  margin-top: 40px;
+}
+
+.results-list:last-child {
+  padding-bottom: 84px;
+}
+
+.results-list > div {
+  grid-area: 1 / 1;
+}
+
+.map-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-panel .map-frame {
+  height: auto;
+  flex: 1;
+}
+
+.map-panel > p {
+  padding: 12px 20px 14px;
+  font-size: 15px;
+}
+
+.ledger-row,
+.walk-in-list li {
+  scroll-margin: 24px;
+  cursor: pointer;
+}
+
+.ledger-row[data-on-map] {
+  background: var(--pale);
+  box-shadow:
+    -20px 0 var(--pale),
+    20px 0 var(--pale);
+}
+
+.walk-in-list li[data-on-map] {
+  background: var(--pale);
+  box-shadow: 0 0 0 10px var(--pale);
+}
+
 /* What each one needs */
-
-.needs {
-  padding-top: var(--gap);
-}
-
-.results-notices:not(:empty) + .needs {
-  padding-top: 40px;
-}
 
 .needs .section-heading {
   align-items: center;
@@ -314,6 +400,10 @@
   gap: 26px;
 }
 
+.ledger-actions a {
+  white-space: nowrap;
+}
+
 .ledger-text .ledger-actions {
   margin-top: auto;
   padding-top: 18px;
@@ -380,6 +470,9 @@
 
 .walk-in-list .ledger-actions {
   margin-top: 6px;
+  align-self: start;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 
 /* Which days work */
@@ -584,14 +677,6 @@
 
 /* Map */
 
-.map-section {
-  padding-top: 110px;
-}
-
-.map-section .section-heading {
-  padding-bottom: 36px;
-}
-
 .map-frame {
   position: relative;
   height: 620px;
@@ -655,43 +740,6 @@
   text-align: center;
 }
 
-.map-legend {
-  margin: 26px 0 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px 20px;
-  list-style: none;
-}
-
-.map-legend button {
-  min-height: 44px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  color: var(--ink);
-  background: none;
-  text-align: left;
-}
-
-.map-legend button:hover,
-.map-legend button[aria-pressed='true'] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-}
-
-.map-legend span:empty {
-  display: none;
-}
-
-.map-legend span {
-  min-width: 1em;
-  color: var(--heading);
-  font: 400 20px/1 var(--display);
-}
-
 /* Calendar and saved trip */
 
 .reminders {
@@ -727,8 +775,61 @@
   gap: 16px 24px;
 }
 
-.map-section:last-child {
-  padding-bottom: 84px;
+/* Beside the map the list has less room. */
+@media (min-width: 1101px) {
+  .needs {
+    padding-right: 48px;
+  }
+
+  .needs .section-heading {
+    display: block;
+  }
+
+  .needs .save-bar {
+    margin-top: 20px;
+    justify-content: flex-start;
+  }
+
+  .needs .save-bar p:first-child {
+    order: 1;
+  }
+
+  .ledger-row {
+    grid-template-columns: 142px minmax(0, 1fr) 23%;
+    gap: 24px;
+  }
+
+  .ledger-date .display {
+    font-size: 32px;
+  }
+
+  .ledger-text h3 {
+    font-size: 29px;
+  }
+
+  .ledger-photo img {
+    height: 140px;
+  }
+
+  .walk-in {
+    padding-right: 48px;
+  }
+
+  .walk-in-list {
+    column-gap: 24px;
+  }
+
+  .walk-in-list img {
+    height: 210px;
+  }
+
+  .walk-in-list li:first-child img {
+    height: 300px;
+  }
+
+  .walk-in-list h3 {
+    font-size: 25px;
+  }
 }
 
 /* A sideways strip needs room for its labels, so it turns upright. */
@@ -828,8 +929,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .map-legend {
-    grid-template-columns: repeat(3, 1fr);
+  .results-list {
+    display: block;
+  }
+
+  .map-panel {
+    position: static;
+    height: auto;
+  }
+
+  .map-panel .map-frame {
+    height: 460px;
+    flex: none;
+  }
+
+  .map-panel > p {
+    padding-inline: var(--margin);
+  }
+
+  .needs {
+    padding-top: 56px;
   }
 }
 
@@ -955,11 +1074,6 @@
     font-size: 23px;
   }
 
-  .walk-in-list .ledger-actions {
-    flex-wrap: wrap;
-    gap: 0 20px;
-  }
-
   .day-plan {
     padding-block: 64px;
     gap: 38px;
@@ -1013,27 +1127,26 @@
     vertical-align: middle;
   }
 
-  .map-section {
-    padding-top: 64px;
-  }
-
-  .map-section .section-heading {
-    padding-bottom: 22px;
-    display: block;
-  }
-
   .section-heading > p {
     margin-top: 10px;
   }
 
-  .map-frame {
+  .map-panel .map-frame {
     height: 380px;
   }
 
-  .map-legend {
-    margin-top: 16px;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 14px;
+  .needs {
+    padding-top: 40px;
+  }
+
+  .ledger-actions {
+    gap: 22px;
+  }
+
+  /* Keeps the chosen row clear of the save bar. */
+  .ledger-row,
+  .walk-in-list li {
+    scroll-margin-bottom: 110px;
   }
 
   .reminders {

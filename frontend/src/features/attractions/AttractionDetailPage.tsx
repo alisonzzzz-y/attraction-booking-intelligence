@@ -395,7 +395,7 @@ function Nearby({
           ) : null,
         )}
       </div>
-      <RomeResultsMap pins={pins} selectedAttractionId={attractionId} />
+      <RomeResultsMap pins={pins} selection={{ attractionId }} />
     </section>
   )
 }

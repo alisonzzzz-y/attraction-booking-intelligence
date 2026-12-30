@@ -1,4 +1,4 @@
-import { Activity, useEffect, useRef } from 'react'
+import { Activity, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AttractionDetailPage } from '../features/attractions/AttractionDetailPage'
 import { AttractionMap } from '../features/attractions/AttractionMap'
@@ -22,6 +22,14 @@ import { useRomeResults } from '../features/attractions/useRomeResults'
 import { romeCalendarDate } from '../features/attractions/bookingGuidance'
 import { BookingReminders } from '../features/trips/BookingReminders'
 import { DeleteTrip } from '../features/trips/DeleteTrip'
+import {
+  type ListMapLink,
+  mapIsPartlyVisible,
+  type MapSelection,
+  scrollToMap,
+  scrollToResult,
+} from '../features/attractions/listMapLink'
+import { mapPins } from '../features/attractions/mapPins'
 import { DayPlanner } from '../features/itinerary/DayPlanner'
 import { useTripSelection } from '../features/trips/useTripSelection'
 import { useForgetTrip, useSavedTrip } from '../features/trips/useSavedTrip'
@@ -252,6 +260,26 @@ function ResultsPageContent({
   const isSaved = (attractionId: string) =>
     favouriteAttractionIds.includes(attractionId)
 
+  const [mapSelection, setMapSelection] = useState<MapSelection>()
+  const pins = useMemo(
+    () => mapPins(orderedAttractionIds, priorityById),
+    [orderedAttractionIds, priorityById],
+  )
+  const listMapLink: ListMapLink = {
+    onSelect: (attractionId) => {
+      setMapSelection({ attractionId })
+      // A tap on the list must not jump up to a map that is out of view.
+      if (mapIsPartlyVisible()) scrollToMap()
+    },
+    onShowOnMap: (attractionId) => {
+      setMapSelection({ attractionId })
+      scrollToMap()
+    },
+    pinLabel: (attractionId) =>
+      pins.find((pin) => pin.attractionId === attractionId)?.label ?? '',
+    selectedAttractionId: mapSelection?.attractionId,
+  }
+
   // The list stays in the page while an attraction is open, so a day plan
   // draft is still there on the way back.
   const lastOpenedId = useRef<string>(undefined)
@@ -387,85 +415,102 @@ function ResultsPageContent({
             </BookingStrip>
           ) : null}
 
-          <section
-            aria-labelledby="ledger-title"
-            className="page-section needs"
-          >
-            <div className="section-heading">
-              <h2 id="ledger-title">
-                {priorities.length > 0
-                  ? 'What each one needs'
-                  : `${numberWord(orderedAttractionIds.length)} Rome attractions`}
-              </h2>
-              <div className="save-bar">
-                <p aria-live="polite">
-                  {isSaving ? (
-                    <SlowServerNotice />
-                  ) : saveError ? (
-                    saveError instanceof Error ? (
-                      saveError.message
-                    ) : (
-                      'The trip could not be saved. Please try again.'
-                    )
-                  ) : (
-                    saveFeedback
-                  )}
-                  {priorityIsPending && favouriteAttractionIds.length > 0
-                    ? 'You can save once the booking order loads.'
-                    : null}
-                </p>
-                <p className="save-count">
-                  <strong>{favouriteAttractionIds.length} saved</strong> of{' '}
-                  {orderedAttractionIds.length}
-                </p>
-                <button
-                  className="button"
-                  disabled={
-                    // Saving before the server is awake could time out here yet
-                    // still create the trip, so a second click would duplicate it.
-                    favouriteAttractionIds.length === 0 ||
-                    isSaving ||
-                    priorityIsPending
-                  }
-                  onClick={saveCurrentTrip}
-                  type="button"
-                >
-                  {isSaving
-                    ? 'Saving trip...'
-                    : tripId
-                      ? 'Save changes'
-                      : 'Save trip'}
-                </button>
-              </div>
-            </div>
-            <BookingLedger
-              datesAreFixed={datesAreFixed}
-              isSaved={isSaved}
-              missingDateText={
-                priorityIsPending ? 'Checking...' : 'No date yet'
-              }
-              detailTo={resultsTo}
-              onToggleSaved={toggleFavourite}
-              rows={orderedAttractionIds
-                .map((attractionId) => ({
-                  attractionId,
-                  priority: priorityById.get(attractionId),
-                }))
-                .filter(({ priority }) => priority?.priority !== 'CAN_WAIT')}
-              stayEndDate={tripPlan.stayEndDate}
-              stayStartDate={tripPlan.stayStartDate}
+          <div className="results-list">
+            <AttractionMap
+              hasBookingOrder={priorities.length > 0}
+              onSelect={(attractionId) => {
+                setMapSelection({ attractionId })
+                scrollToResult(attractionId)
+              }}
+              pins={pins}
+              selection={mapSelection}
             />
-          </section>
+            <div>
+              <section
+                aria-labelledby="ledger-title"
+                className="page-section needs"
+              >
+                <div className="section-heading">
+                  <h2 id="ledger-title">
+                    {priorities.length > 0
+                      ? 'What each one needs'
+                      : `${numberWord(orderedAttractionIds.length)} Rome attractions`}
+                  </h2>
+                  <div className="save-bar">
+                    <p aria-live="polite">
+                      {isSaving ? (
+                        <SlowServerNotice />
+                      ) : saveError ? (
+                        saveError instanceof Error ? (
+                          saveError.message
+                        ) : (
+                          'The trip could not be saved. Please try again.'
+                        )
+                      ) : (
+                        saveFeedback
+                      )}
+                      {priorityIsPending && favouriteAttractionIds.length > 0
+                        ? 'You can save once the booking order loads.'
+                        : null}
+                    </p>
+                    <p className="save-count">
+                      <strong>{favouriteAttractionIds.length} saved</strong> of{' '}
+                      {orderedAttractionIds.length}
+                    </p>
+                    <button
+                      className="button"
+                      disabled={
+                        // Saving before the server is awake could time out here yet
+                        // still create the trip, so a second click would duplicate it.
+                        favouriteAttractionIds.length === 0 ||
+                        isSaving ||
+                        priorityIsPending
+                      }
+                      onClick={saveCurrentTrip}
+                      type="button"
+                    >
+                      {isSaving
+                        ? 'Saving trip...'
+                        : tripId
+                          ? 'Save changes'
+                          : 'Save trip'}
+                    </button>
+                  </div>
+                </div>
+                <BookingLedger
+                  datesAreFixed={datesAreFixed}
+                  isSaved={isSaved}
+                  map={listMapLink}
+                  missingDateText={
+                    priorityIsPending ? 'Checking...' : 'No date yet'
+                  }
+                  detailTo={resultsTo}
+                  onToggleSaved={toggleFavourite}
+                  rows={orderedAttractionIds
+                    .map((attractionId) => ({
+                      attractionId,
+                      priority: priorityById.get(attractionId),
+                    }))
+                    .filter(
+                      ({ priority }) => priority?.priority !== 'CAN_WAIT',
+                    )}
+                  stayEndDate={tripPlan.stayEndDate}
+                  stayStartDate={tripPlan.stayStartDate}
+                />
+              </section>
 
-          <WalkInAttractions
-            datesAreFixed={datesAreFixed}
-            isSaved={isSaved}
-            detailTo={resultsTo}
-            onToggleSaved={toggleFavourite}
-            priorities={walkIns}
-            stayEndDate={tripPlan.stayEndDate}
-            stayStartDate={tripPlan.stayStartDate}
-          />
+              <WalkInAttractions
+                datesAreFixed={datesAreFixed}
+                isSaved={isSaved}
+                map={listMapLink}
+                detailTo={resultsTo}
+                onToggleSaved={toggleFavourite}
+                priorities={walkIns}
+                stayEndDate={tripPlan.stayEndDate}
+                stayStartDate={tripPlan.stayStartDate}
+              />
+            </div>
+          </div>
 
           {priorities.length > 0 ? (
             <DayPlanner
@@ -486,11 +531,6 @@ function ResultsPageContent({
               stayStartDate={tripPlan.stayStartDate}
             />
           ) : null}
-
-          <AttractionMap
-            attractionIds={orderedAttractionIds}
-            priorityById={priorityById}
-          />
 
           {priorities.length > 0 ? (
             <BookingReminders

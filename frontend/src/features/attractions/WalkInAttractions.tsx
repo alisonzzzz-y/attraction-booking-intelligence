@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import { numberWord } from './bookingTimeline'
 import { detailLinkId, fromResults } from './detailLink'
+import { type ListMapLink, resultRowProps } from './listMapLink'
+import { MapButton } from './MapButton'
 import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
 import { localPhotosForAttraction } from './romeLocalPhotos'
@@ -12,6 +14,7 @@ export function WalkInAttractions({
   datesAreFixed,
   detailTo,
   isSaved,
+  map,
   onToggleSaved,
   priorities,
   stayEndDate,
@@ -19,6 +22,7 @@ export function WalkInAttractions({
 }: {
   datesAreFixed: boolean
   isSaved: (attractionId: string) => boolean
+  map: ListMapLink
   detailTo: (attractionId: string) => string
   onToggleSaved: (attractionId: string) => void
   priorities: RomeBookingPriority[]
@@ -41,7 +45,7 @@ export function WalkInAttractions({
           const { attractionId, attractionName, officialEvidence } = priority
           const photo = localPhotosForAttraction(attractionId)[0]
           return (
-            <li key={attractionId}>
+            <li key={attractionId} {...resultRowProps(attractionId, map)}>
               {photo ? (
                 <img alt={photo.alt} loading="lazy" src={photo.src} />
               ) : null}
@@ -66,6 +70,11 @@ export function WalkInAttractions({
                   isSaved={isSaved(attractionId)}
                   name={attractionName}
                   onToggle={() => onToggleSaved(attractionId)}
+                />
+                <MapButton
+                  attractionId={attractionId}
+                  map={map}
+                  name={attractionName}
                 />
               </div>
             </li>

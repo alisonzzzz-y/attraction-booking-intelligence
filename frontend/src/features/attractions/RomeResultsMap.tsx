@@ -1,6 +1,7 @@
 import type { Map as LeafletMap, Marker } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'react'
+import type { MapSelection } from './listMapLink'
 import { loadMapLibrary } from './mapLibrary'
 
 type MapState = 'loading' | 'ready' | 'failed'
@@ -18,7 +19,7 @@ export type MapPin = {
 type RomeResultsMapProps = {
   onSelect?: (attractionId: string) => void
   pins: MapPin[]
-  selectedAttractionId?: string
+  selection?: MapSelection
 }
 
 // The exact address and visible credit are required by the OpenStreetMap tile
@@ -29,16 +30,22 @@ const TILE_ATTRIBUTION =
 
 const SELECTED_PIN_CLASS = 'map-pin-selected'
 
+function pinOrder(pins: MapPin[], index: number) {
+  return (pins.length - index) * 1000
+}
+
 export function RomeResultsMap({
   onSelect,
   pins,
-  selectedAttractionId,
+  selection,
 }: RomeResultsMapProps) {
   const mapElementRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LeafletMap | null>(null)
   const markersRef = useRef<{ marker: Marker; pin: MapPin }[]>([])
   const onSelectRef = useRef(onSelect)
   const [mapState, setMapState] = useState<MapState>('loading')
+  // Counts the maps drawn, so a new one shows the current selection too.
+  const [drawnMaps, setDrawnMaps] = useState(0)
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -88,7 +95,7 @@ export function RomeResultsMap({
             keyboard: false,
             title: pin.name,
             // Earlier bookings stay on top where pins overlap.
-            zIndexOffset: (pins.length - index) * 1000,
+            zIndexOffset: pinOrder(pins, index),
           })
             .on('click', () => onSelectRef.current?.(pin.attractionId))
             .addTo(map),
@@ -96,6 +103,7 @@ export function RomeResultsMap({
         }))
         mapRef.current = map
         setMapState('ready')
+        setDrawnMaps((count) => count + 1)
       })
       .catch(() => {
         if (isActive) setMapState('failed')
@@ -110,16 +118,17 @@ export function RomeResultsMap({
   }, [pins])
 
   useEffect(() => {
-    if (mapState !== 'ready') return
-
-    markersRef.current.forEach(({ marker, pin }) => {
-      const isSelected = pin.attractionId === selectedAttractionId
+    markersRef.current.forEach(({ marker, pin }, index) => {
+      const isSelected = pin.attractionId === selection?.attractionId
       marker.getElement()?.classList.toggle(SELECTED_PIN_CLASS, isSelected)
+      marker.setZIndexOffset(
+        isSelected ? pinOrder(pins, -1) : pinOrder(pins, index),
+      )
       if (isSelected && onSelectRef.current) {
         mapRef.current?.panTo(marker.getLatLng())
       }
     })
-  }, [mapState, pins, selectedAttractionId])
+  }, [drawnMaps, pins, selection])
 
   return (
     <div className="map-frame">
