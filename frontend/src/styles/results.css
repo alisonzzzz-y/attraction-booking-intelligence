@@ -315,6 +315,15 @@
     20px 0 var(--pale);
 }
 
+/* This row has no space of its own above the title. */
+.ledger-row-same-date[data-on-map] {
+  box-shadow:
+    -20px 0 var(--pale),
+    20px 0 var(--pale),
+    -20px -14px var(--pale),
+    20px -14px var(--pale);
+}
+
 .walk-in-list li[data-on-map] {
   background: var(--pale);
   box-shadow: 0 0 0 10px var(--pale);
