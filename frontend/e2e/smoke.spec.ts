@@ -451,7 +451,7 @@ test('labels the Baths of Caracalla affiliate bundle separately from official ba
     page.getByRole('heading', { name: 'Baths of Caracalla' }),
   ).toBeVisible()
   await page
-    .getByRole('link', { name: 'How to book Baths of Caracalla' })
+    .getByRole('link', { name: 'Before you go to Baths of Caracalla' })
     .click()
   const detail = page.getByRole('article')
   await detail.getByText('Third-party tickets').click()
@@ -607,6 +607,9 @@ test('lists every attraction while the booking order is still loading', async ({
     '13 June',
     '13 June',
     '17 June',
+    'Walk in',
+    'Walk in',
+    'Walk in',
   ])
   // The page stays quiet while it waits, also after a while.
   await page.waitForTimeout(6_000)
@@ -628,7 +631,9 @@ test("keeps the reader's place in the list after opening an attraction", async (
   await page.goto(
     '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
   )
-  const link = page.getByRole('link', { name: 'How to book Trevi Fountain' })
+  const link = page.getByRole('link', {
+    name: 'Before you go to Trevi Fountain',
+  })
   await link.scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => window.scrollY)
   expect(before).toBeGreaterThan(500)

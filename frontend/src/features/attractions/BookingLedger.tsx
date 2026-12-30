@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import { bookingGuidance } from './bookingGuidance'
-import { planningRule } from './planningRules'
+import { planningRule, walkInPolicy } from './planningRules'
 import { formatDayMonth, targetReason } from './bookingTimeline'
 import { detailLinkId, fromResults } from './detailLink'
 import { type ListMapLink, resultRowProps } from './listMapLink'
 import { MapButton } from './MapButton'
 import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
+import { walkInCopy } from './resultPresentation'
 import { romeAttractionOverview } from './romeAttractionOverviews'
 import { localPhotosForAttraction } from './romeLocalPhotos'
 import { SaveButton } from './SaveButton'
@@ -39,7 +40,7 @@ export function BookingLedger({
     const rule = priority ?? planningRule(attractionId)
     return rule ? bookingGuidance(rule, stayStartDate) : undefined
   })
-  // A stay that has started has no booking dates, so no column for them.
+  // A stay that has started has no booking dates.
   const hasDates = guidance.some((item) => item?.targetDate)
 
   return (
@@ -52,6 +53,9 @@ export function BookingLedger({
         const reason = guidance[index]
           ? targetReason(guidance[index], stayStartDate)
           : ''
+        // Until the official rules load, the list also has the attractions that
+        // need no booking.
+        const policy = priority ? undefined : walkInPolicy(attractionId)
         return (
           <li
             className="ledger-row"
@@ -66,8 +70,14 @@ export function BookingLedger({
                       ? 'Book now'
                       : formatDayMonth(targetDate, stayStartDate)}
                   </p>
+                ) : policy ? (
+                  <p className="display">Walk in</p>
                 ) : null}
-                {reason ? <p className="soft">{reason}</p> : null}
+                {policy ? (
+                  <p className="soft">{walkInCopy(policy)}</p>
+                ) : reason ? (
+                  <p className="soft">{reason}</p>
+                ) : null}
               </div>
             ) : null}
             <div className="ledger-text">
@@ -80,12 +90,14 @@ export function BookingLedger({
               </p>
               <div className="ledger-actions">
                 <Link
-                  aria-label={`How to book ${name}`}
+                  aria-label={
+                    policy ? `Before you go to ${name}` : `How to book ${name}`
+                  }
                   id={detailLinkId(attractionId)}
                   state={fromResults}
                   to={detailTo(attractionId)}
                 >
-                  How to book
+                  {policy ? 'Before you go' : 'How to book'}
                 </Link>
                 <SaveButton
                   isSaved={isSaved(attractionId)}

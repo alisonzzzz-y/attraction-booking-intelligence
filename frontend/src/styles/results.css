@@ -295,7 +295,7 @@
 
 .results-list {
   display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) 38%;
+  grid-template: auto 1fr / minmax(0, 1fr) 44%;
 }
 
 .results-list:last-child {
@@ -414,8 +414,7 @@
 
 .needs-note {
   max-width: 40em;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  margin-top: 20px;
   font-size: 16px;
 }
 
@@ -430,18 +429,28 @@
 .ledger-row {
   padding: 22px;
   display: grid;
-  grid-template-columns: 270px 1fr 330px;
-  gap: 40px;
+  grid-template: auto 1fr / minmax(0, 1fr) 42%;
+  gap: 12px 26px;
 }
 
-/* Without dates the text starts at the edge of the card. */
+/* Without dates the name comes first. */
 .ledger-undated .ledger-row {
-  grid-template-columns: 1fr 330px;
+  grid-template-rows: 1fr;
+}
+
+.ledger-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.ledger-date .display {
+  font-size: 34px;
+  font-weight: 800;
 }
 
 .ledger-date .soft {
-  max-width: 14em;
-  margin-top: 6px;
   font-size: 15px;
   line-height: 1.4;
 }
@@ -489,15 +498,23 @@
   }
 }
 
+.ledger-photo {
+  grid-area: 1 / 2 / -1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The photo is as tall as the text beside it. */
 .ledger-photo img {
   width: 100%;
-  height: 196px;
+  min-height: 0;
+  flex: 1 0 220px;
   border-radius: var(--radius);
   object-fit: cover;
 }
 
 .ledger-photo .photo-credit {
-  margin-top: 7px;
+  margin-top: 5px;
 }
 
 /* Walk in */
@@ -540,14 +557,12 @@
   margin-top: 16px;
 }
 
-.walk-in-list .soft,
-.walk-in-list .photo-credit {
+.walk-in-list :is(.soft, .photo-credit) {
   margin-top: 5px;
-  font-size: 16px;
 }
 
-.walk-in-list .photo-credit {
-  font-size: 13px;
+.walk-in-list .soft {
+  font-size: 16px;
 }
 
 .walk-in-list .ledger-actions {
@@ -982,29 +997,12 @@
     max-width: 17rem;
   }
 
-  .ledger-row {
-    grid-template-columns: 124px minmax(0, 1fr) 24%;
-    gap: 22px;
-  }
-
-  .ledger-undated .ledger-row {
-    grid-template-columns: minmax(0, 1fr) 24%;
-  }
-
-  .ledger-date .display {
-    font-size: 24px;
-  }
-
-  .ledger-photo img {
-    height: 136px;
-  }
-
   .walk-in {
     padding-right: 24px;
   }
 
   .walk-in-list img {
-    height: 190px;
+    height: 230px;
   }
 }
 
@@ -1088,25 +1086,8 @@
     }
   }
 
-  .ledger-row {
-    grid-template-columns: 118px 1fr 200px;
-    gap: 20px;
-  }
-
-  .ledger-undated .ledger-row {
-    grid-template-columns: 1fr 200px;
-  }
-
-  .ledger-date .display {
-    font-size: 24px;
-  }
-
   :is(.save-button, .map-button, .ledger-actions a) {
     min-height: 44px;
-  }
-
-  .ledger-photo img {
-    height: 150px;
   }
 
   .day-plan {
@@ -1148,28 +1129,15 @@
 
   .ledger-row {
     padding: 18px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .ledger-undated .ledger-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ledger-date {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
+    grid-template: none / minmax(0, 1fr);
+    gap: 8px;
   }
 
   .ledger-date .display {
-    font-size: 18px;
+    font-size: 28px;
   }
 
   .ledger-date .soft {
-    max-width: none;
-    margin: 0;
     font-size: 14.5px;
   }
 

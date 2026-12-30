@@ -1057,6 +1057,9 @@ describe('ResultsPage', () => {
       '3 September',
       '3 September',
       '7 September',
+      'Walk in',
+      'Walk in',
+      'Walk in',
     ])
     expect(document.body).not.toHaveTextContent(
       /checking|no date yet|loading the official|waking up/i,
@@ -1070,7 +1073,8 @@ describe('ResultsPage', () => {
       expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled(),
     )
     expect(attractionNames()).toEqual(namesBefore)
-    expect(ledgerDates()).toEqual(datesBefore)
+    // The last three move to their own section.
+    expect(ledgerDates()).toEqual(datesBefore.slice(0, 7))
     expect(
       screen.getByRole('button', { name: 'Remove Pantheon' }),
     ).toHaveAttribute('aria-pressed', 'true')
@@ -1299,7 +1303,8 @@ describe('ResultsPage', () => {
     expect(
       screen.getByText('The official details are temporarily unavailable.'),
     ).toBeInTheDocument()
-    expect(ledgerDates()).toHaveLength(7)
+    // Every card says something, also without the backend.
+    expect(ledgerDates()).toHaveLength(10)
     expect(
       screen.getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()

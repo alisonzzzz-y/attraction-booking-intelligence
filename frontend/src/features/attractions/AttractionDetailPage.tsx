@@ -16,7 +16,7 @@ import { cameFromResults } from './detailLink'
 import { mapPins } from './mapPins'
 import { nearestPins } from './nearbyAttractions'
 import { PhotoCredit } from './PhotoCredit'
-import { planningRule } from './planningRules'
+import { planningRule, walkInPolicy } from './planningRules'
 import { walkInCopy } from './resultPresentation'
 import {
   nameInSentence,
@@ -267,9 +267,14 @@ function BookingDate({
   stayStartDate: string
 }) {
   const rule = priority ?? planningRule(attractionId)
+  const policy = walkInPolicy(attractionId)
   return (
     <div>
-      {rule ? <DateOfRule rule={rule} stayStartDate={stayStartDate} /> : null}
+      {rule ? (
+        <DateOfRule rule={rule} stayStartDate={stayStartDate} />
+      ) : policy ? (
+        <WalkIn policy={policy} />
+      ) : null}
       {priority || priorityIsPending ? null : (
         <p className="soft" role="alert">
           The official details are temporarily unavailable.{' '}
@@ -279,6 +284,15 @@ function BookingDate({
         </p>
       )}
     </div>
+  )
+}
+
+function WalkIn({ policy }: { policy: Parameters<typeof walkInCopy>[0] }) {
+  return (
+    <>
+      <p className="display">Walk in</p>
+      <p className="soft">{walkInCopy(policy)}</p>
+    </>
   )
 }
 
@@ -293,11 +307,13 @@ function DateOfRule({
   const { originalTargetDate, targetDate } = guidance
   if (!targetDate) {
     const policy = rule.officialEvidence?.policy
-    const isWalkIn = rule.priority === 'CAN_WAIT' && policy
+    if (rule.priority === 'CAN_WAIT' && policy) {
+      return <WalkIn policy={policy} />
+    }
     return (
       <>
-        <p className="display">{isWalkIn ? 'Walk in' : 'No date yet'}</p>
-        <p className="soft">{isWalkIn ? walkInCopy(policy) : guidance.why}</p>
+        <p className="display">No date yet</p>
+        <p className="soft">{guidance.why}</p>
       </>
     )
   }

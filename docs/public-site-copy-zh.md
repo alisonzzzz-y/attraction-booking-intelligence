@@ -121,6 +121,7 @@
 - `Official sale date`：官方开售日期
 - `Our date was 5 November. Check the official calendar now.`：我们估算的日期是 11 月 5 日，请现在查看官方日历。
 - `Closed on Monday 21 June.` / `Closed on 4 of the 6 days of your stay.`：6 月 21 日周一闭馆 / 停留的 6 天中有 4 天闭馆
+- `Walk in`，配 `Free entry` / `No advance booking needed` / `Free from outside`：直接前往，配免费进入 / 无需提前预约 / 外部免费参观（官方信息加载前显示在卡片的日期位置）
 - `How to book` / `Before you go`：如何预订 / 出发前看看
 - `Save` / `Saved`：收藏 / 已收藏
 - `2 saved of 10`：10 个中已收藏 2 个
