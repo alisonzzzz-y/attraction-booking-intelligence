@@ -29,9 +29,16 @@
 
 ### 示例行程
 
-- `One Rome trip, seven bookings to make`：一次罗马之行，要订七项
-- `An example for a stay from 20 to 25 June 2027. The Vatican Museums come first by a month. The last four fall within two weeks of arrival.`：以 2027 年 6 月 20 日至 25 日的停留为例。梵蒂冈博物馆比其他景点早一个月，最后四项都在到达前两周内。
-- `Each photo is sized by the days until the next booking. The dates are our planning estimates, except the Colosseum, which follows its official sale date.`：每张照片的大小代表距离下一次预订的天数。日期是我们的规划估算，只有斗兽场采用官方开售日期。
+- `Seven bookings before Rome`：去罗马前要订七项
+- `For a stay from 20 to 25 June 2027. Change the dates above to see your own.`：以 2027 年 6 月 20 日至 25 日的停留为例。修改上面的日期，可以看到你自己的预订日期。
+- `Book by 21 April` / `On sale 21 May` / `Book now` / `You arrive`：4 月 21 日前预订 / 5 月 21 日开始售票 / 现在就订 / 你到达
+- `Colosseum, on sale`：斗兽场，开始售票
+- `Each photo is sized by the days until the next booking. The dates are our planning estimates, except the Colosseum, which follows its official sale date. We do not check ticket availability.`：每张照片的大小代表距离下一次预订的天数。日期是我们的规划估算，只有斗兽场采用官方开售日期。我们不查询余票。
+- `Why this order`：为什么这样排序
+- `Loading the explanation...`：正在加载说明
+- `The explanation is not available now. The dates above do not depend on it.`：现在无法显示说明。上面的日期不受影响。
+- `Generated from our booking rules, without AI.`：由我们的预约规则生成，没有使用 AI。
+- `Written by AI from our checked official facts.`：由 AI 根据我们核对过的官方事实撰写。
 
 ### 官方核对
 
@@ -106,12 +113,10 @@
 
 ## 结果页、删除行程和找不到页面
 
-- `Seven bookings before Rome`：去罗马前要订七项（数字随日期变化；还没有日期时显示 `Your bookings before Rome`）
 - `Change dates`：修改日期
-- `Book by 21 April` / `Book now` / `You arrive`：4 月 21 日前预订 / 现在就订 / 你到达
-- `Colosseum, on sale`：斗兽场，开始售票
-- `Each photo is sized by the days until your next booking. The dates are our planning estimates, except the Colosseum, which follows its official sale date. We do not check ticket availability.`：每张照片的大小代表距离下一次预订的天数。日期是我们的规划估算，只有斗兽场采用官方开售日期。我们不查询余票。
-- `What each one needs`：每个景点需要什么
+- `Book now`：现在就订
+- `The dates are our planning estimates, except the Colosseum, which follows its official sale date. We do not check ticket availability.`：日期是我们的规划估算，只有斗兽场采用官方开售日期。我们不查询余票。
+- `What each one needs`：每个景点需要什么（还没有日期时显示 `Ten Rome attractions`）
 - `Our estimate, 60 days ahead`：我们的估算，提前 60 天
 - `Official sale date`：官方开售日期
 - `Our date was 5 November. Check the official calendar now.`：我们估算的日期是 11 月 5 日，请现在查看官方日历。
@@ -130,9 +135,6 @@
 - `The booking dates are temporarily unavailable.`：预订日期暂时无法显示。
 - `The list below is not in order of urgency.`：下面的列表没有按紧急程度排序。
 - `The first day of this stay has passed.`：这次停留的第一天已经过去。
-- `Why this order`：为什么这样排序
-- `Generated from our booking rules, without AI.`：由我们的预约规则生成，没有使用 AI。
-- `Written by AI from our checked official facts.`：由 AI 根据我们核对过的官方事实撰写。
 - `Delete saved trip`：删除已保存的行程
 - `Delete this trip for everyone who has the link? This cannot be undone.`：要为所有持有链接的人删除这个行程吗？此操作无法撤销。
 - `Yes, delete it` / `Keep trip`：确认删除 / 保留行程

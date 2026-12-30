@@ -471,45 +471,6 @@ function savedTripResponse(
   }
 }
 
-const bookingOrderNames = [
-  ['vatican-museums-sistine-chapel', 'Vatican Museums and Sistine Chapel'],
-  ['colosseum-archaeological-park', 'Colosseum, Roman Forum and Palatine Hill'],
-  ['borghese-gallery', 'Borghese Gallery'],
-  ['domus-aurea', 'Domus Aurea'],
-  ['castel-sant-angelo', "Castel Sant'Angelo"],
-  ['pantheon', 'Pantheon'],
-  ['capitoline-museums', 'Capitoline Museums'],
-  ['st-peters-basilica', "St. Peter's Basilica"],
-  ['baths-of-caracalla', 'Baths of Caracalla'],
-  ['trevi-fountain', 'Trevi Fountain'],
-]
-
-function stubWithExplanation(
-  mode: 'MODEL' | 'TEMPLATE_FALLBACK',
-  order = bookingOrderNames,
-) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((input: RequestInfo | URL) =>
-      Promise.resolve(
-        String(input).includes('/booking-explanation?')
-          ? jsonResponse({
-              mode,
-              summary: 'Start with the Vatican Museums.',
-              facts: order.map(([attractionId, attractionName]) => ({
-                attractionId,
-                attractionName,
-                factualBasis: `Checked rule for ${attractionName}.`,
-                checkedOn: '2026-12-22',
-              })),
-              boundaryNotice: 'No live availability.',
-            })
-          : successfulResponseFor(input),
-      ),
-    ),
-  )
-}
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-08-01T10:00:00Z'))
@@ -952,10 +913,21 @@ describe('ResultsPage', () => {
     expect(
       screen.getAllByRole('link', { name: /^(How to book|Before you go to)/ }),
     ).toHaveLength(10)
-    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Seven bookings before Rome' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'What each one needs',
+      }),
     ).toBeInTheDocument()
+    // The photos of the booking order are on the home page.
+    expect(document.querySelector('.booking-strip')).toBeNull()
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([input]) =>
+          String(input).includes('/booking-explanation?'),
+        ),
+    ).toBe(false)
     expect(
       screen.getByRole('heading', { name: 'Three you can walk into' }),
     ).toBeInTheDocument()
@@ -1393,14 +1365,14 @@ describe('ResultsPage', () => {
     renderResults(
       '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25&dateMode=flexible&travelMonth=2027-06&tripLengthDays=5&lengthFlexDays=1',
     )
-    expect(await screen.findByText('Book by 21 April')).toBeVisible()
+    expect(await screen.findByText('21 April')).toBeVisible()
     expect(
-      screen.getByText('Colosseum, on sale, Borghese Gallery'),
+      screen.getByText(/except the Colosseum, which follows its official/),
     ).toBeVisible()
     expect(screen.getByText('Official sale date')).toBeVisible()
     expect(screen.getByText('Our estimate, 60 days ahead')).toBeVisible()
-    // Once in the strip, then in the rows of the Castel and the Pantheon.
-    expect(screen.getAllByText('13 June')).toHaveLength(3)
+    // In the rows of the Castel and the Pantheon.
+    expect(screen.getAllByText('13 June')).toHaveLength(2)
     expect(screen.queryByText('Book now')).not.toBeInTheDocument()
     const detail = await openDetails(user, 'Pantheon')
     expect(within(detail).getByText('Book by 13 June 2027')).toBeVisible()
@@ -1411,68 +1383,9 @@ describe('ResultsPage', () => {
     renderResults(
       '/results?city=rome&stayStartDate=2027-07-20&stayEndDate=2027-07-25',
     )
-    expect(await screen.findByText('Book by 21 May')).toBeVisible()
-    expect(screen.getAllByText('20 June')).toHaveLength(3)
-    expect(screen.getAllByText('13 July')).toHaveLength(3)
-  })
-
-  it.each([
-    ['MODEL', 'Written by AI from our checked official facts.'],
-    ['TEMPLATE_FALLBACK', 'Generated from our booking rules, without AI.'],
-  ] as const)(
-    'labels where the explanation came from: %s',
-    async (mode, label) => {
-      const user = userEvent.setup()
-      stubWithExplanation(mode)
-      renderResults()
-
-      const explanation = await screen.findByRole('group', {
-        name: 'Why this order',
-      })
-      expect(explanation).toHaveTextContent('Start with the Vatican Museums.')
-      expect(explanation).toHaveTextContent(label)
-      await user.click(within(explanation).getByText('Why this order'))
-      expect(
-        within(explanation)
-          .getAllByRole('listitem')
-          .map((item) => within(item).getByText(/:$/).textContent),
-      ).toEqual(attractionNames().map((name) => `${name}:`))
-    },
-  )
-
-  it('hides an explanation that describes a different order', async () => {
-    stubWithExplanation('MODEL', [...bookingOrderNames].reverse())
-    renderResults()
-
-    await screen.findByText('What each one needs')
-    await waitFor(() =>
-      expect(
-        vi
-          .mocked(fetch)
-          .mock.calls.some(([input]) =>
-            String(input).includes('/booking-explanation?'),
-          ),
-      ).toBe(true),
-    )
-    expect(screen.queryByText('Why this order')).not.toBeInTheDocument()
-  })
-
-  it('keeps the booking order when the explanation fails', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(
-          String(input).includes('/booking-explanation?')
-            ? jsonResponse({}, 503)
-            : successfulResponseFor(input),
-        ),
-      ),
-    )
-    renderResults()
-
-    expect(await screen.findByText('What each one needs')).toBeInTheDocument()
-    expect(screen.queryByText('Why this order')).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(await screen.findByText('21 May')).toBeVisible()
+    expect(screen.getAllByText('20 June')).toHaveLength(2)
+    expect(screen.getAllByText('13 July')).toHaveLength(2)
   })
 
   it('shows closing days within the stay and flags an old official check', async () => {

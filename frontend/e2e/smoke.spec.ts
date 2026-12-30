@@ -63,6 +63,36 @@ test('loads the public preview and opens the methodology page', async ({
   await expect(page).toHaveURL(/\/methodology$/)
 })
 
+test('opens a home page photo to its full width under the mouse', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const photos = page.locator('.home-order .strip-photo')
+  await expect(photos).toHaveCount(7)
+  const strip = page.locator('.home-order .strip-photos')
+  await strip.scrollIntoViewIfNeeded()
+  const width = async (index: number) =>
+    Math.round((await photos.nth(index).boundingBox())!.width)
+  const castel = 4
+  const closed = await width(castel)
+  expect(closed).toBeLessThan(60)
+
+  await photos.nth(castel).hover()
+  // The photo is 390 pixels high and three to two.
+  await expect.poll(() => width(castel)).toBe(585)
+  await expect(photos.nth(castel).getByText('Book by 13 June')).toBeVisible()
+  // The others give way, so the strip keeps its size.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+
+  await page.getByRole('heading', { name: /bookings before Rome/ }).hover()
+  await expect.poll(() => width(castel)).toBe(closed)
+})
+
 test('keeps Rome stay dates in the results URL', async ({ page }) => {
   await page.route('**/api/v1/rome/attractions?**', async (route) => {
     await route.fulfill({ status: 503 })
@@ -132,6 +162,8 @@ for (const { height, layout, width } of [
       (await map.boundingBox())!,
       (await list.boundingBox())!,
     ]
+    // The page starts with the list and the map.
+    expect(mapBox.y).toBeLessThan(height / 2)
     if (layout === 'beside') {
       expect(mapBox.x).toBeGreaterThanOrEqual(listBox.x + listBox.width)
     } else {

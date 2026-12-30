@@ -3,30 +3,31 @@ import { Link, useNavigate } from 'react-router-dom'
 import { formatDayMonth, stayDays } from '../attractions/bookingTimeline'
 import { exactStayError } from './tripDates'
 
+export type Stay = { stayEndDate: string; stayStartDate: string }
+
 // The two dates of a stay, asked for in one sentence.
 export function StaySentenceForm({
-  initialEndDate,
-  initialStartDate,
+  onChange,
+  stay: { stayEndDate, stayStartDate },
   today,
 }: {
-  initialEndDate: string
-  initialStartDate: string
+  onChange: (stay: Stay) => void
+  stay: Stay
   today: string
 }) {
   const navigate = useNavigate()
-  const [stayStartDate, setStayStartDate] = useState(initialStartDate)
-  const [stayEndDate, setStayEndDate] = useState(initialEndDate)
   const [error, setError] = useState('')
 
   function changeStart(date: string) {
+    let endDate = stayEndDate
     // A later arrival keeps the length of the stay.
     if (date && stayStartDate && stayEndDate && stayEndDate < date) {
       const nights = stayDays(stayStartDate, stayEndDate).length - 1
       const end = new Date(`${date}T00:00:00Z`)
       end.setUTCDate(end.getUTCDate() + Math.max(nights, 0))
-      setStayEndDate(end.toISOString().slice(0, 10))
+      endDate = end.toISOString().slice(0, 10)
     }
-    setStayStartDate(date)
+    onChange({ stayEndDate: endDate, stayStartDate: date })
     setError('')
   }
 
@@ -61,7 +62,7 @@ export function StaySentenceForm({
             label="Departure date"
             min={stayStartDate || today}
             onChange={(date) => {
-              setStayEndDate(date)
+              onChange({ stayEndDate: date, stayStartDate })
               setError('')
             }}
             value={stayEndDate}

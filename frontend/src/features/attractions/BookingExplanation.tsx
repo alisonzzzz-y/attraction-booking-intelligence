@@ -1,32 +1,65 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchRomeBookingExplanation } from '../../shared/api/romeBookingExplanation'
+import { useState } from 'react'
+import {
+  fetchRomeBookingExplanation,
+  type RomeBookingExplanation,
+} from '../../shared/api/romeBookingExplanation'
+import { SlowServerNotice } from '../../shared/SlowServerNotice'
 import { formatPlanningDate } from './bookingGuidance'
 
-// Extra help beside the list. If it fails, or describes a different order from
-// the page, nothing is shown and the list keeps working.
+// Extra help below the photos. It asks the backend only when someone opens it.
+// An explanation of a different order from the page is not shown.
 export function BookingExplanation({
-  attractionIds,
+  bookingIds,
   stayEndDate,
   stayStartDate,
 }: {
-  attractionIds: string[]
+  // The attractions that need a booking, in the order of the page.
+  bookingIds: string[]
   stayEndDate: string
   stayStartDate: string
 }) {
-  const { data } = useQuery({
+  const [isOpen, setIsOpen] = useState(false)
+  const { data, isPending } = useQuery({
+    enabled: isOpen,
     queryKey: ['rome-booking-explanation', stayStartDate, stayEndDate],
     queryFn: ({ signal }) =>
       fetchRomeBookingExplanation(stayStartDate, stayEndDate, signal),
     retry: false,
   })
   const matchesPage =
-    data?.facts.map((fact) => fact.attractionId).join() === attractionIds.join()
-
-  if (!data || !matchesPage) return null
+    data?.facts
+      .map((fact) => fact.attractionId)
+      .filter((attractionId) => bookingIds.includes(attractionId))
+      .join() === bookingIds.join()
 
   return (
-    <details aria-label="Why this order" className="booking-explanation">
+    <details
+      aria-label="Why this order"
+      className="booking-explanation"
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+    >
       <summary>Why this order</summary>
+      {data && matchesPage ? (
+        <ExplanationText data={data} />
+      ) : isPending ? (
+        <div role="status">
+          <p>Loading the explanation...</p>
+          <SlowServerNotice />
+        </div>
+      ) : (
+        <p role="status">
+          The explanation is not available now. The dates above do not depend on
+          it.
+        </p>
+      )}
+    </details>
+  )
+}
+
+function ExplanationText({ data }: { data: RomeBookingExplanation }) {
+  return (
+    <>
       <p>{data.summary}</p>
       <p className="soft">
         {data.mode === 'MODEL'
@@ -42,6 +75,6 @@ export function BookingExplanation({
         ))}
       </ul>
       <p className="soft">{data.boundaryNotice}</p>
-    </details>
+    </>
   )
 }

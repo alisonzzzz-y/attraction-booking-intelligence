@@ -23,7 +23,7 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
   console.log(`List after ${Date.now() - startedAt} ms`)
   // The free backend may need up to two minutes to wake up.
   await expect(
-    page.getByRole('heading', { name: 'Seven bookings before Rome' }),
+    page.getByRole('heading', { name: 'What each one needs' }),
   ).toBeVisible({
     timeout: 130_000,
   })

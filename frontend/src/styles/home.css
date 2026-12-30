@@ -126,13 +126,13 @@
   opacity: 1;
 }
 
-/* Example trip */
+/* Booking order */
 
-.home-example {
+.home-order {
   padding-top: var(--gap);
 }
 
-.home-example > .page-section {
+.home-order > .page-section {
   padding-bottom: 44px;
   display: grid;
   grid-template-columns: 1.25fr 1fr;
@@ -140,11 +140,11 @@
   align-items: end;
 }
 
-.home-example h2 {
+.home-order h2 {
   font-size: clamp(46px, 4.7vw, 72px);
 }
 
-.home-example > .page-section p {
+.home-order > .page-section p {
   font-size: 19px;
 }
 
@@ -237,7 +237,7 @@
     justify-self: start;
   }
 
-  .home-example > .page-section,
+  .home-order > .page-section,
   .home-checks {
     gap: 40px;
   }
@@ -290,17 +290,17 @@
     width: 100%;
   }
 
-  .home-example > .page-section {
+  .home-order > .page-section {
     padding-bottom: 26px;
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .home-example h2 {
+  .home-order h2 {
     font-size: 42px;
   }
 
-  .home-example > .page-section p,
+  .home-order > .page-section p,
   .home-checks p,
   .home-keep > div p {
     font-size: 16px;

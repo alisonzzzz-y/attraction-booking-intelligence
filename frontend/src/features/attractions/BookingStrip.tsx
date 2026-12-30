@@ -1,11 +1,13 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  bookingDateText,
   formatDayMonth,
   stepNames,
   stripLayout,
   type BookingStep,
 } from './bookingTimeline'
+import { shortAttractionName } from './romeAttractionOverviews'
 import {
   localPhotosForAttraction,
   type LocalAttractionPhoto,
@@ -30,7 +32,8 @@ function stripPhoto(attractionId: string) {
 }
 
 // The photos show how long each booking can wait: one share of the width, or of
-// the height on a phone, for every day until the next booking date.
+// the height on a phone, for every day until the next booking date. On a wide
+// screen a photo opens to its full width while the mouse is on it.
 export function BookingStrip({
   children,
   highlightedAttractionId,
@@ -42,13 +45,15 @@ export function BookingStrip({
   stayStartDate: string
   steps: BookingStep[]
 }) {
+  const [openAttractionId, setOpenAttractionId] = useState<string>()
   const { labels, rowHeights, totalDays } = stripLayout(steps)
   if (totalDays === 0) return null
 
   const photos = steps.map((step) =>
-    step.bookings.flatMap(
-      ({ priority }) => stripPhoto(priority.attractionId) ?? [],
-    ),
+    step.bookings.flatMap(({ guidance, priority }) => {
+      const photo = stripPhoto(priority.attractionId)
+      return photo ? { ...photo, guidance, priority } : []
+    }),
   )
   const lastRow = Math.max(...labels.map(({ row }) => row))
   const lastRowOnTheLeft = Math.max(
@@ -58,6 +63,7 @@ export function BookingStrip({
   return (
     <div
       className={`booking-strip${highlightedAttractionId ? ' booking-strip-small' : ''}`}
+      data-open={openAttractionId ? true : undefined}
       style={
         {
           '--columns': steps.map((step) => `${step.days}fr`).join(' '),
@@ -67,7 +73,11 @@ export function BookingStrip({
         } as CSSProperties
       }
     >
-      <div aria-hidden="true" className="strip-photos">
+      <div
+        aria-hidden="true"
+        className="strip-photos"
+        onMouseLeave={() => setOpenAttractionId(undefined)}
+      >
         {steps.map((step, index) => {
           const isDimmed =
             highlightedAttractionId &&
@@ -80,20 +90,49 @@ export function BookingStrip({
           return (
             <div
               className={`strip-step${isDimmed ? ' strip-step-dimmed' : ''}${widthPerPhoto > 180 ? ' strip-step-wide' : ''}`}
-              key={step.date}
+              // Not the date, so the photos glide when the stay changes.
+              key={step.bookings[0].priority.attractionId}
               style={{ '--photos': photos[index].length } as CSSProperties}
             >
-              {photos[index].map(({ photo, position }) => (
-                <img
-                  alt=""
-                  // On the home page the opening photo loads first.
-                  fetchPriority="low"
-                  key={photo.src}
-                  loading="lazy"
-                  src={photo.src}
-                  style={{ objectPosition: position }}
-                />
-              ))}
+              {photos[index].map(({ guidance, photo, position, priority }) => {
+                const { attractionId, attractionName } = priority
+                const days = step.days / photos[index].length
+                return (
+                  <div
+                    className="strip-photo"
+                    data-open={openAttractionId === attractionId || undefined}
+                    key={attractionId}
+                    onMouseEnter={
+                      highlightedAttractionId
+                        ? undefined
+                        : () => setOpenAttractionId(attractionId)
+                    }
+                    style={
+                      {
+                        '--days': days,
+                        '--share': days / totalDays,
+                      } as CSSProperties
+                    }
+                  >
+                    <img
+                      alt=""
+                      // On the home page the opening photo loads first.
+                      fetchPriority="low"
+                      loading="lazy"
+                      src={photo.src}
+                      style={{ objectPosition: position }}
+                    />
+                    {highlightedAttractionId ? null : (
+                      <p className="strip-caption">
+                        <span className="display">
+                          {shortAttractionName(attractionId, attractionName)}
+                        </span>
+                        {bookingDateText(guidance, stayStartDate)}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )
         })}
@@ -109,7 +148,13 @@ export function BookingStrip({
             {steps.map((step, index) => (
               <li
                 className={`strip-label strip-label-${labels[index].align}`}
-                key={step.date}
+                data-open={
+                  step.bookings.some(
+                    ({ priority }) =>
+                      priority.attractionId === openAttractionId,
+                  ) || undefined
+                }
+                key={step.bookings[0].priority.attractionId}
                 style={
                   {
                     '--row': labels[index].row,

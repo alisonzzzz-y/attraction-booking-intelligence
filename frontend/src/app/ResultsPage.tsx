@@ -2,9 +2,7 @@ import { Activity, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AttractionDetailPage } from '../features/attractions/AttractionDetailPage'
 import { AttractionMap } from '../features/attractions/AttractionMap'
-import { BookingExplanation } from '../features/attractions/BookingExplanation'
 import { BookingLedger } from '../features/attractions/BookingLedger'
-import { BookingStrip } from '../features/attractions/BookingStrip'
 import {
   bookingSteps,
   formatStay,
@@ -247,10 +245,6 @@ function ResultsPageContent({
     tripPlan.lengthFlexDays,
   )
   const steps = bookingSteps(priorities, tripPlan.stayStartDate)
-  const bookingCount = steps.reduce(
-    (count, step) => count + step.bookings.length,
-    0,
-  )
   const followsColosseumSale = steps.some((step) =>
     step.bookings.some(({ guidance }) => isOfficialSaleDate(guidance)),
   )
@@ -329,93 +323,116 @@ function ResultsPageContent({
       ) : null}
       <Activity mode={openAttractionId ? 'hidden' : 'visible'}>
         <div className="results-page">
-          <header className="page-section results-header">
-            <h1>
-              {bookingCount > 0
-                ? `${numberWord(bookingCount)} ${bookingCount === 1 ? 'booking' : 'bookings'} before Rome`
-                : 'Your bookings before Rome'}
-            </h1>
-            <div>
-              <p>
-                {flexibleDates ??
-                  formatStay(tripPlan.stayStartDate, tripPlan.stayEndDate)}
-              </p>
-              <Link
-                state={{ attractionIds: favouriteAttractionIds }}
-                to={`/plan?${tripParams(tripPlan, tripId)}`}
-              >
-                Change dates
-              </Link>
-            </div>
-          </header>
-
-          <div className="page-section results-notices">
-            {datesChanged ? (
-              <p className="notice" role="status">
-                <strong>These new dates are not saved yet.</strong> Select
-                &quot;Save changes&quot; to update your trip.
-              </p>
-            ) : null}
-
-            {stayHasStarted ? (
-              <p className="notice">
-                <strong>The first day of this stay has passed.</strong> Change
-                the dates to get new booking dates.
-              </p>
-            ) : null}
-
-            {priorityIsPending ? (
-              <div className="notice" role="status">
-                <strong>Loading your booking order...</strong>
-                <p>
-                  You can look around and save attractions now. The booking
-                  dates will appear here, and the order may change.
-                </p>
-                <SlowServerNotice />
-              </div>
-            ) : null}
-
-            {priorityIsError ? (
-              <div className="notice notice-error" role="alert">
-                <strong>The booking dates are temporarily unavailable.</strong>
-                <p>
-                  {priorityError instanceof Error
-                    ? priorityError.message
-                    : 'The booking priority service could not complete this request.'}
-                </p>
-                <p>The list below is not in order of urgency.</p>
-                <button
-                  className="button"
-                  onClick={() => refetchPriority()}
-                  type="button"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-          {steps.length > 0 ? (
-            <BookingStrip stayStartDate={tripPlan.stayStartDate} steps={steps}>
-              <p>
-                Each photo is sized by the days until your next booking. The
-                dates are our planning estimates
-                {followsColosseumSale
-                  ? ', except the Colosseum, which follows its official sale date'
-                  : ''}
-                . We do not check ticket availability.
-              </p>
-              <BookingExplanation
-                attractionIds={priorities.map(
-                  (priority) => priority.attractionId,
-                )}
-                stayEndDate={tripPlan.stayEndDate}
-                stayStartDate={tripPlan.stayStartDate}
-              />
-            </BookingStrip>
-          ) : null}
-
           <div className="results-list">
+            <header className="page-section results-top">
+              <h1 id="ledger-title">
+                {priorities.length > 0
+                  ? 'What each one needs'
+                  : `${numberWord(orderedAttractionIds.length)} Rome attractions`}
+              </h1>
+              <div className="results-actions">
+                <p>
+                  {flexibleDates ??
+                    formatStay(
+                      tripPlan.stayStartDate,
+                      tripPlan.stayEndDate,
+                    )}{' '}
+                  <Link
+                    state={{ attractionIds: favouriteAttractionIds }}
+                    to={`/plan?${tripParams(tripPlan, tripId)}`}
+                  >
+                    Change dates
+                  </Link>
+                </p>
+                <div className="save-bar">
+                  <p aria-live="polite">
+                    {isSaving ? (
+                      <SlowServerNotice />
+                    ) : saveError ? (
+                      saveError instanceof Error ? (
+                        saveError.message
+                      ) : (
+                        'The trip could not be saved. Please try again.'
+                      )
+                    ) : (
+                      saveFeedback
+                    )}
+                    {priorityIsPending && favouriteAttractionIds.length > 0
+                      ? 'You can save once the booking order loads.'
+                      : null}
+                  </p>
+                  <p className="save-count">
+                    <strong>{favouriteAttractionIds.length} saved</strong> of{' '}
+                    {orderedAttractionIds.length}
+                  </p>
+                  <button
+                    className="button"
+                    disabled={
+                      // Saving before the server is awake could time out here yet
+                      // still create the trip, so a second click would duplicate it.
+                      favouriteAttractionIds.length === 0 ||
+                      isSaving ||
+                      priorityIsPending
+                    }
+                    onClick={saveCurrentTrip}
+                    type="button"
+                  >
+                    {isSaving
+                      ? 'Saving trip...'
+                      : tripId
+                        ? 'Save changes'
+                        : 'Save trip'}
+                  </button>
+                </div>
+              </div>
+              <div className="results-notices">
+                {datesChanged ? (
+                  <p className="notice" role="status">
+                    <strong>These new dates are not saved yet.</strong> Select
+                    &quot;Save changes&quot; to update your trip.
+                  </p>
+                ) : null}
+
+                {stayHasStarted ? (
+                  <p className="notice">
+                    <strong>The first day of this stay has passed.</strong>{' '}
+                    Change the dates to get new booking dates.
+                  </p>
+                ) : null}
+
+                {priorityIsPending ? (
+                  <div className="notice" role="status">
+                    <strong>Loading your booking order...</strong>
+                    <p>
+                      You can look around and save attractions now. The booking
+                      dates will appear here, and the order may change.
+                    </p>
+                    <SlowServerNotice />
+                  </div>
+                ) : null}
+
+                {priorityIsError ? (
+                  <div className="notice notice-error" role="alert">
+                    <strong>
+                      The booking dates are temporarily unavailable.
+                    </strong>
+                    <p>
+                      {priorityError instanceof Error
+                        ? priorityError.message
+                        : 'The booking priority service could not complete this request.'}
+                    </p>
+                    <p>The list below is not in order of urgency.</p>
+                    <button
+                      className="button"
+                      onClick={() => refetchPriority()}
+                      type="button"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </header>
             <AttractionMap
               hasBookingOrder={priorities.length > 0}
               onSelect={(attractionId) => {
@@ -425,58 +442,11 @@ function ResultsPageContent({
               pins={pins}
               selection={mapSelection}
             />
-            <div>
+            <div className="results-rows">
               <section
                 aria-labelledby="ledger-title"
                 className="page-section needs"
               >
-                <div className="section-heading">
-                  <h2 id="ledger-title">
-                    {priorities.length > 0
-                      ? 'What each one needs'
-                      : `${numberWord(orderedAttractionIds.length)} Rome attractions`}
-                  </h2>
-                  <div className="save-bar">
-                    <p aria-live="polite">
-                      {isSaving ? (
-                        <SlowServerNotice />
-                      ) : saveError ? (
-                        saveError instanceof Error ? (
-                          saveError.message
-                        ) : (
-                          'The trip could not be saved. Please try again.'
-                        )
-                      ) : (
-                        saveFeedback
-                      )}
-                      {priorityIsPending && favouriteAttractionIds.length > 0
-                        ? 'You can save once the booking order loads.'
-                        : null}
-                    </p>
-                    <p className="save-count">
-                      <strong>{favouriteAttractionIds.length} saved</strong> of{' '}
-                      {orderedAttractionIds.length}
-                    </p>
-                    <button
-                      className="button"
-                      disabled={
-                        // Saving before the server is awake could time out here yet
-                        // still create the trip, so a second click would duplicate it.
-                        favouriteAttractionIds.length === 0 ||
-                        isSaving ||
-                        priorityIsPending
-                      }
-                      onClick={saveCurrentTrip}
-                      type="button"
-                    >
-                      {isSaving
-                        ? 'Saving trip...'
-                        : tripId
-                          ? 'Save changes'
-                          : 'Save trip'}
-                    </button>
-                  </div>
-                </div>
                 <BookingLedger
                   datesAreFixed={datesAreFixed}
                   isSaved={isSaved}
@@ -497,6 +467,15 @@ function ResultsPageContent({
                   stayEndDate={tripPlan.stayEndDate}
                   stayStartDate={tripPlan.stayStartDate}
                 />
+                {steps.length > 0 ? (
+                  <p className="soft needs-note">
+                    The dates are our planning estimates
+                    {followsColosseumSale
+                      ? ', except the Colosseum, which follows its official sale date'
+                      : ''}
+                    . We do not check ticket availability.
+                  </p>
+                ) : null}
               </section>
 
               <WalkInAttractions

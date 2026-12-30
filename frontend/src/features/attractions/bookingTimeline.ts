@@ -101,6 +101,16 @@ export function isOfficialSaleDate({ release, targetDate }: BookingGuidance) {
   return Boolean(release && !release.approximate && release.date === targetDate)
 }
 
+export function bookingDateText(
+  guidance: BookingGuidance,
+  stayStartDate: string,
+) {
+  const { originalTargetDate, targetDate } = guidance
+  if (!targetDate || !originalTargetDate) return ''
+  if (originalTargetDate < targetDate) return 'Book now'
+  return `${isOfficialSaleDate(guidance) ? 'On sale' : 'Book by'} ${formatDayMonth(targetDate, stayStartDate)}`
+}
+
 // Why this date, in a few words.
 export function targetReason(guidance: BookingGuidance, stayStartDate: string) {
   const { originalTargetDate, targetDate } = guidance

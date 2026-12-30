@@ -72,36 +72,6 @@
   background: var(--paper);
 }
 
-/* Title */
-
-.results-header {
-  padding-block: 26px 34px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-}
-
-.results-header h1 {
-  font-size: clamp(60px, 5.7vw, 82px);
-}
-
-.results-header > div {
-  flex: none;
-  max-width: 24rem;
-  font-size: 18px;
-  text-align: right;
-}
-
-.results-notices {
-  display: grid;
-  gap: 14px;
-}
-
-.results-notices:not(:empty) {
-  padding-bottom: 34px;
-}
-
 /* The strip: every day until the next booking has the same width */
 
 .booking-strip {
@@ -141,6 +111,18 @@
 
 .strip-step-wide {
   grid-template-columns: repeat(var(--photos), minmax(0, 1fr));
+}
+
+.strip-photo {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Only the opening photos on a wide screen have one. */
+.strip-caption {
+  display: none;
 }
 
 .strip-step img {
@@ -261,33 +243,53 @@
   font-weight: 600;
 }
 
-/* The list with the map beside it. The map comes first in the page, because
-   it is above the list on a small screen. */
+/* The list with the map beside it. The map comes before the list in the page,
+   because it is above the list on a small screen. */
 
 .results-list {
-  margin-top: var(--gap);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 38%;
-}
-
-.results-notices:not(:empty) + .results-list {
-  margin-top: 40px;
+  grid-template: auto 1fr / minmax(0, 1fr) 38%;
 }
 
 .results-list:last-child {
   padding-bottom: 84px;
 }
 
-.results-list > div {
-  grid-area: 1 / 1;
+.results-top {
+  padding-block: 30px 0;
+}
+
+.results-top h1 {
+  font-size: clamp(44px, 4vw, 60px);
+}
+
+.results-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 30px;
+}
+
+.results-actions > p > a {
+  margin-left: 14px;
+  white-space: nowrap;
+}
+
+.results-notices:not(:empty) {
+  margin-top: 22px;
+  display: grid;
+  gap: 14px;
+}
+
+.results-rows {
+  grid-area: 2 / 1;
 }
 
 .map-panel {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / span 2;
   display: flex;
   flex-direction: column;
 }
@@ -331,10 +333,6 @@
 
 /* What each one needs */
 
-.needs .section-heading {
-  align-items: center;
-}
-
 .save-bar {
   display: flex;
   align-items: center;
@@ -358,8 +356,15 @@
   font-weight: 600;
 }
 
+.needs-note {
+  max-width: 40em;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+
 .ledger {
-  margin: 40px 0 0;
+  margin: 28px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -701,11 +706,6 @@
   font-family: var(--body);
 }
 
-/* A quiet grey map, so the pins stand out. */
-.map-canvas .leaflet-tile-pane {
-  filter: grayscale(1) brightness(1.08) contrast(0.82);
-}
-
 .map-canvas .leaflet-bar a {
   background-color: var(--paper);
 }
@@ -726,6 +726,7 @@
   border-radius: 50%;
   color: #fff;
   background: var(--heading);
+  box-shadow: 0 1px 5px #1c302466;
   font: 400 18px/1 var(--display);
 }
 
@@ -784,23 +785,119 @@
   gap: 16px 24px;
 }
 
+/* The photos open on a wide screen. Each one is a flex item of the strip, so
+   the others give way at the same speed. */
+@media (min-width: 1101px) {
+  .booking-strip:not(.booking-strip-small) {
+    .strip-photos {
+      display: flex;
+    }
+
+    .strip-step {
+      display: contents;
+    }
+
+    .strip-arrival {
+      flex: 0 0 var(--arrival);
+    }
+
+    .strip-photo {
+      flex: var(--days) 1 0px;
+      transition: flex 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Wide enough for the whole photo, which is three to two. */
+    .strip-photo[data-open] {
+      flex: 0 0
+        max(min(390px * 1.5, 60%), (100% - var(--arrival)) * var(--share));
+    }
+
+    /* The gap takes no space, so the photos keep in line with the dates. */
+    .strip-step:not(:first-child) .strip-photo::before,
+    .strip-photo + .strip-photo::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: 1;
+      width: 4px;
+      background: var(--paper);
+      content: '';
+    }
+
+    .strip-photo img {
+      transition: filter 500ms ease;
+    }
+
+    .strip-photos:has([data-open]) .strip-photo:not([data-open]) img {
+      filter: brightness(0.78) saturate(0.85);
+    }
+
+    .strip-caption {
+      position: absolute;
+      inset: auto auto 0 0;
+      width: 585px;
+      padding: 90px 24px 20px;
+      display: grid;
+      gap: 4px;
+      color: #fff;
+      background: linear-gradient(#1c302400, #1c3024d9);
+      font-size: 17px;
+      opacity: 0;
+      transition: opacity 250ms ease;
+      pointer-events: none;
+    }
+
+    .strip-caption .display {
+      color: inherit;
+      font-size: 34px;
+    }
+
+    .strip-photo[data-open] .strip-caption {
+      opacity: 1;
+      transition: opacity 450ms ease 180ms;
+    }
+
+    .strip-label {
+      transition:
+        opacity 350ms ease,
+        border-color 350ms ease;
+    }
+  }
+
+  .booking-strip[data-open] .strip-label {
+    border-color: transparent;
+  }
+
+  .booking-strip[data-open] .strip-label:not([data-open]) {
+    opacity: 0.35;
+  }
+}
+
 /* Beside the map the list has less room. */
 @media (min-width: 1101px) {
+  /* The menu stays, so the map fits exactly below it. */
+  html:has(.results-list) {
+    scroll-padding-top: 80px;
+  }
+
+  .app-shell:has(.results-list):not(:has(.detail-hero)) .site-header {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+  }
+
+  .map-panel {
+    top: 80px;
+    height: calc(100vh - 80px);
+    height: calc(100dvh - 80px);
+  }
+
+  .results-top,
   .needs {
     padding-right: 48px;
   }
 
-  .needs .section-heading {
-    display: block;
-  }
-
-  .needs .save-bar {
-    margin-top: 20px;
-    justify-content: flex-start;
-  }
-
-  .needs .save-bar p:first-child {
-    order: 1;
+  .save-bar p:first-child {
+    max-width: 17rem;
   }
 
   .ledger-row {
@@ -957,26 +1054,15 @@
   }
 
   .needs {
-    padding-top: 56px;
+    padding-top: 28px;
+  }
+
+  .results-top {
+    padding-block: 12px 28px;
   }
 }
 
 @media (max-width: 700px) {
-  .results-header {
-    padding-block: 12px 24px;
-    display: block;
-  }
-
-  .results-header h1 {
-    font-size: 46px;
-  }
-
-  .results-header > div {
-    margin-top: 12px;
-    font-size: 16px;
-    text-align: left;
-  }
-
   .ledger {
     margin-top: 24px;
   }
@@ -1145,7 +1231,19 @@
   }
 
   .needs {
-    padding-top: 40px;
+    padding-top: 12px;
+  }
+
+  .results-top {
+    padding-block: 8px 20px;
+  }
+
+  .results-top h1 {
+    font-size: 38px;
+  }
+
+  .results-actions {
+    margin-top: 8px;
   }
 
   .ledger-actions {
