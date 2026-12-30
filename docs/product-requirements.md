@@ -533,7 +533,7 @@ flowchart TD
 
 ### 12.5 Google Maps Platform 接入边界
 
-2026-12-25 更新：结果页地图改用 Leaflet 和 OpenStreetMap，不再使用 Maps JavaScript API，见 [ADR 0007](decisions/0007-openstreetmap-results-map.md)。下文关于 Places API 的约束仍然有效。
+2026-12-25 更新：结果页地图改用 Leaflet 和 OpenStreetMap，不再使用 Maps JavaScript API，见 [ADR 0007](decisions/0007-openstreetmap-results-map.md)。2026-12-30 再改为 MapLibre 和 OpenFreeMap，见 [ADR 0008](decisions/0008-vector-map-openfreemap.md)。下文关于 Places API 的约束仍然有效。
 
 第一版原计划使用两个独立能力：
 

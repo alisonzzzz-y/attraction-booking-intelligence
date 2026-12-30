@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import { bookingGuidance } from './bookingGuidance'
@@ -51,31 +50,22 @@ export function BookingLedger({
         const reason = guidance[index]
           ? targetReason(guidance[index], stayStartDate)
           : ''
-        const repeatsDate =
-          index > 0 &&
-          Boolean(targetDate) &&
-          targetDate === guidance[index - 1]?.targetDate
-        const previousReason =
-          repeatsDate && guidance[index - 1]
-            ? targetReason(guidance[index - 1]!, stayStartDate)
-            : ''
-
         return (
           <li
-            className={`ledger-row${repeatsDate ? ' ledger-row-same-date' : ''}`}
+            className="ledger-row"
             key={attractionId}
             {...resultRowProps(attractionId, map)}
           >
-            <LedgerDate
-              isRepeated={repeatsDate}
-              reason={reason === previousReason ? '' : reason}
-            >
-              {!targetDate
-                ? missingDateText
-                : guidance[index]!.originalTargetDate! < targetDate
-                  ? 'Book now'
-                  : formatDayMonth(targetDate, stayStartDate)}
-            </LedgerDate>
+            <div className="ledger-date">
+              <p className="display">
+                {!targetDate
+                  ? missingDateText
+                  : guidance[index]!.originalTargetDate! < targetDate
+                    ? 'Book now'
+                    : formatDayMonth(targetDate, stayStartDate)}
+              </p>
+              {reason ? <p className="soft">{reason}</p> : null}
+            </div>
             <div className="ledger-text">
               <h3>{name}</h3>
               <p className="soft">
@@ -111,22 +101,5 @@ export function BookingLedger({
         )
       })}
     </ul>
-  )
-}
-
-function LedgerDate({
-  children,
-  isRepeated,
-  reason,
-}: {
-  children: ReactNode
-  isRepeated: boolean
-  reason: string
-}) {
-  return (
-    <div className="ledger-date">
-      <p className={isRepeated ? 'visually-hidden' : 'display'}>{children}</p>
-      {reason ? <p className="soft">{reason}</p> : null}
-    </div>
   )
 }

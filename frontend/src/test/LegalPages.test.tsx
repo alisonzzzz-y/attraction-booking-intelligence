@@ -6,12 +6,16 @@ import { PrivacyPage, TermsPage } from '../app/LegalPages'
 afterEach(cleanup)
 
 describe('legal pages', () => {
-  it('credits OpenStreetMap and links the Google Maps terms', () => {
+  it('credits the map data and links the Google Maps terms', () => {
     render(<TermsPage />, { wrapper: MemoryRouter })
 
     expect(
       screen.getByRole('link', { name: 'OpenStreetMap contributors' }),
     ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
+    expect(screen.getByRole('link', { name: 'OpenFreeMap' })).toHaveAttribute(
+      'href',
+      'https://openfreemap.org/',
+    )
     expect(
       screen.getByRole('link', {
         name: 'Google Maps End User Additional Terms of Service',
@@ -27,7 +31,7 @@ describe('legal pages', () => {
 
     expect(screen.getByText(/we store the city/)).toBeInTheDocument()
     expect(
-      screen.getByText(/Map images load in your browser from OpenStreetMap/),
+      screen.getByText(/Map data loads in your browser from OpenFreeMap/),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: "project's GitHub repository" }),

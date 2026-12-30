@@ -1,14 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { stubMap } from '../e2e/stubMap'
 
 // Read-only check of the public site. It does not save a trip.
 test('a visitor can get a booking order and a day plan', async ({ page }) => {
-  // Automated tests must not use the public OpenStreetMap server.
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
-    }),
-  )
+  await stubMap(page)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 

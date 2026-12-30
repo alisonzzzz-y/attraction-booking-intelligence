@@ -282,7 +282,7 @@ export function PlanPage({
               </select>
             </div>
           )}
-          <button className="button button-on-green" type="submit">
+          <button className="button" type="submit">
             See my booking dates
           </button>
         </div>

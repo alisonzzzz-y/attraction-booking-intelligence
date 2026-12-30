@@ -181,8 +181,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 90px;
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-sky);
+  background: var(--sky);
 }
 
 .detail-why :is(h2, a, summary) {
@@ -197,11 +197,11 @@
 
 .detail-notes details {
   padding: 21px 0;
-  border-top: 1px solid var(--on-green-line);
+  border-top: 1px solid var(--on-sky-line);
 }
 
 .detail-notes details:last-child {
-  border-bottom: 1px solid var(--on-green-line);
+  border-bottom: 1px solid var(--on-sky-line);
 }
 
 .detail-notes summary {

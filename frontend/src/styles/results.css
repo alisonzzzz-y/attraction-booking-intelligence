@@ -140,8 +140,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-blue);
+  background: var(--blue);
   font-size: 15px;
   font-weight: 500;
 }
@@ -310,24 +310,14 @@
   cursor: pointer;
 }
 
-.ledger-row[data-on-map] {
+/* The chosen attraction, in the list and on the map */
+.ledger-row[data-on-map],
+.walk-in-list li[data-on-map] {
   background: var(--pale);
-  box-shadow:
-    -20px 0 var(--pale),
-    20px 0 var(--pale);
-}
-
-/* This row has no space of its own above the title. */
-.ledger-row-same-date[data-on-map] {
-  box-shadow:
-    -20px 0 var(--pale),
-    20px 0 var(--pale),
-    -20px -14px var(--pale),
-    20px -14px var(--pale);
 }
 
 .walk-in-list li[data-on-map] {
-  background: var(--pale);
+  border-radius: 2px;
   box-shadow: 0 0 0 10px var(--pale);
 }
 
@@ -363,23 +353,43 @@
   font-size: 16px;
 }
 
+/* Each attraction reads as a card. A short line between two cards keeps them
+   apart without boxing them in. */
 .ledger {
-  margin: 28px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .ledger-row {
-  padding: 28px 0;
+  --card-space: 20px;
+
+  position: relative;
+  margin-inline: calc(-1 * var(--card-space));
+  padding: 34px var(--card-space);
   display: grid;
   grid-template-columns: 270px 1fr 330px;
   gap: 40px;
-  border-top: 1px solid var(--line);
+  border-radius: 10px;
+  transition: background-color 160ms ease;
 }
 
-.ledger-row-same-date {
-  padding-top: 0;
-  border-top: 0;
+.ledger-row + .ledger-row {
+  margin-top: 17px;
+}
+
+.ledger-row + .ledger-row::before {
+  position: absolute;
+  inset: -9px 14% auto;
+  height: 1px;
+  background: var(--line-strong);
+  content: '';
+}
+
+@media (hover: hover) {
+  .ledger-row:hover:not([data-on-map]) {
+    background: var(--card-hover);
+  }
 }
 
 .ledger-date .display {
@@ -454,11 +464,29 @@
 }
 
 .walk-in-list li {
+  position: relative;
+
   /* Rows line up across the three photos of different height. */
   display: grid;
   grid-row: span 5;
   grid-template-rows: subgrid;
   row-gap: 0;
+}
+
+/* The same short line, upright between photos that stand side by side */
+.walk-in-list li + li::before {
+  position: absolute;
+  bottom: 0;
+  left: -14px;
+  width: 1px;
+  height: 200px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.walk-in-list li + li[data-on-map]::before,
+.walk-in-list li[data-on-map] + li::before {
+  visibility: hidden;
 }
 
 .walk-in-list img {
@@ -497,8 +525,8 @@
   display: grid;
   grid-template-columns: 0.72fr 1fr;
   gap: 60px 90px;
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-sky);
+  background: var(--sky);
 }
 
 .day-plan :is(h2, h3, h4, .display, .link-button, a) {
@@ -560,7 +588,7 @@
 .day-table :is(td, tbody th) {
   height: 50px;
   padding: 0;
-  border-top: 1px solid var(--on-green-line);
+  border-top: 1px solid var(--on-sky-line);
   text-align: center;
 }
 
@@ -576,7 +604,7 @@
   height: 17px;
   display: inline-block;
   border-radius: 50%;
-  background: var(--on-green);
+  background: var(--on-sky);
   vertical-align: middle;
 }
 
@@ -596,7 +624,7 @@
 .day-table-long :is(tbody th, thead th:first-child) {
   position: sticky;
   left: 0;
-  background: var(--green);
+  background: var(--sky);
 }
 
 .day-plan:has(.day-table-long) .day-dash-note {
@@ -609,7 +637,7 @@
   display: inline-block;
   overflow: hidden;
   color: transparent;
-  background: var(--on-green);
+  background: var(--on-sky);
   vertical-align: middle;
 }
 
@@ -620,7 +648,7 @@
 .day-draft {
   grid-column: 1 / -1;
   padding-top: 36px;
-  border-top: 1px solid var(--on-green-line);
+  border-top: 1px solid var(--on-sky-line);
 }
 
 .day-draft h3 {
@@ -697,8 +725,9 @@
   background: var(--map);
 }
 
-/* Keeps the map library's own layers below the rest of the page. */
-.map-canvas {
+/* Keeps the map library's own layers below the rest of the page. The library
+   sets a position of its own, in a file that loads later. */
+.map-frame .map-canvas {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -706,27 +735,31 @@
   font-family: var(--body);
 }
 
-.map-canvas .leaflet-bar a {
-  background-color: var(--paper);
+.map-canvas .maplibregl-ctrl-group {
+  background: var(--paper);
 }
 
-.map-canvas .leaflet-bar a:hover {
-  background-color: var(--pale);
+.map-canvas .maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
 }
 
-.map-canvas .leaflet-control-attribution {
-  background: #f7f5efd9;
+.map-canvas .maplibregl-ctrl-attrib {
+  background: #f7f5eff2;
   font-size: 12px;
 }
 
 .map-pin {
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
   display: grid;
   place-items: center;
   border: 2px solid var(--paper);
   border-radius: 50%;
   color: #fff;
   background: var(--heading);
-  box-shadow: 0 1px 5px #1c302466;
+  box-shadow: 0 1px 5px #0e1f4766;
   font: 400 18px/1 var(--display);
 }
 
@@ -737,7 +770,7 @@
 }
 
 .map-pin-selected {
-  outline: 4px solid var(--on-green);
+  outline: 4px solid var(--on-sky);
 }
 
 .map-message {
@@ -839,7 +872,7 @@
       display: grid;
       gap: 4px;
       color: #fff;
-      background: linear-gradient(#1c302400, #1c3024d9);
+      background: linear-gradient(#0e1f4700, #0e1f47d9);
       font-size: 17px;
       opacity: 0;
       transition: opacity 250ms ease;
@@ -1068,13 +1101,11 @@
   }
 
   .ledger-row {
-    padding: 17px 0 12px;
+    --card-space: 12px;
+
+    padding-block: 18px 14px;
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
-  }
-
-  .ledger-row-same-date {
-    padding-top: 6px;
   }
 
   .ledger-date {
@@ -1145,7 +1176,18 @@
     margin-top: 26px;
     grid-template-columns: 1fr 1fr;
     align-items: start;
-    gap: 26px 14px;
+    gap: 40px 14px;
+  }
+
+  .walk-in-list li + li::before {
+    left: -7px;
+  }
+
+  /* Below the first photo, the line lies across both columns. */
+  .walk-in-list li:nth-child(2)::before {
+    inset: -20px auto auto 28%;
+    width: calc(144% + 14px);
+    height: 1px;
   }
 
   .walk-in-list li {
@@ -1218,7 +1260,7 @@
     display: inline-block;
     overflow: hidden;
     color: transparent;
-    background: var(--on-green);
+    background: var(--on-sky);
     vertical-align: middle;
   }
 

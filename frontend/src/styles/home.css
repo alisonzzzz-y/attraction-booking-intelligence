@@ -63,8 +63,8 @@
   grid-template-columns: 1fr auto;
   gap: 24px 50px;
   align-items: center;
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-blue);
+  background: var(--blue);
 }
 
 .stay-form .display {
@@ -102,7 +102,7 @@
 }
 
 .sentence-date:focus-within {
-  outline: 3px solid var(--on-green);
+  outline: 3px solid var(--on-blue);
   outline-offset: 4px;
 }
 
@@ -115,7 +115,7 @@
   border: 0;
   outline: 0;
   color: inherit;
-  background: var(--green);
+  background: var(--blue);
   font: 500 0.52em var(--body);
   letter-spacing: 0;
   cursor: pointer;

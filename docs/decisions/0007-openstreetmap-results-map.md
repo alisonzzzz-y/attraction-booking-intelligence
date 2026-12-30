@@ -1,6 +1,6 @@
 # ADR 0007：结果页地图改用 OpenStreetMap
 
-状态：已接受
+状态：部分被 [ADR 0008](0008-vector-map-openfreemap.md) 取代（Leaflet 和标准地图图片）
 日期：2026-12-25
 
 ## 背景

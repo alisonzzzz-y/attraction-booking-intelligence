@@ -22,7 +22,7 @@ The repository currently contains the project foundation and a deployed public p
 - A responsive Vite and React app with home, methodology, date-planning, results and attraction pages
 - Exact or flexible Rome travel windows, attraction favourites, and saved trips
 - A Trip API that persists trip dates and ordered saved-attraction identifiers in MySQL
-- A results map with Leaflet and OpenStreetMap, which needs no key or billing account
+- Maps with MapLibre and OpenFreeMap, which need no key or billing account
 - Vitest component tests and Playwright desktop and mobile smoke tests
 - Local infrastructure with Docker Compose and CI with GitHub Actions
 - Architecture notes, provider access notes, and ADRs
@@ -63,7 +63,7 @@ The main frontend versions come from the current lockfile.
 | TanStack Query | 5.101.4 |
 | Zod | 4.6.7 |
 | Vitest | 4.1.12 |
-| Leaflet | 1.9.4 |
+| MapLibre GL JS | 6.23.1 |
 | Playwright | 1.62.1 |
 | ESLint | 10.17.0 |
 | Prettier | 3.9.6 |

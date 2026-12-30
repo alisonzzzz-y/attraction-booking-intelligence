@@ -1,8 +1,8 @@
-import type { Map as LeafletMap, Marker } from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import type { MapSelection } from './listMapLink'
 import { loadMapLibrary } from './mapLibrary'
+import { mapStyle } from './mapStyle'
 
 type MapState = 'loading' | 'ready' | 'failed'
 
@@ -22,16 +22,15 @@ type RomeResultsMapProps = {
   selection?: MapSelection
 }
 
-// The exact address and visible credit are required by the OpenStreetMap tile
-// policy: https://operations.osmfoundation.org/policies/tiles/
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-
 const SELECTED_PIN_CLASS = 'map-pin-selected'
 
-function pinOrder(pins: MapPin[], index: number) {
-  return (pins.length - index) * 1000
+function pinElement(pin: MapPin, onClick: () => void) {
+  const element = document.createElement('div')
+  element.className = `map-pin${pin.needsBooking ? '' : ' map-pin-walk-in'}`
+  element.textContent = pin.label
+  element.title = pin.name
+  element.addEventListener('click', onClick)
+  return element
 }
 
 export function RomeResultsMap({
@@ -40,7 +39,7 @@ export function RomeResultsMap({
   selection,
 }: RomeResultsMapProps) {
   const mapElementRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<LeafletMap | null>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
   const markersRef = useRef<{ marker: Marker; pin: MapPin }[]>([])
   const onSelectRef = useRef(onSelect)
   const [mapState, setMapState] = useState<MapState>('loading')
@@ -57,47 +56,50 @@ export function RomeResultsMap({
     let isActive = true
 
     loadMapLibrary()
-      .then(({ default: L }) => {
+      .then(({ LngLatBounds, Map, Marker, NavigationControl }) => {
         if (!isActive || !mapElementRef.current) return
 
-        const map = L.map(mapElementRef.current, {
-          // One finger and the mouse wheel keep scrolling the page.
-          dragging: !L.Browser.mobile,
-          scrollWheelZoom: false,
-          zoomControl: false,
-        })
-        map.fitBounds(
-          pins.map(({ latitude, longitude }) => [latitude, longitude]),
-          { maxZoom: 15, padding: [36, 36] },
+        const bounds = new LngLatBounds()
+        pins.forEach(({ latitude, longitude }) =>
+          bounds.extend([longitude, latitude]),
         )
-        map.attributionControl.setPrefix(false)
-        L.control.zoom({ position: 'bottomleft' }).addTo(map)
+        const map = new Map({
+          // The credit of the map data must stay visible at every size.
+          attributionControl: { compact: false },
+          bounds,
+          container: mapElementRef.current,
+          // One finger and the mouse wheel keep scrolling the page.
+          cooperativeGestures: matchMedia('(pointer: coarse)').matches,
+          dragRotate: false,
+          fitBoundsOptions: { maxZoom: 15, padding: 44 },
+          maxPitch: 0,
+          scrollZoom: false,
+          style: mapStyle,
+        })
+        map.touchZoomRotate.disableRotation()
+        map.keyboard.disableRotation()
+        map.addControl(
+          new NavigationControl({ showCompass: false }),
+          'bottom-left',
+        )
 
         let hasTile = false
-        L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 })
-          .on('tileload', () => {
-            hasTile = true
-            setMapState('ready')
-          })
-          .on('tileerror', () => {
-            if (!hasTile) setMapState('failed')
-          })
-          .addTo(map)
+        map.on('sourcedata', ({ tile }) => {
+          if (!tile || hasTile) return
+          hasTile = true
+          setMapState('ready')
+        })
+        map.on('error', () => {
+          if (!hasTile) setMapState('failed')
+        })
 
-        markersRef.current = pins.map((pin, index) => ({
-          marker: L.marker([pin.latitude, pin.longitude], {
-            icon: L.divIcon({
-              className: `map-pin${pin.needsBooking ? '' : ' map-pin-walk-in'}`,
-              html: pin.label,
-              iconSize: [36, 36],
-            }),
-            // The list beside the map does the same, so pins are not tab stops.
-            keyboard: false,
-            title: pin.name,
-            // Earlier bookings stay on top where pins overlap.
-            zIndexOffset: pinOrder(pins, index),
+        markersRef.current = pins.map((pin) => ({
+          marker: new Marker({
+            element: pinElement(pin, () =>
+              onSelectRef.current?.(pin.attractionId),
+            ),
           })
-            .on('click', () => onSelectRef.current?.(pin.attractionId))
+            .setLngLat([pin.longitude, pin.latitude])
             .addTo(map),
           pin,
         }))
@@ -120,12 +122,14 @@ export function RomeResultsMap({
   useEffect(() => {
     markersRef.current.forEach(({ marker, pin }, index) => {
       const isSelected = pin.attractionId === selection?.attractionId
-      marker.getElement()?.classList.toggle(SELECTED_PIN_CLASS, isSelected)
-      marker.setZIndexOffset(
-        isSelected ? pinOrder(pins, -1) : pinOrder(pins, index),
+      const element = marker.getElement()
+      element.classList.toggle(SELECTED_PIN_CLASS, isSelected)
+      // Earlier bookings stay on top where pins overlap.
+      element.style.zIndex = String(
+        isSelected ? pins.length + 1 : pins.length - index,
       )
       if (isSelected && onSelectRef.current) {
-        mapRef.current?.panTo(marker.getLatLng())
+        mapRef.current?.panTo(marker.getLngLat())
       }
     })
   }, [drawnMaps, pins, selection])

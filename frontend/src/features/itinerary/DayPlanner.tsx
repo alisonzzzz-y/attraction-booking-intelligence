@@ -138,7 +138,7 @@ export function DayPlanner({
           ))}
         </fieldset>
         <button
-          className="button button-on-green"
+          className="button"
           disabled={drafting.isPending}
           onClick={() => drafting.mutate([])}
           type="button"
@@ -234,7 +234,7 @@ export function DayPlanner({
                   do not store them. Do not include personal information.
                 </p>
                 <button
-                  className="button button-on-green"
+                  className="button"
                   disabled={drafting.isPending || !message.trim()}
                   type="submit"
                 >
@@ -257,7 +257,7 @@ export function DayPlanner({
 
           <div className="day-draft-actions">
             <button
-              className="button button-on-green"
+              className="button"
               disabled={drafting.isPending || draft.days.length === 0}
               onClick={() =>
                 onUse(

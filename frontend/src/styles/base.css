@@ -6,21 +6,27 @@
   --paper: #f7f5ef;
 
   /* Text and lines */
-  --ink: #24302a;
-  --soft: #59645d;
-  --heading: #3a5a47;
-  --line: #d9dcd2;
-  --pale: #edeee6;
+  --ink: #1e273a;
+  --soft: #566074;
+  --heading: #2350b8;
+  --line: #d6dae3;
+  --line-strong: #bcc5d8;
+  --pale: #eaf0fd;
+  --card-hover: #f0f1f3;
 
-  /* Green areas: buttons, bands and the footer */
-  --green: #8fb097;
-  --green-hover: #7fa288;
-  --on-green: #1c3024;
-  --on-green-line: #1c302438;
+  /* Buttons and the date band, a little lighter than a travel-site blue */
+  --blue: #3d6df0;
+  --blue-hover: #2f5fe0;
+  --on-blue: #fff;
 
-  --caption-shade: #24302ab0;
-  --faint: #728b7a;
-  --map: #eeeeec;
+  /* Large quiet areas: the day plan, forms and the footer */
+  --sky: #dfe8fd;
+  --on-sky: #14264f;
+  --on-sky-line: #14264f2b;
+
+  --caption-shade: #16233fb0;
+  --faint: #7489b8;
+  --map: #f5f4f3;
   --error: #8d321f;
   --error-pale: #fbefeb;
 
@@ -126,7 +132,7 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--on-green);
+  outline: 3px solid var(--on-sky);
   outline-offset: 3px;
 }
 
@@ -176,8 +182,8 @@ img {
   justify-content: center;
   border: 0;
   border-radius: var(--radius);
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-blue);
+  background: var(--blue);
   font-size: 17px;
   font-weight: 600;
   text-align: center;
@@ -186,7 +192,7 @@ img {
 }
 
 .button:hover {
-  background: var(--green-hover);
+  background: var(--blue-hover);
 }
 
 .button:disabled {
@@ -204,12 +210,13 @@ img {
   background: var(--pale);
 }
 
-/* On a green band the button is the colour of the page. */
-.button-on-green {
+/* On a blue band the button is the colour of the page. */
+.button-on-blue {
+  color: var(--heading);
   background: var(--paper);
 }
 
-.button-on-green:hover {
+.button-on-blue:hover {
   background: var(--pale);
 }
 
@@ -250,7 +257,7 @@ img {
   z-index: 20;
   padding: 12px 16px;
   border-radius: var(--radius);
-  color: var(--on-green);
+  color: var(--on-sky);
   background: var(--paper);
   transform: translateY(-160%);
 }
@@ -319,8 +326,8 @@ img {
   display: flex;
   justify-content: space-between;
   gap: 30px;
-  color: var(--on-green);
-  background: var(--green);
+  color: var(--on-sky);
+  background: var(--sky);
   font-size: 15px;
 }
 

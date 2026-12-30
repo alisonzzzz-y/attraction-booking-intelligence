@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../shared/useDocumentTitle'
 
-const LAST_UPDATED = '25 December 2026'
+const LAST_UPDATED = '30 December 2026'
 
 function LegalPage({
   children,
@@ -91,9 +91,17 @@ export function TermsPage() {
       <section>
         <h2>Maps</h2>
         <p>
-          The map uses data and images from{' '}
+          The map uses data from{' '}
           <ExternalLink href="https://www.openstreetmap.org/copyright">
             OpenStreetMap contributors
+          </ExternalLink>
+          , prepared by{' '}
+          <ExternalLink href="https://www.openmaptiles.org/">
+            OpenMapTiles
+          </ExternalLink>{' '}
+          and served by{' '}
+          <ExternalLink href="https://openfreemap.org/">
+            OpenFreeMap
           </ExternalLink>
           . Some location links and details come from Google Maps. Your use of
           Google Maps is subject to the current versions of the{' '}
@@ -166,12 +174,12 @@ export function PrivacyPage() {
         <h2>Services we rely on</h2>
         <ul>
           <li>
-            Map images load in your browser from OpenStreetMap when you open the
-            results page. OpenStreetMap receives technical data such as your IP
+            Map data loads in your browser from OpenFreeMap when you open a page
+            with a map. OpenFreeMap receives technical data such as your IP
             address, this site&apos;s address and the map area shown. It handles
             them under the{' '}
-            <ExternalLink href="https://osmfoundation.org/wiki/Privacy_Policy">
-              OpenStreetMap Foundation Privacy Policy
+            <ExternalLink href="https://openfreemap.org/privacy/">
+              OpenFreeMap Privacy Policy
             </ExternalLink>
             .
           </li>

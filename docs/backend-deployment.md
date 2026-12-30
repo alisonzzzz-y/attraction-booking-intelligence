@@ -48,9 +48,9 @@ Open the Render Web Service, choose **Environment**, then add the following vari
 | `VIATOR_API_ENABLED` | `false` for the current public MVP |
 | `AI_EXPLANATION_ENABLED`, `OPENAI_API_KEY`, `AI_MONTHLY_TOKEN_LIMIT` | Optional. See [`ai-explanation.md`](ai-explanation.md). Without all three, the site uses rule-based text and no model request is sent |
 
-Do not set `GOOGLE_PLACES_API_KEY` or `VIATOR_API_KEY` in Vercel. They are server secrets and belong only in Render. The map uses OpenStreetMap and needs no key.
+Do not set `GOOGLE_PLACES_API_KEY` or `VIATOR_API_KEY` in Vercel. They are server secrets and belong only in Render. The map uses OpenFreeMap and needs no key.
 
-中文说明：在 Render Web Service 的 **Environment** 页面配置变量。`APP_MYSQL_JDBC_URL` 必须以 `jdbc:mysql://` 开头，并使用 Railway MySQL 的 Public Networking 主机、端口和数据库名。Viator 目前仍是 Sandbox，因此公开后端先保持关闭。Google Places server key 只能放 Render，绝不能填写到 Vercel。地图使用 OpenStreetMap，不需要 key。
+中文说明：在 Render Web Service 的 **Environment** 页面配置变量。`APP_MYSQL_JDBC_URL` 必须以 `jdbc:mysql://` 开头，并使用 Railway MySQL 的 Public Networking 主机、端口和数据库名。Viator 目前仍是 Sandbox，因此公开后端先保持关闭。Google Places server key 只能放 Render，绝不能填写到 Vercel。地图使用 OpenFreeMap，不需要 key。
 
 ## 4. First backend deployment check
 

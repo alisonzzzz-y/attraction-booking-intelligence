@@ -78,7 +78,7 @@ export function StaySentenceForm({
           <Link to="/plan?dateMode=flexible">My dates are flexible</Link>
         </p>
       </div>
-      <button className="button button-on-green" type="submit">
+      <button className="button button-on-blue" type="submit">
         See my booking dates
       </button>
     </form>

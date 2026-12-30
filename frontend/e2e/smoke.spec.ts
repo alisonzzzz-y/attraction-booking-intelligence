@@ -1,14 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { stubMap } from './stubMap'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-01T10:00:00Z'))
-  // Automated tests must not use the public OpenStreetMap server.
-  await page.route('https://tile.openstreetmap.org/**', (route) =>
-    route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
-    }),
-  )
+  await stubMap(page)
   await page.route('**/api/v1/rome/booking-priorities?**', async (route) => {
     await route.fulfill({
       contentType: 'application/json',
@@ -123,10 +118,11 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
 test('shows the map in a tab that was opened before a new release', async ({
   page,
 }) => {
-  const mapLibrary = /\/leaflet[^/]*\.js/
-  const loaded = page.waitForResponse(mapLibrary)
+  const mapLibrary = /\/(mapEngine|maplibre-gl)[^/]*\.(css|m?js|ts)/
+  // The worker is the last file that the map needs.
+  const loaded = page.waitForEvent('worker')
   await page.goto('/plan')
-  await (await loaded).finished()
+  await loaded
   // After a release the old file is gone and the host answers with the app.
   await page.route(mapLibrary, (route) =>
     route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
@@ -287,7 +283,7 @@ test('renders the verified Colosseum group without treating a guided tour as bas
     'Colosseum',
   )
   await expect(
-    page.getByRole('link', { name: 'OpenStreetMap contributors' }),
+    page.locator('.map-panel').getByRole('link', { name: 'OpenStreetMap' }),
   ).toBeVisible()
 })
 
