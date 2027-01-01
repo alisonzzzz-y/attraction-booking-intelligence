@@ -1,20 +1,5 @@
-/* Shared by the results and attraction pages */
-
-.section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 40px;
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-
 /* Small round buttons on a card */
-:is(.save-button, .map-button, .ledger-actions a) {
+:is(.map-button, .ledger-actions a) {
   min-height: 40px;
   padding: 0 16px;
   display: inline-flex;
@@ -31,11 +16,11 @@
   transition: background-color 160ms ease;
 }
 
-:is(.save-button, .map-button):hover {
+.map-button:hover {
   background: var(--chip-hover);
 }
 
-:is(.save-button, .map-button) {
+.map-button {
   padding-left: 12px;
 }
 
@@ -46,18 +31,6 @@
 
 .ledger-actions a:hover {
   background: var(--blue-hover);
-}
-
-.save-button svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: var(--link);
-  stroke-width: 1.9;
-}
-
-.save-button[aria-pressed='true'] svg {
-  fill: var(--link);
 }
 
 /* The same pin as on the map */
@@ -123,14 +96,6 @@
   grid-template-columns: var(--columns) var(--arrival);
 }
 
-.booking-strip-small {
-  --arrival: max(9.1%, 104px);
-}
-
-.booking-strip-small .strip-photos {
-  height: 190px;
-}
-
 .strip-photos > * {
   min-width: 0;
   min-height: 0;
@@ -175,10 +140,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.strip-step-dimmed img {
-  opacity: 0.38;
 }
 
 .strip-arrival {
@@ -268,28 +229,6 @@
   margin-top: 10px;
 }
 
-.booking-explanation summary {
-  color: var(--link);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.booking-explanation > * + * {
-  margin-top: 10px;
-}
-
-.booking-explanation ul {
-  padding-left: 1.1em;
-}
-
-.booking-explanation li + li {
-  margin-top: 6px;
-}
-
-.booking-explanation strong {
-  font-weight: 600;
-}
-
 /* The list with the map beside it. The map comes before the list in the page,
    because it is above the list on a small screen. */
 
@@ -319,9 +258,72 @@
   gap: 12px 30px;
 }
 
-.results-actions > p > a {
+.results-actions:has(form) {
+  align-items: start;
+}
+
+.change-dates .link-button {
   margin-left: 14px;
-  white-space: nowrap;
+}
+
+.change-dates form {
+  margin-top: 14px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px 12px;
+  border-radius: var(--radius-card);
+  background: var(--sky);
+}
+
+.change-dates label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.change-dates input {
+  width: 100%;
+  min-width: 10rem;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 14px;
+  display: block;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--card);
+  font-size: 16px;
+}
+
+.change-dates .button {
+  min-height: 48px;
+}
+
+.change-dates .form-error {
+  flex-basis: 100%;
+}
+
+.reminders {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.reminders .button {
+  min-height: 46px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+
+.reminders p {
+  font-size: 15px;
+}
+
+.reminders p:empty {
+  display: none;
 }
 
 .results-notices:not(:empty) {
@@ -385,31 +387,6 @@
 :is(.ledger-row, .walk-in-list li)[data-on-map] {
   background: var(--pale);
   box-shadow: 0 0 0 2px var(--blue);
-}
-
-/* What each one needs */
-
-.save-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-}
-
-.save-bar p:first-child:empty {
-  display: none;
-}
-
-.save-bar p:first-child {
-  max-width: 24rem;
-}
-
-.save-count {
-  white-space: nowrap;
-}
-
-.save-count strong {
-  font-weight: 600;
 }
 
 .needs-note {
@@ -579,213 +556,6 @@
   flex-basis: 100%;
 }
 
-/* Which days work */
-
-.day-plan {
-  margin: var(--gap) var(--inset) 0;
-  padding: 88px var(--area-space);
-  display: grid;
-  grid-template-columns: 0.72fr 1fr;
-  gap: 60px 70px;
-  border-radius: var(--radius-area);
-  color: var(--on-sky);
-  background: var(--sky);
-}
-
-.day-plan :is(h2, h3, h4, .display, .link-button, a) {
-  color: inherit;
-}
-
-.day-plan > div:first-child > p {
-  max-width: 27em;
-  margin-top: 20px;
-  font-size: 18px;
-}
-
-.choice-row {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.day-plan .choice-row {
-  margin: 30px 0 22px;
-}
-
-.day-plan .day-plan-note.day-plan-note {
-  margin-top: 22px;
-  font-size: 15px;
-}
-
-.day-table {
-  min-width: 0;
-  padding: 24px 24px 10px;
-  align-self: start;
-  overflow-x: auto;
-  border-radius: var(--radius-card);
-  background: var(--card);
-}
-
-.day-table table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.day-table thead th:first-child {
-  width: 185px;
-}
-
-.day-table-long table {
-  table-layout: auto;
-}
-
-.day-table thead th {
-  padding: 0 0 16px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.25;
-}
-
-.day-table thead .display {
-  display: block;
-  font-size: 28px;
-}
-
-.day-table :is(td, tbody th) {
-  height: 50px;
-  padding: 0;
-  border-top: 1px solid var(--on-sky-line);
-  text-align: center;
-}
-
-.day-table tbody th {
-  padding-right: 16px;
-  font-weight: 400;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.day-open {
-  width: 17px;
-  height: 17px;
-  display: inline-block;
-  border-radius: 50%;
-  background: var(--on-sky);
-  vertical-align: middle;
-}
-
-.day-closed,
-.day-unknown {
-  font-size: 14px;
-}
-
-.day-dash-note {
-  display: none;
-}
-
-.day-table-long :is(td, thead th) {
-  min-width: 46px;
-}
-
-.day-table-long :is(tbody th, thead th:first-child) {
-  position: sticky;
-  left: 0;
-  background: var(--card);
-}
-
-.day-plan:has(.day-table-long) .day-dash-note {
-  display: inline;
-}
-
-.day-table-long .day-closed {
-  width: 12px;
-  height: 1.5px;
-  display: inline-block;
-  overflow: hidden;
-  color: transparent;
-  background: var(--on-sky);
-  vertical-align: middle;
-}
-
-.day-table-long thead .display {
-  font-size: 22px;
-}
-
-.day-draft {
-  grid-column: 1 / -1;
-  padding-top: 36px;
-  border-top: 1px solid var(--on-sky-line);
-}
-
-.day-draft h3 {
-  font-size: 30px;
-}
-
-.day-draft > * + * {
-  margin-top: 16px;
-}
-
-.day-draft > p {
-  max-width: 44rem;
-}
-
-.day-draft-days {
-  padding: 10px 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 12px;
-  list-style: none;
-}
-
-.day-draft-days > li {
-  padding: 20px 22px;
-  border-radius: var(--radius-card);
-  background: var(--card);
-}
-
-.day-draft-days ul {
-  margin: 10px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.day-draft-days li li + li {
-  margin-top: 8px;
-}
-
-.day-draft-days small {
-  display: block;
-  font-size: 15px;
-}
-
-.day-draft-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 24px;
-}
-
-.day-chat {
-  max-width: 40rem;
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-}
-
-.day-chat label {
-  font-weight: 600;
-}
-
-.day-chat textarea {
-  width: 100%;
-  padding: 14px 18px;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--card);
-}
-
 /* Map */
 
 .map-frame {
@@ -862,41 +632,10 @@
   text-align: center;
 }
 
-/* Calendar and saved trip */
-
-.reminders {
-  padding-block: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-}
-
-.reminders p {
-  max-width: 44rem;
-  margin-top: 10px;
-}
-
-.reminders p:empty {
-  display: none;
-}
-
-.reminders .button {
-  flex: none;
-}
-
-.delete-trip {
-  padding-bottom: 60px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-}
-
 /* The photos open on a wide screen. Each one is a flex item of the strip, so
    the others give way at the same speed. */
 @media (min-width: 1101px) {
-  .booking-strip:not(.booking-strip-small) {
+  .booking-strip {
     .strip-photos {
       display: flex;
     }
@@ -993,10 +732,6 @@
     padding-right: 24px;
   }
 
-  .save-bar p:first-child {
-    max-width: 17rem;
-  }
-
   .walk-in {
     padding-right: 24px;
   }
@@ -1008,7 +743,7 @@
 
 /* A sideways strip needs room for its labels, so it turns upright. */
 @media (max-width: 1100px) {
-  .booking-strip:not(.booking-strip-small) {
+  .booking-strip {
     position: relative;
 
     .strip-photos {
@@ -1086,12 +821,8 @@
     }
   }
 
-  :is(.save-button, .map-button, .ledger-actions a) {
+  :is(.map-button, .ledger-actions a) {
     min-height: 44px;
-  }
-
-  .day-plan {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .results-list {
@@ -1153,33 +884,6 @@
     display: none;
   }
 
-  /* The save button stays within reach of the thumb. */
-  .app-shell:has(.save-bar) .site-footer {
-    padding-bottom: 110px;
-  }
-
-  .save-bar {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 6;
-    padding: 10px var(--margin) 14px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px 20px;
-    border-radius: var(--radius-area) var(--radius-area) 0 0;
-    background: var(--card);
-    box-shadow: 0 -6px 24px #1d20251a;
-  }
-
-  .save-bar p:first-child {
-    max-width: none;
-    grid-column: 1 / -1;
-  }
-
-  .save-bar .button {
-    min-height: 50px;
-  }
-
   .walk-in {
     padding-top: 64px;
   }
@@ -1191,65 +895,6 @@
 
   .walk-in-list img {
     height: 200px;
-  }
-
-  .day-plan {
-    padding-block: 40px 24px;
-    gap: 30px;
-  }
-
-  .day-plan > div:first-child > p {
-    font-size: 16px;
-  }
-
-  /* The card uses the width of the blue area. */
-  .day-table {
-    margin-inline: calc(10px - var(--area-space));
-    padding: 16px 14px 6px;
-  }
-
-  .day-table thead .display {
-    font-size: 20px;
-  }
-
-  .day-table thead th {
-    font-size: 13px;
-  }
-
-  .day-table :is(td, tbody th) {
-    height: 44px;
-  }
-
-  .day-table thead th:first-child {
-    width: 142px;
-  }
-
-  .day-table tbody th {
-    padding-right: 8px;
-    font-size: 14.5px;
-  }
-
-  .day-open {
-    width: 14px;
-    height: 14px;
-  }
-
-  .day-dash-note {
-    display: inline;
-  }
-
-  .day-closed {
-    width: 12px;
-    height: 1.5px;
-    display: inline-block;
-    overflow: hidden;
-    color: transparent;
-    background: var(--on-sky);
-    vertical-align: middle;
-  }
-
-  .section-heading > p {
-    margin-top: 10px;
   }
 
   .map-panel .map-frame {
@@ -1270,21 +915,5 @@
 
   .results-actions {
     margin-top: 8px;
-  }
-
-  /* Keeps the chosen row clear of the save bar. */
-  .ledger-row,
-  .walk-in-list li {
-    scroll-margin-bottom: 110px;
-  }
-
-  .reminders {
-    padding-block: 56px;
-    display: block;
-  }
-
-  .reminders .button {
-    width: 100%;
-    margin-top: 22px;
   }
 }

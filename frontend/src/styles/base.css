@@ -15,7 +15,6 @@
   --soft: #5b616b;
   --link: #2c5bdc;
   --line: #d6dae3;
-  --line-strong: #bcc5d8;
   --pale: #eaf0fd;
 
   /* Buttons and the date band, a little lighter than a travel-site blue */
@@ -23,7 +22,7 @@
   --blue-hover: #2f5fe0;
   --on-blue: #fff;
 
-  /* Large quiet areas: the day plan, forms and the footer */
+  /* Large quiet areas */
   --sky: #dfe8fd;
   --on-sky: #1d2025;
   --on-sky-line: #1d20252b;
@@ -183,16 +182,6 @@ img {
   text-underline-offset: 2px;
 }
 
-/* Style required by the Google Maps attribution policy. */
-.google-maps-attribution {
-  color: #5e5e5e;
-  font:
-    normal 400 0.75rem Roboto,
-    sans-serif;
-  letter-spacing: normal;
-  white-space: nowrap;
-}
-
 /* Buttons */
 
 .button {
@@ -314,6 +303,7 @@ img {
 
 .site-nav a {
   padding: 9px 16px;
+  white-space: nowrap;
   border-radius: var(--pill);
   color: var(--ink);
   font-size: 16px;
@@ -325,24 +315,6 @@ img {
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
   background: var(--chip);
-}
-
-.menu-button {
-  display: none;
-  padding: 10px;
-  margin-right: -10px;
-  border: 0;
-  color: inherit;
-  background: none;
-}
-
-.menu-button svg {
-  display: block;
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.8;
 }
 
 .site-footer {
@@ -396,6 +368,14 @@ img {
   background: var(--error-pale);
 }
 
+.form-error {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  color: var(--error);
+  background: var(--paper);
+  font-weight: 600;
+}
+
 @media (max-width: 1000px) {
   :root {
     --margin: 32px;
@@ -438,38 +418,15 @@ img {
 
   .site-header {
     min-height: 62px;
+    gap: 12px;
   }
 
   .brand {
-    font-size: clamp(16px, 4.6vw, 18px);
-    white-space: nowrap;
-  }
-
-  .menu-button {
-    display: block;
-  }
-
-  .site-nav {
-    position: absolute;
-    inset: 100% 0 auto;
-    margin: 0 var(--inset);
-    padding: 8px;
-    display: none;
-    flex-direction: column;
-    gap: 0;
-    border-radius: var(--radius-area);
-    background: var(--card);
-    box-shadow: 0 18px 30px #1d20251f;
-  }
-
-  .site-nav[data-open='true'] {
-    display: flex;
+    font-size: clamp(15px, 4.3vw, 18px);
   }
 
   .site-nav a {
-    padding: 12px;
-    border-radius: 14px;
-    font-size: 18px;
+    font-size: 15px;
   }
 
   .site-footer {

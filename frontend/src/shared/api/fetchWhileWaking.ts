@@ -10,15 +10,7 @@ const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000]
 
 export async function fetchWhileWaking(
   input: string,
-  {
-    retryServerErrors,
-    signal,
-  }: {
-    // Some endpoints answer 503 when a provider is switched off. Waiting does
-    // not change that answer, so they retry only when no response arrives.
-    retryServerErrors: boolean
-    signal?: AbortSignal
-  },
+  signal?: AbortSignal,
 ): Promise<Response> {
   const deadline = performance.now() + TOTAL_BUDGET_MS
 
@@ -38,9 +30,7 @@ export async function fetchWhileWaking(
     // The host can answer 429 for a moment while it starts the backend. The
     // backend itself never limits reads, so waiting is always right here.
     const settled =
-      response !== undefined &&
-      response.status !== 429 &&
-      !(retryServerErrors && response.status >= 500)
+      response !== undefined && response.status !== 429 && response.status < 500
     const delayMs =
       RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]
     if (

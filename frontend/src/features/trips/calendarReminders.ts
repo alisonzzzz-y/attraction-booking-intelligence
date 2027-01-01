@@ -1,8 +1,9 @@
+import { formatPlanningDate } from '../attractions/bookingGuidance'
+import { romeAttractionOverview } from '../attractions/romeAttractionOverviews'
 import {
-  bookingGuidance,
-  formatPlanningDate,
-} from '../attractions/bookingGuidance'
-import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
+  isOfficialSaleDate,
+  type BookingStep,
+} from '../attractions/bookingTimeline'
 
 export type BookingReminder = {
   attractionId: string
@@ -14,25 +15,16 @@ export type BookingReminder = {
 }
 
 export function bookingReminders(
-  priorities: RomeBookingPriority[],
+  steps: BookingStep[],
   stayStartDate: string,
-  now = new Date(),
 ): BookingReminder[] {
-  return priorities.flatMap((priority) => {
-    const { release, targetDate } = bookingGuidance(
-      priority,
-      stayStartDate,
-      now,
-    )
-    // Walk-in attractions and past stays have no booking date.
-    if (!targetDate) return []
-
-    return {
+  return steps.flatMap(({ bookings, date }) =>
+    bookings.map(({ guidance, priority }) => ({
       attractionId: priority.attractionId,
-      date: targetDate,
+      date,
       description: [
         `For a first possible visit on ${formatPlanningDate(stayStartDate)}.`,
-        release?.date === targetDate && !release.approximate
+        isOfficialSaleDate(guidance)
           ? 'Official sales are due to open on this date.'
           : 'This is a planning target, not an official deadline.',
         'Check the official website for tickets and current rules.',
@@ -41,9 +33,11 @@ export function bookingReminders(
       // The same trip keeps the same ID, so a second import can replace the
       // first one instead of adding a copy.
       uid: `${priority.attractionId}-${stayStartDate}@attraction-booking-intelligence`,
-      url: priority.officialEvidence.bookingUrl,
-    }
-  })
+      url:
+        priority.officialEvidence?.bookingUrl ??
+        romeAttractionOverview(priority.attractionId)!.sourceUrl,
+    })),
+  )
 }
 
 // Follows RFC 5545: escaped text, CRLF line ends and lines of up to 75 bytes.

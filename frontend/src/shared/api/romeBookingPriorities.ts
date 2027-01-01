@@ -83,7 +83,7 @@ export async function fetchRomeBookingPriorities(
   try {
     response = await fetchWhileWaking(
       apiUrl(`/api/v1/rome/booking-priorities?${query}`),
-      { retryServerErrors: true, signal },
+      signal,
     )
   } catch (error) {
     if (error instanceof ApiRequestTimeoutError) {

@@ -67,6 +67,10 @@
   color: var(--soft);
 }
 
+.method-split .button {
+  margin-top: 14px;
+}
+
 .method-split {
   padding-bottom: var(--gap);
   display: grid;
@@ -82,162 +86,35 @@
   margin-top: 16px;
 }
 
-.method-facts {
+.method-checks {
   margin: 0;
-  padding: 8px 28px;
-  align-self: start;
+  padding: 10px 28px;
   border-radius: var(--radius-card);
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-edge);
+  list-style: none;
 }
 
-.method-facts > div {
-  padding: 20px 0;
+.method-checks li {
+  padding-block: 15px;
   display: grid;
-  grid-template-columns: 11rem 1fr;
-  gap: 4px 24px;
+  grid-template-columns: 1fr auto;
+  gap: 0 20px;
+  align-items: baseline;
+  color: var(--soft);
+  font-size: 15px;
 }
 
-.method-facts > div + div {
+.method-checks li + li {
   border-top: 1px solid var(--line);
 }
 
-.method-facts dt {
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.method-facts dd {
-  margin: 0;
-}
-
-.method-band {
-  margin: 0 var(--inset) var(--inset);
-  padding: 64px var(--area-space);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  border-radius: var(--radius-area);
-  background: var(--pale);
-}
-
-.method-band h2 {
-  max-width: 17ch;
-}
-
-/* Choosing dates */
-
-.plan-section {
-  padding-block: 36px var(--gap);
-}
-
-.plan-section .intro {
-  max-width: 38rem;
-  margin-top: 22px;
-  color: var(--soft);
-  font-size: 19px;
-}
-
-.plan-form {
-  margin: 48px var(--inset) 0;
-  padding: 44px var(--area-space) 48px;
-  display: grid;
-  gap: 30px;
-  border-radius: var(--radius-area);
-  color: var(--on-sky);
-  background: var(--sky);
-}
-
-.plan-form fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.plan-form legend,
-.form-field label {
-  margin-bottom: 8px;
-  padding: 0;
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.plan-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 20px 16px;
-}
-
-.form-field input,
-.form-field select {
-  width: 100%;
-  min-width: 15rem;
-  min-height: 54px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--on-sky);
-  background-color: var(--card);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.choice-row label {
-  position: relative;
-  min-height: 46px;
-  padding: 0 20px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--pill);
-  background: var(--card);
-  font-weight: 600;
-  transition: background-color 160ms ease;
-}
-
-/* The input covers its pill, so the whole pill is the control. */
-.choice-row input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: inherit;
-  appearance: none;
-  cursor: pointer;
-}
-
-.choice-row label:has(:checked) {
-  color: var(--on-blue);
-  background: var(--blue);
-}
-
-@media (forced-colors: active) {
-  .choice-row label:has(:checked) {
-    outline: 2px solid;
-  }
-}
-
-.plan-form > p {
-  max-width: 46rem;
-}
-
-.form-error {
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  color: var(--error);
-  background: var(--paper);
-  font-weight: 600;
+.method-checks li a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: inherit;
+  font-weight: 400;
+  text-underline-offset: 4px;
 }
 
 @media (max-width: 1000px) {
@@ -247,13 +124,11 @@
 }
 
 @media (max-width: 700px) {
-  .text-page,
-  .plan-section {
+  .text-page {
     padding-top: 14px;
   }
 
-  .text-page .intro,
-  .plan-section .intro {
+  .text-page .intro {
     margin-top: 16px;
     font-size: 17px;
   }
@@ -263,38 +138,20 @@
     font-size: 24px;
   }
 
-  .credit-list li,
-  .method-facts > div {
+  .credit-list li {
     grid-template-columns: 1fr;
   }
 
-  .method-facts {
-    padding: 4px 20px;
+  .method-checks {
+    padding: 6px 18px;
   }
 
-  .method-band {
-    padding-block: 48px;
-    display: block;
+  .method-checks li {
+    padding-block: 13px;
+    font-size: 14px;
   }
 
-  .method-band .button {
-    width: 100%;
-    margin-top: 24px;
-  }
-
-  .plan-form {
-    margin-top: 32px;
-    padding-block: 28px 32px;
-    gap: 24px;
-  }
-
-  .plan-fields {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .form-field input,
-  .form-field select {
-    min-width: 0;
+  .method-checks h3 {
+    font-size: 17px;
   }
 }

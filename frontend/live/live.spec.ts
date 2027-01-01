@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { stubMap } from '../e2e/stubMap'
 
-// Read-only check of the public site. It does not save a trip.
-test('a visitor can get a booking order and a day plan', async ({ page }) => {
+// Read-only check of the public site.
+test('a visitor can find out when to book and how', async ({ page }) => {
   await stubMap(page)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -24,11 +24,6 @@ test('a visitor can get a booking order and a day plan', async ({ page }) => {
   })
   console.log(`Booking order after ${Date.now() - startedAt} ms`)
   await expect(page.locator('.map-pin')).toHaveCount(10)
-
-  await page.getByRole('button', { name: 'Draft a day plan' }).click()
-  await expect(
-    page.getByText('Arranged by our rules, without AI.'),
-  ).toBeVisible({ timeout: 30_000 })
 
   await page.getByRole('link', { name: 'How to book Borghese Gallery' }).click()
   await expect(

@@ -1,6 +1,6 @@
 # 前端部署记录
 
-最后更新：2026-12-30
+最后更新：2027-01-01
 
 ## 当前部署
 
@@ -9,7 +9,7 @@
 - 部署来源：GitHub 公开仓库的 `main` 分支
 - 自动部署：`main` 分支每次推送都会触发 Vercel production 部署
 
-Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并连接 Railway MySQL，见 [`backend-deployment.md`](backend-deployment.md)。首页、Methodology、条款和隐私页面不依赖后端；结果页和保存行程需要后端。
+Vercel 只部署静态 React 前端。Spring Boot 后端部署在 Render，并连接 Railway MySQL，见 [`backend-deployment.md`](backend-deployment.md)。首页、Methodology、条款和隐私页面不依赖后端；结果页的订票日期由浏览器计算，官方说明需要后端。
 
 ## Vercel 配置
 

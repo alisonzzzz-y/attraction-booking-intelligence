@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  formatPlanningDate,
-  romeCalendarDate,
-} from '../features/attractions/bookingGuidance'
-import { BookingExplanation } from '../features/attractions/BookingExplanation'
+import { romeCalendarDate } from '../features/attractions/bookingGuidance'
 import { BookingStrip } from '../features/attractions/BookingStrip'
 import {
   formatStay,
@@ -12,36 +8,13 @@ import {
   numberWord,
 } from '../features/attractions/bookingTimeline'
 import { exampleStay, stepsForStay } from '../features/attractions/exampleStay'
-import { listNames } from '../features/attractions/openingDays'
 import { PhotoCredit } from '../features/attractions/PhotoCredit'
-import {
-  romeAttractionOverview,
-  shortAttractionName,
-} from '../features/attractions/romeAttractionOverviews'
 import { localPhotosForAttraction } from '../features/attractions/romeLocalPhotos'
 import { StaySentenceForm } from '../features/trips/StaySentenceForm'
-import { exactStayError } from '../features/trips/tripDates'
+import { stayError } from '../features/trips/stay'
 import { useDocumentTitle } from '../shared/useDocumentTitle'
 
-// When we last read each official page. Keep it in step with
-// RomeOfficialBookingEvidenceRepository.java.
-const officialChecks = [
-  { attractionIds: ['vatican-museums-sistine-chapel'], on: '2026-12-25' },
-  { attractionIds: ['st-peters-basilica'], on: '2026-12-25' },
-  { attractionIds: ['capitoline-museums'], on: '2026-12-25' },
-  { attractionIds: ['baths-of-caracalla'], on: '2026-12-25' },
-  { attractionIds: ['trevi-fountain'], on: '2026-12-25' },
-  {
-    attractionIds: ['colosseum-archaeological-park', 'domus-aurea'],
-    on: '2026-12-22',
-  },
-  { attractionIds: ['castel-sant-angelo'], on: '2026-12-18' },
-  { attractionIds: ['borghese-gallery'], on: '2026-11-24' },
-  { attractionIds: ['pantheon'], on: '2026-10-29' },
-]
-
 const [castelPhoto] = localPhotosForAttraction('castel-sant-angelo')
-const [treviPhoto] = localPhotosForAttraction('trevi-fountain')
 
 export function HomePage({
   today = romeCalendarDate(new Date()),
@@ -51,11 +24,7 @@ export function HomePage({
   useDocumentTitle('Know what to book first in Rome')
   const [stay, setStay] = useState(() => exampleStay(today))
   // The photos follow the sentence, except while its dates make no stay.
-  const { stayEndDate, stayStartDate } = exactStayError(
-    stay.stayStartDate,
-    stay.stayEndDate,
-    today,
-  )
+  const { stayEndDate, stayStartDate } = stayError(stay, today)
     ? exampleStay(today)
     : stay
   const steps = stepsForStay(stayStartDate, today)
@@ -111,72 +80,10 @@ export function HomePage({
               : ''}
             . We do not check ticket availability.
           </p>
-          <BookingExplanation
-            bookingIds={bookings.map(({ priority }) => priority.attractionId)}
-            stayEndDate={stayEndDate}
-            stayStartDate={stayStartDate}
-          />
-        </BookingStrip>
-      </section>
-
-      <section
-        aria-labelledby="checked-title"
-        className="page-section home-checks"
-      >
-        <div>
-          <h2 id="checked-title">Checked against the official page</h2>
-          <p className="soft">
-            Every rule links to the site that runs the attraction, with the date
-            we checked it.
-          </p>
-          <p className="soft">
-            When a site does not say how early to book, we tell you and mark the
-            date as our estimate. We do not show live prices or ticket
-            availability.
-          </p>
           <p>
-            <Link to="/methodology">Read how we check</Link>
+            <Link to="/methodology">How we check</Link>
           </p>
-        </div>
-        <ul>
-          {officialChecks.map(({ attractionIds, on }) => {
-            const { sourceUrl } = romeAttractionOverview(attractionIds[0])!
-            return (
-              <li key={attractionIds[0]}>
-                <h3>
-                  {listNames(
-                    attractionIds.map((id) =>
-                      shortAttractionName(id, romeAttractionOverview(id)!.name),
-                    ),
-                  )}
-                </h3>
-                <span>Checked {formatPlanningDate(on)}</span>
-                <a href={sourceUrl} rel="noreferrer" target="_blank">
-                  {new URL(sourceUrl).hostname.replace('www.', '')}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <section aria-labelledby="keep-title" className="home-keep">
-        <figure>
-          <img alt={treviPhoto.alt} loading="lazy" src={treviPhoto.src} />
-          <figcaption>
-            <PhotoCredit photo={treviPhoto} />
-          </figcaption>
-        </figure>
-        <div>
-          <h2 id="keep-title">
-            Draft your days, save the dates and keep your trip without an
-            account
-          </h2>
-          <p className="soft">Reopen it any time from its own link.</p>
-          <Link className="button" to="/plan">
-            Choose your dates
-          </Link>
-        </div>
+        </BookingStrip>
       </section>
     </div>
   )

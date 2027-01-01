@@ -1,8 +1,5 @@
-import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import type { BookingRule } from './bookingGuidance'
 import { romeAttractionOverview } from './romeAttractionOverviews'
-
-type WalkInPolicy = RomeBookingPriority['officialEvidence']['policy']
 
 const bookableIds = [
   'vatican-museums-sistine-chapel',
@@ -22,19 +19,22 @@ export const planningRules: BookingRule[] = bookableIds.map((attractionId) => ({
   priority: 'BOOK_SOON',
 }))
 
-export function planningRule(attractionId: string) {
-  return planningRules.find((rule) => rule.attractionId === attractionId)
-}
-
 // The attractions that need no booking for an ordinary visit, with the policy
-// that we checked on the official site. Keep them in step with the backend,
-// which also sends the source and the date of the check.
-const walkInPolicies: Record<string, WalkInPolicy> = {
+// that we checked on the official site. The backend also sends the source and
+// the date of the check.
+const walkInRules = Object.entries({
   'st-peters-basilica': 'FREE_GENERAL_ENTRY',
   'baths-of-caracalla': 'NO_ADVANCE_RESERVATION_REQUIRED',
   'trevi-fountain': 'OPTIONAL_PAID_AREA',
-}
+} as const).map(([attractionId, policy]): BookingRule => ({
+  attractionId,
+  attractionName: romeAttractionOverview(attractionId)!.name,
+  officialEvidence: { policy },
+  priority: 'CAN_WAIT',
+}))
 
-export function walkInPolicy(attractionId: string): WalkInPolicy | undefined {
-  return walkInPolicies[attractionId]
+export function planningRule(attractionId: string) {
+  return [...planningRules, ...walkInRules].find(
+    (rule) => rule.attractionId === attractionId,
+  )
 }

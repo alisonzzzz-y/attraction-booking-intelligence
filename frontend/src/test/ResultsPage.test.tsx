@@ -2,15 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PlanPage } from '../app/PlanPage'
 import { ResultsPage } from '../app/ResultsPage'
 
 const resultsRoute =
@@ -145,256 +144,6 @@ const priorityResponse = {
   ],
 }
 
-const ticketResponse = {
-  city: 'Rome',
-  provider: 'viator',
-  environment: 'SANDBOX',
-  partialFailure: false,
-  attractions: [
-    {
-      id: 'pantheon',
-      name: 'Pantheon',
-      offeringType: 'TICKET_PRODUCT',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 17, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-19T08:00:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-    {
-      id: 'borghese-gallery',
-      name: 'Borghese Gallery',
-      offeringType: 'TICKET_WITH_AUDIO_GUIDE',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 29, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-19T08:00:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-    {
-      id: 'colosseum-archaeological-park',
-      name: 'Colosseum Archaeological Park',
-      offeringType: 'GUIDED_TOUR',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 49, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-19T08:00:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-    {
-      id: 'vatican-museums-sistine-chapel',
-      name: 'Vatican Museums and Sistine Chapel',
-      offeringType: 'TICKET_PRODUCT',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 69, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-20T08:00:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-    {
-      id: 'baths-of-caracalla',
-      name: 'Baths of Caracalla',
-      offeringType: 'TICKET_WITH_AUDIO_GUIDE',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 15, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-21T08:00:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-    {
-      id: 'capitoline-museums',
-      name: 'Capitoline Museums',
-      offeringType: 'TICKET_PRODUCT',
-      availabilityStatus: 'SCHEDULED',
-      reservationRequirement: 'UNKNOWN',
-      prices: [{ amount: 30, currency: 'EUR', kind: 'FROM' }],
-      source: {
-        provider: 'viator',
-        environment: 'SANDBOX',
-        retrievedAt: '2026-08-21T08:30:00Z',
-        freshness: 'FRESH',
-        referenceUrl: null,
-      },
-    },
-  ],
-  errors: [],
-}
-
-const placeResponse = {
-  city: 'Rome',
-  source: 'google-places',
-  attractions: [
-    {
-      attractionId: 'pantheon',
-      componentId: 'pantheon',
-      placeId: 'ChIJqUCGZ09gLxMRLM42IPpl0co',
-      name: 'Pantheon',
-      formattedAddress: 'Piazza della Rotonda, 00186 Roma RM, Italy',
-      location: { latitude: 41.898_610_8, longitude: 12.476_872_9 },
-      googleMapsUri: 'https://maps.google.com/?cid=example',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    },
-    {
-      attractionId: 'borghese-gallery',
-      componentId: 'borghese-gallery',
-      placeId: 'ChIJq-bXVgRhLxMRv3vgOXaktBs',
-      name: 'Galleria Borghese',
-      formattedAddress: 'Piazzale Scipione Borghese, 5, 00197 Roma RM, Italy',
-      location: { latitude: 41.914_231, longitude: 12.492_143 },
-      googleMapsUri: 'https://maps.google.com/?cid=borghese-example',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    },
-    {
-      attractionId: 'colosseum-archaeological-park',
-      componentId: 'colosseum',
-      placeId: 'ChIJrRMgU7ZhLxMRxAOFkC7I8Sg',
-      name: 'Colosseum',
-      formattedAddress: 'Piazza del Colosseo, 1, 00184 Roma RM, Italy',
-      location: { latitude: 41.890_21, longitude: 12.492_231 },
-      googleMapsUri: 'https://maps.google.com/?cid=colosseum',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    },
-    {
-      attractionId: 'baths-of-caracalla',
-      componentId: 'baths-of-caracalla',
-      placeId: 'ChIJ1YU-M85hLxMR3Jhb6gZAK2o',
-      name: 'Baths of Caracalla',
-      formattedAddress: 'Viale delle Terme di Caracalla, 00153 Roma RM, Italy',
-      location: { latitude: 41.879_038_2, longitude: 12.492_439_4 },
-      googleMapsUri: 'https://maps.google.com/?cid=baths-of-caracalla',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:01:00Z',
-    },
-    {
-      attractionId: 'vatican-museums-sistine-chapel',
-      componentId: 'vatican-museums',
-      placeId: 'ChIJKcGbg2NgLxMRthZkUqDs4M8',
-      name: 'Vatican Museums',
-      formattedAddress: '00120, Vatican City',
-      location: { latitude: 41.906_487_8, longitude: 12.453_641_3 },
-      googleMapsUri: 'https://maps.google.com/?cid=vatican-museums',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-20T08:01:00Z',
-    },
-    {
-      attractionId: 'vatican-museums-sistine-chapel',
-      componentId: 'sistine-chapel',
-      placeId: 'ChIJ268jxWVgLxMRIj61f4fIFqs',
-      name: 'Sistine Chapel',
-      formattedAddress: '00120, Vatican City',
-      location: { latitude: 41.902_946_8, longitude: 12.454_483_5 },
-      googleMapsUri: 'https://maps.google.com/?cid=sistine-chapel',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-20T08:01:00Z',
-    },
-    {
-      attractionId: 'colosseum-archaeological-park',
-      componentId: 'roman-forum',
-      placeId: 'ChIJ782pg7NhLxMR5n3swAdAkfo',
-      name: 'Roman Forum',
-      formattedAddress: 'Via della Salara Vecchia, 5/6, 00186 Roma RM, Italy',
-      location: { latitude: 41.892_462, longitude: 12.485_325 },
-      googleMapsUri: 'https://maps.google.com/?cid=roman-forum',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    },
-    {
-      attractionId: 'colosseum-archaeological-park',
-      componentId: 'palatine-hill',
-      placeId: 'ChIJowJff7VhLxMRLmHQKoSniFE',
-      name: 'Palatine Hill',
-      formattedAddress: '00186 Rome, Metropolitan City of Rome Capital, Italy',
-      location: { latitude: 41.889_423, longitude: 12.487_466 },
-      googleMapsUri: 'https://maps.google.com/?cid=palatine-hill',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    },
-    {
-      attractionId: 'capitoline-museums',
-      componentId: 'capitoline-museums',
-      placeId: 'ChIJ8-wGeU9gLxMR--zJtnpGod4',
-      name: 'Capitoline Museums',
-      formattedAddress: 'Piazza del Campidoglio, 1, 00186 Roma RM, Italy',
-      location: { latitude: 41.892_942_8, longitude: 12.482_557_7 },
-      googleMapsUri: 'https://maps.google.com/?cid=capitoline-museums',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:31:00Z',
-    },
-    {
-      attractionId: 'st-peters-basilica',
-      componentId: 'st-peters-basilica',
-      placeId: 'ChIJWZsUt2FgLxMRg1KHzXfwS3I',
-      name: "Saint Peter's Basilica",
-      formattedAddress: 'Piazza San Pietro, 00120 Citta del Vaticano',
-      location: { latitude: 41.902_166_7, longitude: 12.453_936_7 },
-      googleMapsUri: 'https://maps.google.com/?cid=st-peters-basilica',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:31:00Z',
-    },
-    {
-      attractionId: 'castel-sant-angelo',
-      componentId: 'castel-sant-angelo',
-      placeId: 'ChIJ0aTnEYeKJRMRiUF95xwRbDY',
-      name: "Castel Sant'Angelo",
-      formattedAddress: 'Lungotevere Castello, 50, 00193 Roma RM, Italy',
-      location: { latitude: 41.903_063_2, longitude: 12.466_276 },
-      googleMapsUri: 'https://maps.google.com/?cid=castel-sant-angelo',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:31:00Z',
-    },
-    {
-      attractionId: 'domus-aurea',
-      componentId: 'domus-aurea',
-      placeId: 'ChIJp-3oaLdhLxMRS_bYIp1GB8w',
-      name: 'Domus Aurea',
-      formattedAddress: 'Via della Domus Aurea, 1, 00184 Roma RM, Italy',
-      location: { latitude: 41.891_076, longitude: 12.495_715 },
-      googleMapsUri: 'https://maps.google.com/?cid=domus-aurea',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:31:00Z',
-    },
-    {
-      attractionId: 'trevi-fountain',
-      componentId: 'trevi-fountain',
-      placeId: 'ChIJ1UCDJ1NgLxMRtrsCzOHxdvY',
-      name: 'Trevi Fountain',
-      formattedAddress: 'Piazza di Trevi, 00187 Roma RM, Italy',
-      location: { latitude: 41.900_932_5, longitude: 12.483_313 },
-      googleMapsUri: 'https://maps.google.com/?cid=trevi-fountain',
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-21T08:31:00Z',
-    },
-  ],
-}
-
 function renderResults(route = resultsRoute) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -405,7 +154,6 @@ function renderResults(route = resultsRoute) {
       <MemoryRouter initialEntries={[route]}>
         <Routes>
           <Route path="/results/:attractionId?" element={<ResultsPage />} />
-          <Route path="/plan" element={<PlanPage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -453,33 +201,22 @@ function jsonResponse(body: unknown, status = 200) {
   })
 }
 
+// Answers for the dates that the page asks for.
 function successfulResponseFor(input: RequestInfo | URL) {
-  const url = String(input)
-  if (url.includes('/booking-priorities?')) {
-    return jsonResponse(priorityResponse)
-  }
-  if (url.endsWith('/places')) {
-    return jsonResponse(placeResponse)
-  }
-  return jsonResponse(ticketResponse)
+  const query = new URL(String(input), 'https://test.example').searchParams
+  return jsonResponse({
+    ...priorityResponse,
+    stayStartDate: query.get('stayStartDate'),
+    stayEndDate: query.get('stayEndDate'),
+  })
 }
 
-function savedTripResponse(
-  id: string,
-  attractionIds: string[],
-  overrides: Record<string, unknown> = {},
-) {
-  return {
-    id,
-    city: 'Rome',
-    dateMode: 'EXACT',
-    stayStartDate: '2026-09-10',
-    stayEndDate: '2026-09-12',
-    attractionIds,
-    createdAt: '2026-08-01T10:00:00Z',
-    updatedAt: '2026-08-01T10:00:00Z',
-    ...overrides,
-  }
+function stubSuccess() {
+  const fetchMock = vi.fn((input: RequestInfo | URL) =>
+    Promise.resolve(successfulResponseFor(input)),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
 }
 
 beforeEach(() => {
@@ -496,12 +233,7 @@ afterEach(() => {
 describe('ResultsPage', () => {
   it('comes back to the same link in the list', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
     renderResults()
 
     const detail = await openDetails(user, 'Pantheon')
@@ -518,38 +250,22 @@ describe('ResultsPage', () => {
     expect(document.title).toMatch(/^Rome booking plan/)
   })
 
-  it('opens an attraction from its own address and keeps a selection', async () => {
+  it('opens an attraction from its own address', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
     renderResults(resultsRoute.replace('/results', '/results/borghese-gallery'))
 
     const detail = await screen.findByRole('article')
     await user.click(
-      within(detail).getByRole('button', { name: 'Save Borghese Gallery' }),
-    )
-    expect(
-      within(detail).getByText(/Save the trip on the results page/),
-    ).toBeInTheDocument()
-    await user.click(
       within(detail).getByRole('link', { name: 'Back to all ten' }),
     )
     expect(
-      screen.getByRole('button', { name: 'Remove Borghese Gallery' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+      screen.getByRole('heading', { level: 1, name: 'What each one needs' }),
+    ).toBeInTheDocument()
   })
 
   it('says when an address is not one of our attractions', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
     renderResults(resultsRoute.replace('/results', '/results/eiffel-tower'))
     expect(
       await screen.findByRole('heading', { name: 'Attraction not found' }),
@@ -557,7 +273,6 @@ describe('ResultsPage', () => {
   })
 
   it.each([
-    `${resultsRoute}&dateMode=flexible&travelMonth=2026-99&tripLengthDays=5&lengthFlexDays=1`,
     '/results?city=rome&stayStartDate=2026-02-30&stayEndDate=2026-03-02',
     '/results?city=rome&stayStartDate=2026-10-03&stayEndDate=2026-10-01',
     '/results?city=rome&stayStartDate=2026-10-01&stayEndDate=2026-12-01',
@@ -572,340 +287,64 @@ describe('ResultsPage', () => {
     },
   )
 
-  it('restores saved attractions from the Trip API', async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL) => {
-      if (String(input).endsWith('/api/v1/trips/trip-123')) {
-        return Promise.resolve(
-          jsonResponse(savedTripResponse('trip-123', ['pantheon'])),
-        )
-      }
-      return Promise.resolve(successfulResponseFor(input))
-    })
-    vi.stubGlobal('fetch', fetchMock)
-
-    renderResults('/results?tripId=trip-123')
-    expect(
-      await screen.findByRole('button', { name: 'Remove Pantheon' }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(
-      screen.getByRole('button', { name: 'Save Borghese Gallery' }),
-    ).toHaveAttribute('aria-pressed', 'false')
-  })
-
-  it('recovers a saved trip when the sleeping backend fails at first', async () => {
-    let tripRequests = 0
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        if (String(input).endsWith('/api/v1/trips/trip-123')) {
-          tripRequests += 1
-          return Promise.resolve(
-            tripRequests === 1
-              ? jsonResponse({}, 503)
-              : jsonResponse(savedTripResponse('trip-123', ['pantheon'])),
-          )
-        }
-        return Promise.resolve(successfulResponseFor(input))
-      }),
+  it('opens the links of saved and flexible trips with their dates', async () => {
+    const fetchMock = stubSuccess()
+    renderResults(
+      `${resultsRoute}&dateMode=flexible&travelMonth=2026-09&tripLengthDays=3&lengthFlexDays=1&tripId=trip-123`,
     )
-
-    renderResults('/results?tripId=trip-123')
-    expect(screen.getByText('Loading saved trip...')).toBeInTheDocument()
-    expect(
-      await screen.findByRole(
-        'button',
-        { name: 'Remove Pantheon' },
-        { timeout: 3_000 },
-      ),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(tripRequests).toBe(2)
-  })
-
-  it('says a trip was not found only when the API returns 404', async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse({}, 404)))
-    vi.stubGlobal('fetch', fetchMock)
-
-    renderResults('/results?tripId=missing')
-    expect(
-      await screen.findByRole('heading', { name: 'Saved trip not found' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Try again' }),
-    ).not.toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('lets the user retry a trip that could not be loaded', async () => {
-    const user = userEvent.setup()
-    let failing = true
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        if (String(input).endsWith('/api/v1/trips/trip-123')) {
-          return Promise.resolve(
-            failing
-              ? jsonResponse({}, 400)
-              : jsonResponse(savedTripResponse('trip-123', ['pantheon'])),
-          )
-        }
-        return Promise.resolve(successfulResponseFor(input))
-      }),
-    )
-
-    renderResults('/results?tripId=trip-123')
-    const retry = await screen.findByRole('button', { name: 'Try again' })
-    expect(
-      screen.getByText(/It does not mean your trip was deleted/),
-    ).toBeInTheDocument()
-    failing = false
-    await user.click(retry)
-    expect(
-      await screen.findByRole('button', { name: 'Remove Pantheon' }),
-    ).toBeInTheDocument()
-  })
-
-  it('updates the same trip after its dates are changed', async () => {
-    const user = userEvent.setup()
-    const requests: { url: string; method: string; body?: string }[] = []
-    let stored = savedTripResponse('trip-123', ['pantheon'])
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-        const url = String(input)
-        if (url.includes('/api/v1/trips')) {
-          requests.push({
-            url,
-            method: init?.method ?? 'GET',
-            body: init?.body as string | undefined,
-          })
-          if (init?.method === 'PUT') {
-            stored = { ...stored, ...JSON.parse(init.body as string) }
-          }
-          return Promise.resolve(jsonResponse(stored))
-        }
-        return Promise.resolve(successfulResponseFor(input))
-      }),
-    )
-
-    renderResults('/results?tripId=trip-123')
-    await user.click(
-      await screen.findByRole('button', { name: 'Save Borghese Gallery' }),
-    )
-    await user.click(screen.getByRole('link', { name: 'Change dates' }))
-
-    const departure = screen.getByLabelText('Departure date')
-    expect(departure).toHaveValue('2026-09-12')
-    await user.clear(departure)
-    await user.type(departure, '2026-09-15')
-    await user.click(
-      screen.getByRole('button', { name: 'See my booking dates' }),
-    )
-
-    expect(
-      await screen.findByText('These new dates are not saved yet.'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('10 to 15 September 2026')).toBeInTheDocument()
-    expect(screen.getByText('2 saved')).toBeInTheDocument()
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Save changes' }),
-    )
-    expect(
-      await screen.findByText('Trip saved with 2 attractions.'),
-    ).toBeInTheDocument()
-    await waitFor(() =>
-      expect(
-        screen.queryByText('These new dates are not saved yet.'),
-      ).not.toBeInTheDocument(),
-    )
-
-    const writes = requests.filter((request) => request.method !== 'GET')
-    expect(writes).toHaveLength(1)
-    expect(writes[0]).toMatchObject({
-      method: 'PUT',
-      url: '/api/v1/trips/trip-123',
-    })
-    expect(JSON.parse(writes[0].body!)).toMatchObject({
-      stayEndDate: '2026-09-15',
-      attractionIds: ['pantheon', 'borghese-gallery'],
-    })
-  })
-
-  it('deletes a saved trip only after confirmation', async () => {
-    const user = userEvent.setup()
-    const deletes: string[] = []
-    let failing = true
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-        const url = String(input)
-        if (init?.method === 'DELETE') {
-          deletes.push(url)
-          return Promise.resolve(
-            failing
-              ? jsonResponse({}, 503)
-              : new Response(null, { status: 204 }),
-          )
-        }
-        return Promise.resolve(
-          url.endsWith('/api/v1/trips/trip-123')
-            ? jsonResponse(savedTripResponse('trip-123', ['pantheon']))
-            : successfulResponseFor(input),
-        )
-      }),
-    )
-
-    renderResults('/results?tripId=trip-123')
-    const deleteButton = { name: 'Delete saved trip' }
-    await user.click(await screen.findByRole('button', deleteButton))
-    await user.click(screen.getByRole('button', { name: 'Keep trip' }))
-    expect(deletes).toEqual([])
-
-    await user.click(screen.getByRole('button', deleteButton))
-    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The trip could not be deleted.',
-    )
-
-    failing = false
-    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }))
-    expect(
-      await screen.findByText('Trip deleted. Its link no longer works.'),
-    ).toBeInTheDocument()
-    expect(deletes).toEqual([
-      '/api/v1/trips/trip-123',
-      '/api/v1/trips/trip-123',
-    ])
-    expect(
-      await screen.findByRole('button', { name: 'Save trip' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('group', { name: 'Delete saved trip' }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.getByText('Trip deleted. Its link no longer works.'),
-    ).toBeInTheDocument()
+    await officialDetails()
     expect(screen.getByText('10 to 12 September 2026')).toBeInTheDocument()
+    expect(attractionNames()).toHaveLength(10)
+    // Nothing else is requested, so an old trip ID is never sent.
+    expect(fetchMock.mock.calls.map(([input]) => input)).toEqual([
+      '/api/v1/rome/booking-priorities?stayStartDate=2026-09-10&stayEndDate=2026-09-12',
+    ])
   })
 
-  it('uses the stored dates when an old trip link has different ones', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(
-          String(input).endsWith('/api/v1/trips/trip-123')
-            ? jsonResponse(savedTripResponse('trip-123', ['pantheon']))
-            : successfulResponseFor(input),
-        ),
-      ),
-    )
-
-    renderResults(
-      '/results?city=rome&stayStartDate=2026-08-20&stayEndDate=2026-08-22&tripId=trip-123',
-    )
-    expect(
-      await screen.findByText('10 to 12 September 2026'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText('20 to 22 August 2026')).not.toBeInTheDocument()
-  })
-
-  it('saves selected attractions through the Trip API', async () => {
+  it('changes the dates without leaving the page', async () => {
     const user = userEvent.setup()
-    const fetchMock = vi.fn((input: RequestInfo | URL) => {
-      const url = String(input)
-      if (url.endsWith('/api/v1/trips')) {
-        return Promise.resolve(
-          jsonResponse(
-            savedTripResponse('trip-456', ['pantheon'], {
-              dateMode: 'FLEXIBLE',
-              travelMonth: '2026-09',
-              tripLengthDays: 3,
-              lengthFlexDays: 1,
-            }),
-          ),
-        )
-      }
-      if (url.endsWith('/api/v1/trips/trip-456')) {
-        return Promise.resolve(
-          jsonResponse(
-            savedTripResponse('trip-456', ['pantheon'], {
-              dateMode: 'FLEXIBLE',
-              travelMonth: '2026-09',
-              tripLengthDays: 3,
-              lengthFlexDays: 1,
-            }),
-          ),
-        )
-      }
-      return Promise.resolve(successfulResponseFor(input))
-    })
-    vi.stubGlobal('fetch', fetchMock)
+    stubSuccess()
+    renderResults()
+    await user.click(screen.getByRole('button', { name: 'Change dates' }))
 
-    renderResults(
-      `${resultsRoute}&dateMode=flexible&travelMonth=2026-09&tripLengthDays=3&lengthFlexDays=1`,
+    const arrival = screen.getByLabelText('Arrival date')
+    const departure = screen.getByLabelText('Departure date')
+    expect(arrival).toHaveValue('2026-09-10')
+    fireEvent.change(departure, { target: { value: '2026-10-20' } })
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Choose a Rome stay of 31 days or fewer.',
     )
+    expect(screen.getByText('10 to 12 September 2026')).toBeInTheDocument()
 
-    expect(
-      await screen.findByText(
-        'Around 3 days in September 2026, trip length flexible by ±1 day',
-      ),
-    ).toBeInTheDocument()
+    fireEvent.change(departure, { target: { value: '2026-09-12' } })
+    // The stay keeps its length when the arrival moves past the departure.
+    fireEvent.change(arrival, { target: { value: '2026-11-10' } })
+    expect(departure).toHaveValue('2026-11-12')
+    await user.click(screen.getByRole('button', { name: 'Update' }))
 
-    const pantheonHeading = await screen.findByRole('heading', {
-      name: 'Pantheon',
+    expect(screen.getByText('10 to 12 November 2026')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Arrival date')).not.toBeInTheDocument()
+    expect(ledgerDates()[0]).toBe('11 September')
+    await officialDetails()
+  })
+
+  it('leaves the dates alone when the change is cancelled', async () => {
+    const user = userEvent.setup()
+    stubSuccess()
+    renderResults()
+    await user.click(screen.getByRole('button', { name: 'Change dates' }))
+    fireEvent.change(screen.getByLabelText('Arrival date'), {
+      target: { value: '2026-11-10' },
     })
-    const pantheonCard = pantheonHeading.closest('li')
-    expect(pantheonCard).not.toBeNull()
-
-    await user.click(
-      within(pantheonCard as HTMLElement).getByRole('button', {
-        name: 'Save Pantheon',
-      }),
-    )
-
-    expect(
-      within(pantheonCard as HTMLElement).getByRole('button', {
-        name: 'Remove Pantheon',
-      }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('1 saved')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Save trip' }))
-    expect(
-      await screen.findByText('Trip saved with 1 attraction.'),
-    ).toBeInTheDocument()
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/trips',
-      expect.objectContaining({
-        body: JSON.stringify({
-          city: 'rome',
-          dateMode: 'FLEXIBLE',
-          stayStartDate: '2026-09-10',
-          stayEndDate: '2026-09-12',
-          travelMonth: '2026-09',
-          tripLengthDays: 3,
-          lengthFlexDays: 1,
-          attractionIds: ['pantheon'],
-        }),
-        method: 'POST',
-      }),
-    )
-    await waitFor(() => {
-      expect(
-        fetchMock.mock.calls.some(([input]) =>
-          String(input).endsWith('/api/v1/trips/trip-456'),
-        ),
-      ).toBe(true)
-    })
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByText('10 to 12 September 2026')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Arrival date')).not.toBeInTheDocument()
   })
 
   it('lists every attraction and shows its evidence on its own page', async () => {
     const user = userEvent.setup()
-    const fetchMock = vi.fn((input: RequestInfo | URL) =>
-      Promise.resolve(successfulResponseFor(input)),
-    )
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = stubSuccess()
 
     renderResults()
 
@@ -933,13 +372,6 @@ describe('ResultsPage', () => {
     // The photos of the booking order are on the home page.
     expect(document.querySelector('.booking-strip')).toBeNull()
     expect(
-      vi
-        .mocked(fetch)
-        .mock.calls.some(([input]) =>
-          String(input).includes('/booking-explanation?'),
-        ),
-    ).toBe(false)
-    expect(
       screen.getByRole('heading', { name: 'Three you can walk into' }),
     ).toBeInTheDocument()
     expect(attractionNames()).toEqual([
@@ -954,10 +386,6 @@ describe('ResultsPage', () => {
       'Baths of Caracalla',
       'Trevi Fountain',
     ])
-    expect(screen.queryByText('Verified Rome mapping')).not.toBeInTheDocument()
-    expect(screen.queryByText('Official rules')).not.toBeInTheDocument()
-    expect(screen.queryByText('Environment')).not.toBeInTheDocument()
-
     const pantheon = within(await openDetails(user, 'Pantheon'))
     expect(pantheon.getByText('Book by 3 September 2026')).toBeInTheDocument()
     expect(
@@ -967,24 +395,10 @@ describe('ResultsPage', () => {
       pantheon.getByRole('link', { name: 'Open official booking' }),
     ).toHaveAttribute('href', 'https://booking.example/pantheon')
     expect(
-      pantheon.getByRole('link', { name: 'Official ticket page' }),
+      pantheon.getByRole('link', { name: 'Official source' }),
     ).toHaveAttribute('href', 'https://official.example/pantheon')
     expect(
-      pantheon.getByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
-    ).toBeInTheDocument()
-    expect(pantheon.getByText('Google Maps')).toHaveAttribute('translate', 'no')
-    expect(
-      pantheon.getByRole('link', { name: 'Pantheon in Google Maps' }),
-    ).toHaveAttribute('href', 'https://maps.google.com/?cid=example')
-
-    expect(
-      pantheon.getByText(/Affiliate ticket product, From\s+€17\.00/),
-    ).toBeInTheDocument()
-    expect(pantheon.getByText(/Published schedule found/)).toBeInTheDocument()
-    expect(
-      pantheon.getByText(
-        /Sandbox test data from viator, not live availability/,
-      ),
+      pantheon.getByText('Verified official booking rule for Pantheon.'),
     ).toBeInTheDocument()
     await user.click(pantheon.getByRole('link', { name: 'Back to all ten' }))
 
@@ -994,10 +408,6 @@ describe('ResultsPage', () => {
     expect(
       colosseum.getByRole('heading', { name: 'One ticket, all three places' }),
     ).toBeInTheDocument()
-    expect(
-      colosseum.getAllByRole('link', { name: /in Google Maps$/ }),
-    ).toHaveLength(3)
-    expect(colosseum.getByText(/^Guided tour, From/)).toBeInTheDocument()
     await user.click(colosseum.getByRole('link', { name: 'Back to all ten' }))
 
     const vatican = within(
@@ -1006,22 +416,8 @@ describe('ResultsPage', () => {
     expect(
       vatican.getByRole('heading', { name: 'One ticket, both places' }),
     ).toBeInTheDocument()
-    expect(
-      vatican.getAllByRole('link', { name: /in Google Maps$/ }),
-    ).toHaveLength(2)
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/rome/places', {
-      headers: { Accept: 'application/json' },
-      signal: expect.any(AbortSignal),
-    })
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/rome/booking-priorities?stayStartDate=2026-09-10&stayEndDate=2026-09-12',
-      {
-        headers: { Accept: 'application/json' },
-        signal: expect.any(AbortSignal),
-      },
-    )
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/rome/attractions?stayStartDate=2026-09-10&stayEndDate=2026-09-12',
       {
         headers: { Accept: 'application/json' },
         signal: expect.any(AbortSignal),
@@ -1030,7 +426,6 @@ describe('ResultsPage', () => {
   })
 
   it('lists all attractions at once and keeps their order when priorities arrive', async () => {
-    const user = userEvent.setup()
     let deliverPriorities: () => void = () => undefined
     vi.stubGlobal(
       'fetch',
@@ -1065,19 +460,11 @@ describe('ResultsPage', () => {
       /checking|no date yet|loading the official|waking up/i,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Save Pantheon' }))
-    expect(screen.getByRole('button', { name: 'Save trip' })).toBeDisabled()
-
     deliverPriorities()
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Save trip' })).toBeEnabled(),
-    )
+    await officialDetails()
     expect(attractionNames()).toEqual(namesBefore)
     // The last three move to their own section.
     expect(ledgerDates()).toEqual(datesBefore.slice(0, 7))
-    expect(
-      screen.getByRole('button', { name: 'Remove Pantheon' }),
-    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('leaves out the date column when the stay has started', async () => {
@@ -1111,33 +498,8 @@ describe('ResultsPage', () => {
     expect(requests).toBe(2)
   })
 
-  it('renders the booking order while a non-critical location request is pending', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        if (String(input).endsWith('/places')) {
-          return new Promise<Response>(() => undefined)
-        }
-
-        return Promise.resolve(successfulResponseFor(input))
-      }),
-    )
-
-    renderResults()
-
-    expect(
-      await screen.findByRole('heading', { name: 'Pantheon' }),
-    ).toBeInTheDocument()
-    await officialDetails()
-  })
-
   it('turns low-urgency official rules into practical same-day guidance', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
 
     renderResults()
 
@@ -1173,90 +535,10 @@ describe('ResultsPage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('keeps ticket provider failures out of the result summary', async () => {
+  it('keeps our own dates when the official details cannot be loaded', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes('/booking-priorities?')) {
-          return Promise.resolve(jsonResponse(priorityResponse))
-        }
-        if (url.endsWith('/places')) {
-          return Promise.resolve(jsonResponse(placeResponse))
-        }
-        return Promise.resolve(jsonResponse({}, 503))
-      }),
-    )
-
-    renderResults()
-
-    await screen.findByRole('heading', { name: 'Pantheon' })
-    expect(
-      screen.queryByText(
-        'Third-party ticket evidence is temporarily unavailable.',
-      ),
-    ).not.toBeInTheDocument()
-    const detail = await openDetails(user, 'Pantheon')
-    expect(
-      within(detail).getAllByText('Piazza della Rotonda, 00186 Roma RM, Italy'),
-    ).toHaveLength(1)
-    expect(
-      within(detail).getByText(/We do not show a verified third-party option/),
-    ).toBeInTheDocument()
-  })
-
-  it('keeps ticket evidence and verified map references when the location provider fails', async () => {
-    const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes('/booking-priorities?')) {
-          return Promise.resolve(jsonResponse(priorityResponse))
-        }
-        if (url.endsWith('/places')) {
-          return Promise.resolve(jsonResponse({}, 503))
-        }
-        return Promise.resolve(jsonResponse(ticketResponse))
-      }),
-    )
-
-    renderResults()
-
-    await screen.findByRole('heading', { name: 'Pantheon' })
-    expect(
-      screen.queryByText('Location evidence is temporarily unavailable.'),
-    ).not.toBeInTheDocument()
-    const detail = await openDetails(user, 'Pantheon')
-    expect(
-      within(detail).getByText(/Published schedule found/),
-    ).toBeInTheDocument()
-    // The stored fallback is not Google data, so it has no address or
-    // Google Maps attribution.
-    expect(
-      within(detail).getByText('Map positions come from Wikidata.'),
-    ).toBeInTheDocument()
-    expect(within(detail).queryByText('Address')).not.toBeInTheDocument()
-    expect(within(detail).queryByText('Google Maps')).not.toBeInTheDocument()
-  })
-
-  it('does not infer booking priority from third-party ticket data', async () => {
-    const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes('/booking-priorities?')) {
-          return Promise.resolve(jsonResponse({}, 400))
-        }
-        if (url.endsWith('/places')) {
-          return Promise.resolve(jsonResponse(placeResponse))
-        }
-        return Promise.resolve(jsonResponse(ticketResponse))
-      }),
-    )
-
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse({}, 400)))
+    vi.stubGlobal('fetch', fetchMock)
     renderResults()
 
     expect(
@@ -1264,20 +546,28 @@ describe('ResultsPage', () => {
         'The official details are temporarily unavailable.',
       ),
     ).toBeInTheDocument()
-    let detail = await openDetails(user, 'Pantheon')
-    expect(within(detail).getByRole('alert')).toHaveTextContent(
-      'The official details are temporarily unavailable.',
-    )
-    // Our own date does not depend on the request.
-    expect(within(detail).getByText('Why 3 September')).toBeInTheDocument()
-
+    const detail = await openDetails(user, 'Trevi Fountain')
+    expect(within(detail).getByText('Walk in')).toBeInTheDocument()
+    expect(
+      within(detail).getByRole('heading', { name: 'Why you can wait' }),
+    ).toBeInTheDocument()
     await user.click(
       within(detail).getByRole('link', { name: 'Back to all ten' }),
     )
-    detail = await openDetails(user, 'Trevi Fountain')
+    const pantheon = await openDetails(user, 'Pantheon')
+    expect(within(pantheon).getByText('Why 3 September')).toBeInTheDocument()
+    expect(within(pantheon).getByRole('alert')).toHaveTextContent(
+      'The official details are temporarily unavailable.',
+    )
+
+    // The attraction page can ask again by itself.
+    stubSuccess()
+    await user.click(
+      within(pantheon).getByRole('button', { name: 'Try again' }),
+    )
     expect(
-      within(detail).getByText(
-        /We do not work out how urgent a booking is from third-party ticket data/,
+      await within(pantheon).findByText(
+        'Verified official booking rule for Pantheon.',
       ),
     ).toBeInTheDocument()
   })
@@ -1319,14 +609,9 @@ describe('ResultsPage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows the API introduction and two credited photos for every attraction', async () => {
+  it('shows the API introduction and a credited photo for every attraction', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
     renderResults()
 
     for (const attraction of priorityResponse.priorities) {
@@ -1334,14 +619,9 @@ describe('ResultsPage', () => {
       expect(
         within(detail).getByText(attraction.officialEvidence.details.overview),
       ).toBeVisible()
-      const photos = [...detail.querySelectorAll('figure')]
-      expect(photos).toHaveLength(2)
-      expect(
-        new Set(photos.map((photo) => photo.querySelector('img')!.src)).size,
-      ).toBe(2)
-      for (const photo of photos) {
-        expect(within(photo).getAllByRole('link')).toHaveLength(2)
-      }
+      const photo = within(detail).getByRole('figure')
+      expect(within(photo).getByRole('img')).toBeVisible()
+      expect(within(photo).getAllByRole('link')).toHaveLength(2)
       await user.click(
         within(detail).getByRole('link', { name: 'Back to all ten' }),
       )
@@ -1361,7 +641,7 @@ describe('ResultsPage', () => {
     ).toBeVisible()
     expect(within(detail).getByText('Why 3 September')).toBeVisible()
     expect(detail).not.toHaveTextContent(/checking the date/i)
-    expect(within(detail).getAllByRole('img')).toHaveLength(2)
+    expect(within(detail).getAllByRole('img')).toHaveLength(1)
     expect(
       within(detail).getByRole('link', { name: 'Open official site' }),
     ).toHaveAttribute('href', expect.stringMatching(/^https:/))
@@ -1401,14 +681,9 @@ describe('ResultsPage', () => {
 
   it('shows standard future release dates and booking targets in cards and details', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
     renderResults(
-      '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25&dateMode=flexible&travelMonth=2027-06&tripLengthDays=5&lengthFlexDays=1',
+      '/results?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25',
     )
     expect(await screen.findByText('21 April')).toBeVisible()
     expect(
@@ -1435,12 +710,7 @@ describe('ResultsPage', () => {
 
   it('shows closing days within the stay and flags an old official check', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: RequestInfo | URL) =>
-        Promise.resolve(successfulResponseFor(input)),
-      ),
-    )
+    stubSuccess()
 
     renderResults()
     await officialDetails()

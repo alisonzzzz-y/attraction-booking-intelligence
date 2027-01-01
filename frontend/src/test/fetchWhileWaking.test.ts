@@ -28,56 +28,47 @@ describe('fetchWhileWaking', () => {
       ),
     )
 
-    const request = fetchWhileWaking('/x', { retryServerErrors: true })
+    const request = fetchWhileWaking('/x')
     await vi.advanceTimersByTimeAsync(119_000)
     expect((await request).status).toBe(200)
   })
 
   it('returns the last server error within two minutes', async () => {
     const fetchMock = stubStatus(503)
-    const request = fetchWhileWaking('/x', { retryServerErrors: true })
+    const request = fetchWhileWaking('/x')
     await vi.advanceTimersByTimeAsync(120_000)
     expect((await request).status).toBe(503)
     expect(fetchMock.mock.calls.length).toBeGreaterThan(5)
   })
 
-  it.each([true, false])(
-    'retries a 429 from the waking host (retryServerErrors: %s)',
-    async (retryServerErrors) => {
-      let calls = 0
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(() => {
-          calls += 1
-          return Promise.resolve(
-            new Response('{}', { status: calls < 3 ? 429 : 200 }),
-          )
-        }),
-      )
+  it('retries a 429 from the waking host', async () => {
+    let calls = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        calls += 1
+        return Promise.resolve(
+          new Response('{}', { status: calls < 3 ? 429 : 200 }),
+        )
+      }),
+    )
 
-      const request = fetchWhileWaking('/x', { retryServerErrors })
-      await vi.advanceTimersByTimeAsync(3_000)
-      expect((await request).status).toBe(200)
-      expect(calls).toBe(3)
-    },
-  )
+    const request = fetchWhileWaking('/x')
+    await vi.advanceTimersByTimeAsync(3_000)
+    expect((await request).status).toBe(200)
+    expect(calls).toBe(3)
+  })
 
   it('stops retrying a lasting 429 within two minutes', async () => {
     stubStatus(429)
-    const request = fetchWhileWaking('/x', { retryServerErrors: true })
+    const request = fetchWhileWaking('/x')
     await vi.advanceTimersByTimeAsync(120_000)
     expect((await request).status).toBe(429)
   })
 
   it('does not retry client errors', async () => {
     const fetchMock = stubStatus(400)
-    await fetchWhileWaking('/x', { retryServerErrors: true })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not wait on a switched-off provider that answers 503', async () => {
-    const fetchMock = stubStatus(503)
-    await fetchWhileWaking('/x', { retryServerErrors: false })
+    await fetchWhileWaking('/x')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

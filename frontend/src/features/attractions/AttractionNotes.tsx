@@ -1,201 +1,125 @@
-import type { ReactNode } from 'react'
-import type { RomeAttraction } from '../../shared/api/romeAttractions'
 import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
 import {
   bookingGuidance,
   formatPlanningDate,
   needsRecheck,
+  type BookingRule,
 } from './bookingGuidance'
 import { formatDayMonth } from './bookingTimeline'
-import { planningRule } from './planningRules'
-import type { MapPlace } from './romeMapReferences'
-import {
-  availabilityCopy,
-  formatPrice,
-  formatRetrievedAt,
-  offeringTypeCopy,
-} from './resultPresentation'
+import { ROME_MAP_REFERENCES } from './romeMapReferences'
 
-// The reason for the booking date, with sources and small print folded below.
+type OfficialEvidence = RomeBookingPriority['officialEvidence']
+
+// The reason for the booking date, beside what the official site says.
 export function AttractionNotes({
-  attraction,
-  attractionId,
-  places,
-  priority,
-  priorityIsPending,
+  evidence,
+  rule,
   stayStartDate,
 }: {
-  attraction?: RomeAttraction
-  attractionId: string
-  places: MapPlace[]
-  priority?: RomeBookingPriority
-  priorityIsPending: boolean
+  evidence?: OfficialEvidence
+  rule: BookingRule
   stayStartDate: string
 }) {
-  const rule = priority ?? planningRule(attractionId)
-  const guidance = rule ? bookingGuidance(rule, stayStartDate) : undefined
-  const evidence = priority?.officialEvidence
-  const isLate =
-    guidance?.targetDate && guidance.originalTargetDate! < guidance.targetDate
-  const placesWithAddress = places.filter((place) => place.formattedAddress)
+  const { onSale, originalTargetDate, release, targetDate, why } =
+    bookingGuidance(rule, stayStartDate)
+  const isWalkIn = rule.priority === 'CAN_WAIT'
 
   return (
     <section aria-labelledby="why-title" className="detail-why">
       <div>
         <h2 id="why-title">
-          {!guidance
-            ? 'The booking date'
-            : isLate
+          {!targetDate
+            ? isWalkIn
+              ? 'Why you can wait'
+              : 'The booking date'
+            : originalTargetDate! < targetDate
               ? 'Why now'
-              : guidance.targetDate
-                ? `Why ${formatDayMonth(guidance.targetDate, stayStartDate)}`
-                : priority?.priority === 'CAN_WAIT'
-                  ? 'Why you can wait'
-                  : 'The booking date'}
+              : `Why ${formatDayMonth(targetDate, stayStartDate)}`}
         </h2>
-        <p>
-          {guidance?.why ??
-            (priorityIsPending
-              ? 'We are still loading the official booking rule.'
-              : 'The official booking rule is temporarily unavailable. We do not work out how urgent a booking is from third-party ticket data.')}
-        </p>
-        {evidence && needsRecheck(evidence.checkedOn) ? (
-          <p role="note">
-            We last checked this official rule on{' '}
-            {formatPlanningDate(evidence.checkedOn)}, more than 90 days ago. It
-            may have changed, so confirm it on the official site.
+        <p>{why}</p>
+        {targetDate ? (
+          <p>
+            We count back from {formatPlanningDate(stayStartDate)}, your first
+            possible day. If you visit later, move the date by the same number
+            of days.
           </p>
         ) : null}
       </div>
 
-      <div className="detail-notes">
-        {guidance?.onSale ? (
-          <Note isOpen title="When tickets go on sale">
-            <p>{guidance.onSale}</p>
-            {guidance.release ? (
+      {evidence || onSale ? (
+        <div className="detail-rule">
+          {evidence ? (
+            <>
+              <h3>{ticketHeading(evidence.policy, rule.attractionId)}</h3>
+              <p>{evidence.factualBasis}</p>
+              {evidence.details?.includedItems?.length ? (
+                <ul>
+                  {evidence.details.includedItems.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
+          {onSale ? (
+            <>
+              <h3>When tickets go on sale</h3>
               <p>
-                <a
-                  href={guidance.release.sourceUrl}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Official sale dates
-                </a>
-                , checked {formatPlanningDate(guidance.release.checkedOn)}.
+                {onSale}{' '}
+                {release ? (
+                  <>
+                    <a
+                      href={release.sourceUrl}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Official sale dates
+                    </a>
+                    , checked {formatPlanningDate(release.checkedOn)}.
+                  </>
+                ) : null}
               </p>
-            ) : null}
-          </Note>
-        ) : null}
-        {guidance?.targetDate ? (
-          <Note title="If you visit later in your stay">
-            <p>
-              We count back from {formatPlanningDate(stayStartDate)}, your first
-              possible day. If you visit later, move the date by the same number
-              of days. Dates use Rome time.
-            </p>
-          </Note>
-        ) : null}
-        <Note title="Sources and checks">
-          {evidence && priority ? (
-            <p>
+            </>
+          ) : null}
+          {evidence ? (
+            <p className="detail-source">
               <a href={evidence.sourceUrl} rel="noreferrer" target="_blank">
                 Official source
               </a>
-              , checked {formatPlanningDate(evidence.checkedOn)}. Booking rule{' '}
-              {priority.ruleVersion}.
+              , checked {formatPlanningDate(evidence.checkedOn)}.
+              {needsRecheck(evidence.checkedOn)
+                ? ' That is more than 90 days ago, so confirm the rule on the official site.'
+                : null}
+              {isWalkIn && evidence.bookingUrl !== evidence.sourceUrl ? (
+                <>
+                  {' '}
+                  <a
+                    href={evidence.bookingUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Official tickets
+                  </a>
+                </>
+              ) : null}
             </p>
-          ) : (
-            <p>
-              {priorityIsPending
-                ? 'Still loading the official source.'
-                : 'The official booking rule is temporarily unavailable.'}
-            </p>
-          )}
-          <p>Map positions come from Wikidata.</p>
-        </Note>
-        {placesWithAddress.length > 0 ? (
-          <Note title={placesWithAddress.length > 1 ? 'Addresses' : 'Address'}>
-            {placesWithAddress.map((place) => (
-              <p key={place.componentId}>
-                {places.length > 1 ? <strong>{place.name}: </strong> : null}
-                {place.formattedAddress}
-              </p>
-            ))}
-            <p>
-              <span className="google-maps-attribution" translate="no">
-                Google Maps
-              </span>
-              , retrieved {formatRetrievedAt(placesWithAddress[0].retrievedAt!)}{' '}
-              UTC.
-            </p>
-          </Note>
-        ) : null}
-        <Note title="Third-party tickets">
-          {attraction ? (
-            <ThirdPartyTicket attraction={attraction} />
-          ) : (
-            <p>
-              We do not show a verified third-party option for this attraction.
-              Please use the official website.
-            </p>
-          )}
-        </Note>
-      </div>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   )
 }
 
-function Note({
-  children,
-  isOpen = false,
-  title,
-}: {
-  children: ReactNode
-  isOpen?: boolean
-  title: string
-}) {
-  return (
-    <details open={isOpen}>
-      <summary>
-        {title}
-        <svg aria-hidden="true" viewBox="0 0 20 20">
-          <path d="M3 10h14" />
-          <path className="note-plus" d="M10 3v14" />
-        </svg>
-      </summary>
-      {children}
-    </details>
-  )
-}
-
-function ThirdPartyTicket({ attraction }: { attraction: RomeAttraction }) {
-  const offering = offeringTypeCopy(attraction.offeringType)
-  const availability = availabilityCopy(attraction.availabilityStatus)
-  const { environment, provider, referenceUrl, retrievedAt } = attraction.source
-
-  return (
-    <>
-      <p>
-        <strong>
-          {offering.label}, {formatPrice(attraction) ?? 'price not provided'}
-        </strong>
-      </p>
-      <p>{offering.detail}</p>
-      <p>
-        {availability.title}. {availability.detail}
-      </p>
-      <p>
-        {environment === 'SANDBOX' ? 'Sandbox test data' : 'Data'} from{' '}
-        {provider}, not live availability. Retrieved{' '}
-        {formatRetrievedAt(retrievedAt)} UTC.
-      </p>
-      {referenceUrl ? (
-        <p>
-          <a href={referenceUrl} rel="noreferrer" target="_blank">
-            Open third-party option
-          </a>
-        </p>
-      ) : null}
-    </>
-  )
+function ticketHeading(
+  policy: OfficialEvidence['policy'],
+  attractionId: string,
+) {
+  const placeCount = ROME_MAP_REFERENCES.filter(
+    (place) => place.attractionId === attractionId,
+  ).length
+  if (policy === 'FREE_GENERAL_ENTRY') return 'What free entry covers'
+  if (policy === 'OPTIONAL_PAID_AREA') return 'What the optional ticket covers'
+  if (placeCount === 2) return 'One ticket, both places'
+  if (placeCount === 3) return 'One ticket, all three places'
+  return 'What the ticket covers'
 }

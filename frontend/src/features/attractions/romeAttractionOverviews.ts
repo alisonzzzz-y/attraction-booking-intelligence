@@ -71,14 +71,6 @@ export function shortAttractionName(attractionId: string, fullName: string) {
   return overviews[attractionId]?.shortName ?? fullName
 }
 
-const namesWithoutArticle = ['castel-sant-angelo', 'st-peters-basilica']
-
-// "the Colosseum", but "Castel Sant'Angelo", for use in a sentence.
-export function nameInSentence(attractionId: string, fullName: string) {
-  const name = shortAttractionName(attractionId, fullName)
-  return namesWithoutArticle.includes(attractionId) ? name : `the ${name}`
-}
-
 // Same tie order as the backend result, so cards stay put when official
 // priorities arrive. RomeBookingPriorityServiceTests covers the backend side.
 // 与后端结果的先后顺序一致，避免优先级返回后卡片跳动。

@@ -1,11 +1,10 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { App } from './App'
 import { HomePage } from './HomePage'
 import { PrivacyPage, TermsPage } from './LegalPages'
 import { MethodologyPage } from './MethodologyPage'
 import { NotFoundPage } from './NotFoundPage'
 import { PhotoCreditsPage } from './PhotoCreditsPage'
-import { PlanPage } from './PlanPage'
 import { ResultsPage } from './ResultsPage'
 
 export const router = createBrowserRouter([
@@ -22,11 +21,12 @@ export const router = createBrowserRouter([
         element: <MethodologyPage />,
       },
       {
+        // The dates were once chosen on a page of their own.
         path: 'plan',
-        element: <PlanPage />,
+        element: <Navigate replace to="/" />,
       },
       {
-        // One route, so the selection survives a visit to an attraction.
+        // One route, so the list and the map stay while an attraction is open.
         path: 'results/:attractionId?',
         element: <ResultsPage />,
       },

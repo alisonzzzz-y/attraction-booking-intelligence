@@ -8,23 +8,16 @@ import { closedDaysCopy } from './openingDays'
 import { PhotoCredit } from './PhotoCredit'
 import { localPhotosForAttraction } from './romeLocalPhotos'
 import { walkInCopy } from './resultPresentation'
-import { SaveButton } from './SaveButton'
 
 export function WalkInAttractions({
-  datesAreFixed,
   detailTo,
-  isSaved,
   map,
-  onToggleSaved,
   priorities,
   stayEndDate,
   stayStartDate,
 }: {
-  datesAreFixed: boolean
-  isSaved: (attractionId: string) => boolean
   map: ListMapLink
   detailTo: (attractionId: string) => string
-  onToggleSaved: (attractionId: string) => void
   priorities: RomeBookingPriority[]
   stayEndDate: string
   stayStartDate: string
@@ -52,9 +45,7 @@ export function WalkInAttractions({
               <h3>{attractionName}</h3>
               <p className="soft">
                 {walkInCopy(officialEvidence.policy)}.{' '}
-                {datesAreFixed
-                  ? closedDaysCopy(priority, stayStartDate, stayEndDate)
-                  : null}
+                {closedDaysCopy(priority, stayStartDate, stayEndDate)}
               </p>
               {photo ? <PhotoCredit photo={photo} /> : null}
               <div className="ledger-actions">
@@ -66,11 +57,6 @@ export function WalkInAttractions({
                 >
                   Before you go
                 </Link>
-                <SaveButton
-                  isSaved={isSaved(attractionId)}
-                  name={attractionName}
-                  onToggle={() => onToggleSaved(attractionId)}
-                />
                 <MapButton
                   attractionId={attractionId}
                   map={map}

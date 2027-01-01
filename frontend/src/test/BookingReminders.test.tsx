@@ -2,6 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BookingReminders } from '../features/trips/BookingReminders'
+import { bookingSteps } from '../features/attractions/bookingTimeline'
+import { planningRules } from '../features/attractions/planningRules'
 import {
   bookingReminders,
   calendarFile,
@@ -53,9 +55,8 @@ const trevi = priority('trevi-fountain', 'Trevi Fountain', 'CAN_WAIT')
 describe('bookingReminders', () => {
   it('uses the booking target dates and leaves out walk-in attractions', () => {
     const reminders = bookingReminders(
-      [colosseum, borghese, trevi],
+      bookingSteps([colosseum, borghese, trevi], '2027-06-20', now),
       '2027-06-20',
-      now,
     )
     expect(
       reminders.map(({ attractionId, date }) => [attractionId, date]),
@@ -67,14 +68,28 @@ describe('bookingReminders', () => {
     expect(reminders[1].description).toContain('not an official deadline')
   })
 
+  it('links the official site before the backend has answered', () => {
+    const stay = '2027-06-20'
+    const reminders = bookingReminders(
+      bookingSteps(planningRules, stay, now),
+      stay,
+    )
+    expect(reminders).toHaveLength(7)
+    for (const { url } of reminders) expect(url).toMatch(/^https:/)
+  })
+
   it('has nothing to remember for a stay in the past', () => {
-    expect(bookingReminders([colosseum], '2026-12-01', now)).toEqual([])
+    const steps = bookingSteps([colosseum], '2026-12-01', now)
+    expect(bookingReminders(steps, '2026-12-01')).toEqual([])
   })
 })
 
 describe('calendarFile', () => {
   const file = calendarFile(
-    bookingReminders([colosseum, borghese], '2027-06-20', now),
+    bookingReminders(
+      bookingSteps([colosseum, borghese], '2027-06-20', now),
+      '2027-06-20',
+    ),
     now,
   )
 
@@ -101,7 +116,7 @@ describe('calendarFile', () => {
 })
 
 describe('BookingReminders', () => {
-  it('downloads reminders for the selected attractions only', async () => {
+  it('downloads a reminder for every booking date', async () => {
     const files: Blob[] = []
     vi.stubGlobal(
       'URL',
@@ -119,37 +134,26 @@ describe('BookingReminders', () => {
 
     render(
       <BookingReminders
-        priorities={[colosseum, borghese, trevi]}
-        selectedAttractionIds={['borghese-gallery', 'trevi-fountain']}
         stayStartDate="2099-06-20"
+        steps={bookingSteps([colosseum, borghese, trevi], '2099-06-20')}
       />,
     )
     await userEvent.click(
-      screen.getByRole('button', { name: 'Download calendar file' }),
+      screen.getByRole('button', { name: 'Add dates to calendar' }),
     )
 
     expect(click).toHaveBeenCalledOnce()
     expect(screen.getByRole('status')).toHaveTextContent(
-      '1 reminder downloaded.',
+      '2 reminders downloaded.',
     )
     const text = await files[0].text()
     expect(text).toContain('Book Borghese Gallery')
-    expect(text).not.toContain('Colosseum')
+    expect(text).toContain('Book Colosseum')
+    expect(text).not.toContain('Trevi')
   })
 
-  it('says when the selection needs no booking', () => {
-    render(
-      <BookingReminders
-        priorities={[colosseum, trevi]}
-        selectedAttractionIds={['trevi-fountain']}
-        stayStartDate="2099-06-20"
-      />,
-    )
-    expect(
-      screen.getByText(
-        'Your saved attractions have no booking date to remember.',
-      ),
-    ).toBeInTheDocument()
+  it('has no button when there is nothing to book', () => {
+    render(<BookingReminders stayStartDate="2099-06-20" steps={[]} />)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

@@ -6,7 +6,7 @@ import { PrivacyPage, TermsPage } from '../app/LegalPages'
 afterEach(cleanup)
 
 describe('legal pages', () => {
-  it('credits the map data and links the Google Maps terms', () => {
+  it('credits the map data', () => {
     render(<TermsPage />, { wrapper: MemoryRouter })
 
     expect(
@@ -16,20 +16,16 @@ describe('legal pages', () => {
       'href',
       'https://openfreemap.org/',
     )
-    expect(
-      screen.getByRole('link', {
-        name: 'Google Maps End User Additional Terms of Service',
-      }),
-    ).toHaveAttribute('href', 'https://maps.google.com/help/terms_maps/')
-    expect(
-      screen.getByRole('link', { name: 'Google Privacy Policy' }),
-    ).toHaveAttribute('href', 'https://policies.google.com/privacy')
   })
 
-  it('explains what is saved and that a trip link gives edit access', () => {
+  it('says what is stored and where visitors can ask', () => {
     render(<PrivacyPage />, { wrapper: MemoryRouter })
 
-    expect(screen.getByText(/we store the city/)).toBeInTheDocument()
+    expect(screen.getByText(/We do not store your dates/)).toBeInTheDocument()
+    // Saving is gone, but the trips from before are still there.
+    expect(
+      screen.getByText(/Those trips are still in our database/),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(/Map data loads in your browser from OpenFreeMap/),
     ).toBeInTheDocument()
@@ -39,13 +35,15 @@ describe('legal pages', () => {
       'href',
       'https://github.com/alisonzzzz-y/attraction-booking-intelligence/issues',
     )
-    expect(
-      screen.getByText(/the messages you send go to OpenAI/),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        /Anyone who has the trip link can view, change and delete/,
-      ),
-    ).toBeInTheDocument()
   })
+
+  it.each([TermsPage, PrivacyPage])(
+    'does not mention services that the site no longer uses',
+    (Page) => {
+      render(<Page />, { wrapper: MemoryRouter })
+      expect(document.body).not.toHaveTextContent(
+        /google|openai|viator|save trip/i,
+      )
+    },
+  )
 })

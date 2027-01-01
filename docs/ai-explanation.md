@@ -10,7 +10,7 @@
 4. The server checks that the tool request is for Rome and exactly matches the selected dates.
 5. The server returns only the verified fact package to the model, then asks for a short explanation.
 6. The server rejects a model response containing numbers, URLs, prices, availability, inventory, or sell-out claims. It also rejects a response that names attractions in a different order from the results page. It returns a rule-based template instead.
-7. The home page asks for the text only when a visitor opens "Why this order". It says whether AI or the rules wrote it, and lists the facts. When the request fails or the facts are in a different order from the page, it says that no explanation is available.
+7. No page of the website shows the text at the moment. The endpoint stays available.
 
 ## Day-plan drafts
 
@@ -56,7 +56,7 @@ Do not set `OPENAI_API_KEY` in Vercel or any `VITE_*` variable. The browser call
 4. 服务端会确认工具请求的城市是 Rome，并且日期与用户当前选择完全一致。
 5. 服务端只把经过验证的事实包返回给模型，然后要求它生成简短解释。
 6. 模型输出只要包含数字、网址、价格、余票、库存或售罄判断，或者景点出现的顺序与结果页不同，服务端就会拒绝该输出，并返回规则化模板说明。
-7. 访客在首页打开 “Why this order” 时才请求解释，并标明由 AI 还是规则生成，列出依据。请求失败或顺序与页面不一致时，页面说明暂时没有解释。
+7. 网站目前没有页面展示这段说明，接口仍然保留。
 
 ## 按天行程草稿
 

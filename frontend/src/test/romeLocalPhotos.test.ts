@@ -5,13 +5,11 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { localPhotosForAttraction } from '../features/attractions/romeLocalPhotos'
 import { romeAttractionOverview } from '../features/attractions/romeAttractionOverviews'
-import { mergeRomeMapPlaces } from '../features/attractions/romeMapReferences'
+import { ROME_MAP_REFERENCES } from '../features/attractions/romeMapReferences'
 
 describe('Rome detail assets', () => {
   it('provides a sourced introduction and at least two distinct complete JPEGs for every supported attraction', () => {
-    const ids = new Set(
-      mergeRomeMapPlaces([]).map((place) => place.attractionId),
-    )
+    const ids = new Set(ROME_MAP_REFERENCES.map((place) => place.attractionId))
     expect(ids.size).toBe(10)
     for (const id of ids) {
       expect(romeAttractionOverview(id)?.text.length).toBeGreaterThan(0)

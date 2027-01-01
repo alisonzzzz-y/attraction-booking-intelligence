@@ -52,11 +52,14 @@ test('loads the public preview and opens the methodology page', async ({
     )
     .toBeGreaterThan(1000)
 
-  await page.getByRole('link', { name: 'How we check', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'How we check' })
+    .click()
 
   await expect(
     page.getByRole('heading', {
-      name: 'A ticket fact needs evidence, context, and a clock.',
+      name: 'How we check',
     }),
   ).toBeVisible()
   await expect(page).toHaveURL(/\/methodology$/)
@@ -92,15 +95,12 @@ test('opens a home page photo to its full width under the mouse', async ({
   await expect.poll(() => width(castel)).toBe(closed)
 })
 
-test('keeps Rome stay dates in the results URL', async ({ page }) => {
-  await page.route('**/api/v1/rome/attractions?**', async (route) => {
-    await route.fulfill({ status: 503 })
-  })
-  await page.route('**/api/v1/rome/places', async (route) => {
-    await route.fulfill({ status: 503 })
-  })
+test('keeps the stay in the results URL when its dates change', async ({
+  page,
+}) => {
+  // The page where the dates were once chosen.
   await page.goto('/plan')
-
+  await expect(page).toHaveURL(/\/$/)
   await page.getByLabel('Arrival date').fill('2026-09-10')
   await page.getByLabel('Departure date').fill('2026-09-12')
   await page.getByRole('button', { name: 'See my booking dates' }).click()
@@ -111,12 +111,21 @@ test('keeps Rome stay dates in the results URL', async ({ page }) => {
   await expect(page).toHaveURL(
     /\/results\?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12$/,
   )
-  await expect(
-    page.getByText('Third-party ticket evidence is temporarily unavailable.'),
-  ).toHaveCount(0)
-  await expect(page.getByText('This is not treated as sold out.')).toHaveCount(
-    0,
+
+  await page.getByRole('button', { name: 'Change dates' }).click()
+  await page.getByLabel('Arrival date').fill('2026-10-10')
+  await page.getByRole('button', { name: 'Update' }).click()
+  await expect(page).toHaveURL(
+    /\/results\?city=rome&stayStartDate=2026-10-10&stayEndDate=2026-10-12$/,
   )
+  await expect(page.getByText('10 to 12 October 2026')).toBeVisible()
+
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Add dates to calendar' }).click()
+  expect((await download).suggestedFilename()).toBe(
+    'rome-booking-reminders.ics',
+  )
+  await expect(page.getByText(/^7 reminders downloaded/)).toBeVisible()
 })
 
 test('shows the map in a tab that was opened before a new release', async ({
@@ -125,7 +134,7 @@ test('shows the map in a tab that was opened before a new release', async ({
   const mapLibrary = /\/(mapEngine|maplibre-gl)[^/]*\.(css|m?js|ts)/
   // The worker is the last file that the map needs.
   const loaded = page.waitForEvent('worker')
-  await page.goto('/plan')
+  await page.goto('/')
   await loaded
   // After a release the old file is gone and the host answers with the app.
   await page.route(mapLibrary, (route) =>
@@ -198,366 +207,34 @@ for (const { height, layout, width } of [
   })
 }
 
-test('renders the verified Colosseum group without treating a guided tour as basic admission', async ({
-  page,
-}) => {
-  await page.route('**/api/v1/rome/attractions?**', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        provider: 'viator',
-        environment: 'SANDBOX',
-        partialFailure: false,
-        attractions: [
-          {
-            id: 'colosseum-archaeological-park',
-            name: 'Colosseum Archaeological Park',
-            offeringType: 'GUIDED_TOUR',
-            availabilityStatus: 'SCHEDULED',
-            reservationRequirement: 'UNKNOWN',
-            prices: [{ amount: 49, currency: 'EUR', kind: 'FROM' }],
-            source: {
-              provider: 'viator',
-              environment: 'SANDBOX',
-              retrievedAt: '2026-08-19T08:00:00Z',
-              freshness: 'FRESH',
-              referenceUrl: null,
-            },
-          },
-        ],
-        errors: [],
-      }),
-    })
+for (const width of [390, 320]) {
+  test(`keeps every page within a screen of ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    const stay = '?city=rome&stayStartDate=2027-06-20&stayEndDate=2027-06-25'
+    for (const path of [
+      '/',
+      '/methodology',
+      `/results${stay}`,
+      `/results/colosseum-archaeological-park${stay}`,
+    ]) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // The one link of the navigation stays on a line of its own.
+      const link = page
+        .getByRole('navigation', { name: 'Primary navigation' })
+        .getByRole('link', { name: 'How we check' })
+      expect((await link.boundingBox())!.height, path).toBeLessThan(50)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        path,
+      ).toBe(true)
+    }
   })
-  await page.route('**/api/v1/rome/places', async (route) => {
-    const places = [
-      ['colosseum', 'Colosseum', 41.89021, 12.492231],
-      ['roman-forum', 'Roman Forum', 41.892462, 12.485325],
-      ['palatine-hill', 'Palatine Hill', 41.889423, 12.487466],
-    ].map(([componentId, name, latitude, longitude]) => ({
-      attractionId: 'colosseum-archaeological-park',
-      componentId,
-      placeId: `test-${componentId}`,
-      name,
-      formattedAddress: `${name}, Rome, Italy`,
-      location: { latitude, longitude },
-      googleMapsUri: `https://maps.google.com/?q=${componentId}`,
-      businessStatus: 'OPERATIONAL',
-      retrievedAt: '2026-08-19T08:01:00Z',
-    }))
-
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        source: 'google-places',
-        attractions: places,
-      }),
-    })
-  })
-
-  await page.goto(
-    '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
-  )
-
-  await page
-    .getByRole('link', {
-      name: 'How to book Colosseum, Roman Forum and Palatine Hill',
-    })
-    .click()
-  const detail = page.getByRole('article')
-  await expect(
-    detail.getByRole('link', { name: /in Google Maps$/ }),
-  ).toHaveCount(3)
-  await detail.getByText('Third-party tickets').click()
-  await expect(detail.getByText('Guided tour, From €49.00')).toBeVisible()
-  await expect(
-    detail.getByText(/not the official basic admission ticket/),
-  ).toBeVisible()
-  await detail.getByRole('link', { name: 'Back to all ten' }).click()
-  await expect(page.locator('.map-pin')).toHaveCount(10)
-  await page
-    .getByRole('button', {
-      name: 'Show Colosseum, Roman Forum and Palatine Hill on the map',
-    })
-    .click()
-  await expect(page.locator('.map-pin-selected')).toHaveAttribute(
-    'title',
-    'Colosseum',
-  )
-  await expect(
-    page.locator('.map-panel').getByRole('link', { name: 'OpenStreetMap' }),
-  ).toBeVisible()
-})
-
-test('renders the Vatican Museums and Sistine Chapel as one verified ticket group', async ({
-  page,
-}) => {
-  await page.route('**/api/v1/rome/attractions?**', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        provider: 'viator',
-        environment: 'SANDBOX',
-        partialFailure: false,
-        attractions: [
-          {
-            id: 'vatican-museums-sistine-chapel',
-            name: 'Vatican Museums and Sistine Chapel',
-            offeringType: 'TICKET_PRODUCT',
-            availabilityStatus: 'SCHEDULED',
-            reservationRequirement: 'UNKNOWN',
-            prices: [{ amount: 69, currency: 'EUR', kind: 'FROM' }],
-            source: {
-              provider: 'viator',
-              environment: 'SANDBOX',
-              retrievedAt: '2026-08-20T08:00:00Z',
-              freshness: 'FRESH',
-              referenceUrl: null,
-            },
-          },
-        ],
-        errors: [],
-      }),
-    })
-  })
-  await page.route('**/api/v1/rome/places', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        source: 'google-places',
-        attractions: [
-          {
-            attractionId: 'vatican-museums-sistine-chapel',
-            componentId: 'vatican-museums',
-            placeId: 'test-vatican-museums',
-            name: 'Vatican Museums',
-            formattedAddress: '00120, Vatican City',
-            location: { latitude: 41.906488, longitude: 12.453641 },
-            googleMapsUri: 'https://maps.google.com/?q=vatican-museums',
-            businessStatus: 'OPERATIONAL',
-            retrievedAt: '2026-08-20T08:01:00Z',
-          },
-          {
-            attractionId: 'vatican-museums-sistine-chapel',
-            componentId: 'sistine-chapel',
-            placeId: 'test-sistine-chapel',
-            name: 'Sistine Chapel',
-            formattedAddress: '00120, Vatican City',
-            location: { latitude: 41.902947, longitude: 12.454484 },
-            googleMapsUri: 'https://maps.google.com/?q=sistine-chapel',
-            businessStatus: 'OPERATIONAL',
-            retrievedAt: '2026-08-20T08:01:00Z',
-          },
-        ],
-      }),
-    })
-  })
-
-  await page.goto(
-    '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
-  )
-
-  await expect(
-    page.getByRole('heading', {
-      name: 'Vatican Museums and Sistine Chapel',
-    }),
-  ).toBeVisible()
-  await page
-    .getByRole('link', {
-      name: 'How to book Vatican Museums and Sistine Chapel',
-    })
-    .click()
-  const detail = page.getByRole('article')
-  await expect(
-    detail.getByRole('link', { name: 'Vatican Museums in Google Maps' }),
-  ).toBeVisible()
-  await expect(
-    detail.getByRole('link', { name: 'Sistine Chapel in Google Maps' }),
-  ).toBeVisible()
-  await detail.getByText('Third-party tickets').click()
-  await expect(
-    detail.getByText('Affiliate ticket product, From €69.00'),
-  ).toBeVisible()
-  await expect(
-    detail.getByText(/Sandbox test data from viator, not live availability/),
-  ).toBeVisible()
-})
-
-test('labels the Baths of Caracalla affiliate bundle separately from official basic admission', async ({
-  page,
-}) => {
-  await page.route('**/api/v1/rome/attractions?**', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        provider: 'viator',
-        environment: 'SANDBOX',
-        partialFailure: false,
-        attractions: [
-          {
-            id: 'baths-of-caracalla',
-            name: 'Baths of Caracalla',
-            offeringType: 'TICKET_WITH_AUDIO_GUIDE',
-            availabilityStatus: 'SCHEDULED',
-            reservationRequirement: 'UNKNOWN',
-            prices: [{ amount: 15, currency: 'EUR', kind: 'FROM' }],
-            source: {
-              provider: 'viator',
-              environment: 'SANDBOX',
-              retrievedAt: '2026-08-21T08:00:00Z',
-              freshness: 'FRESH',
-              referenceUrl: null,
-            },
-          },
-        ],
-        errors: [],
-      }),
-    })
-  })
-  await page.route('**/api/v1/rome/places', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        source: 'google-places',
-        attractions: [
-          {
-            attractionId: 'baths-of-caracalla',
-            componentId: 'baths-of-caracalla',
-            placeId: 'test-baths-of-caracalla',
-            name: 'Baths of Caracalla',
-            formattedAddress:
-              'Viale delle Terme di Caracalla, 00153 Roma RM, Italy',
-            location: { latitude: 41.8790382, longitude: 12.4924394 },
-            googleMapsUri: 'https://maps.google.com/?q=baths-of-caracalla',
-            businessStatus: 'OPERATIONAL',
-            retrievedAt: '2026-08-21T08:01:00Z',
-          },
-        ],
-      }),
-    })
-  })
-
-  await page.goto(
-    '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
-  )
-
-  await expect(
-    page.getByRole('heading', { name: 'Baths of Caracalla' }),
-  ).toBeVisible()
-  await page
-    .getByRole('link', { name: 'Before you go to Baths of Caracalla' })
-    .click()
-  const detail = page.getByRole('article')
-  await detail.getByText('Third-party tickets').click()
-  await expect(
-    detail.getByText('Ticket with audio guide, From €15.00'),
-  ).toBeVisible()
-  await expect(
-    detail.getByText(/Sandbox test data from viator, not live availability/),
-  ).toBeVisible()
-})
-
-test('shows the Capitoline Museums Sandbox ticket without presenting it as the official price', async ({
-  page,
-}) => {
-  await page.route('**/api/v1/rome/attractions?**', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        provider: 'viator',
-        environment: 'SANDBOX',
-        partialFailure: false,
-        attractions: [
-          {
-            id: 'capitoline-museums',
-            name: 'Capitoline Museums',
-            offeringType: 'TICKET_PRODUCT',
-            availabilityStatus: 'SCHEDULED',
-            reservationRequirement: 'UNKNOWN',
-            prices: [{ amount: 30, currency: 'EUR', kind: 'FROM' }],
-            source: {
-              provider: 'viator',
-              environment: 'SANDBOX',
-              retrievedAt: '2026-08-21T08:30:00Z',
-              freshness: 'FRESH',
-              referenceUrl: null,
-            },
-          },
-        ],
-        errors: [],
-      }),
-    })
-  })
-  await page.route('**/api/v1/rome/places', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        city: 'Rome',
-        source: 'google-places',
-        attractions: [
-          {
-            attractionId: 'capitoline-museums',
-            componentId: 'capitoline-museums',
-            placeId: 'test-capitoline-museums',
-            name: 'Capitoline Museums',
-            formattedAddress: 'Piazza del Campidoglio, 1, 00186 Roma RM, Italy',
-            location: { latitude: 41.8929428, longitude: 12.4825577 },
-            googleMapsUri: 'https://maps.google.com/?q=capitoline-museums',
-            businessStatus: 'OPERATIONAL',
-            retrievedAt: '2026-08-21T08:31:00Z',
-          },
-        ],
-      }),
-    })
-  })
-
-  await page.goto(
-    '/results?city=rome&stayStartDate=2026-09-10&stayEndDate=2026-09-12',
-  )
-
-  await expect(
-    page.getByRole('heading', { name: 'Capitoline Museums' }),
-  ).toBeVisible()
-  await page
-    .getByRole('link', { name: 'How to book Capitoline Museums' })
-    .click()
-  const detail = page.getByRole('article')
-  await detail.getByText('Third-party tickets').click()
-  await expect(
-    detail.getByText('Affiliate ticket product, From €30.00'),
-  ).toBeVisible()
-  await expect(
-    detail.getByText(/Sandbox test data from viator, not live availability/),
-  ).toBeVisible()
-  await expect(detail.getByText(/official price/i)).toHaveCount(0)
-})
-
-test('keeps the public preview within a mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-
-  const navigation = page.getByRole('navigation', {
-    name: 'Primary navigation',
-  })
-  await expect(navigation).toBeHidden()
-  await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(navigation).toBeVisible()
-  await expect(
-    page.getByRole('link', { name: 'My dates are flexible' }),
-  ).toBeVisible()
-
-  const hasHorizontalOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth,
-  )
-  expect(hasHorizontalOverflow).toBe(false)
-})
+}
 
 for (const { link, path } of [
   { link: 'Terms of Use', path: '/terms' },
@@ -575,11 +252,6 @@ for (const { link, path } of [
     await expect(
       page.getByRole('heading', { level: 1, name: link }),
     ).toBeInViewport()
-    await expect(
-      page
-        .getByRole('main')
-        .getByRole('link', { name: 'Google Privacy Policy' }),
-    ).toHaveAttribute('href', 'https://policies.google.com/privacy')
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     )
@@ -650,10 +322,9 @@ test("keeps the reader's place in the list after opening an attraction", async (
   await expect(link).toBeInViewport()
 })
 
-test('names each page and keeps trip links out of search', async ({ page }) => {
+test('names each page and keeps results out of search', async ({ page }) => {
   for (const [path, title] of [
     ['/', 'Know what to book first in Rome'],
-    ['/plan', 'Plan a Rome stay'],
     ['/methodology', 'How we check'],
     ['/terms', 'Terms of Use'],
     ['/privacy', 'Privacy Policy'],
@@ -695,7 +366,7 @@ test.describe('during a release', () => {
     await page.route('**/assets/index-old.css', (route) =>
       route.fulfill({ status: 404 }),
     )
-    await page.route('**/plan', async (route) => {
+    await page.route('**/methodology', async (route) => {
       const kind =
         route.request().resourceType() === 'document' ? 'visits' : 'checks'
       seen[kind] += 1
@@ -712,7 +383,7 @@ test.describe('during a release', () => {
               ),
       })
     })
-    await page.goto('/plan')
+    await page.goto('/methodology')
     return seen
   }
 
@@ -723,7 +394,9 @@ test.describe('during a release', () => {
     const seen = await serveOldPage(page, { checks: 1, visits: 1 })
     await expect.poll(() => seen.visits, { timeout: 10_000 }).toBe(2)
     expect(seen.checks).toBe(3)
-    await expect(page.getByLabel('Arrival date')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'How we check' }),
+    ).toBeVisible()
     await expect(
       page.locator('link[href="/assets/index-old.css"]'),
     ).toHaveCount(0)

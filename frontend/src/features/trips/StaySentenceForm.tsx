@@ -1,49 +1,30 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { formatDayMonth, stayDays } from '../attractions/bookingTimeline'
-import { exactStayError } from './tripDates'
-
-export type Stay = { stayEndDate: string; stayStartDate: string }
+import { useNavigate } from 'react-router-dom'
+import { formatDayMonth } from '../attractions/bookingTimeline'
+import { moveArrival, resultsPath, stayError, type Stay } from './stay'
 
 // The two dates of a stay, asked for in one sentence.
 export function StaySentenceForm({
   onChange,
-  stay: { stayEndDate, stayStartDate },
+  stay,
   today,
 }: {
   onChange: (stay: Stay) => void
   stay: Stay
   today: string
 }) {
+  const { stayEndDate, stayStartDate } = stay
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
-  function changeStart(date: string) {
-    let endDate = stayEndDate
-    // A later arrival keeps the length of the stay.
-    if (date && stayStartDate && stayEndDate && stayEndDate < date) {
-      const nights = stayDays(stayStartDate, stayEndDate).length - 1
-      const end = new Date(`${date}T00:00:00Z`)
-      end.setUTCDate(end.getUTCDate() + Math.max(nights, 0))
-      endDate = end.toISOString().slice(0, 10)
-    }
-    onChange({ stayEndDate: endDate, stayStartDate: date })
-    setError('')
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const problem = exactStayError(stayStartDate, stayEndDate, today)
+    const problem = stayError(stay, today)
     if (problem) {
       setError(problem)
       return
     }
-    const query = new URLSearchParams({
-      city: 'rome',
-      stayStartDate,
-      stayEndDate,
-    })
-    navigate(`/results?${query}`)
+    navigate(resultsPath(stay))
   }
 
   return (
@@ -54,7 +35,10 @@ export function StaySentenceForm({
           <SentenceDate
             label="Arrival date"
             min={today}
-            onChange={changeStart}
+            onChange={(date) => {
+              onChange(moveArrival(stay, date))
+              setError('')
+            }}
             value={stayStartDate}
           />{' '}
           and leave on{' '}
@@ -73,10 +57,7 @@ export function StaySentenceForm({
             {error}
           </p>
         ) : null}
-        <p>
-          We cover ten attractions. Three need no booking.{' '}
-          <Link to="/plan?dateMode=flexible">My dates are flexible</Link>
-        </p>
+        <p>We cover ten attractions. Three need no booking.</p>
       </div>
       <button className="button button-on-blue" type="submit">
         See my booking dates

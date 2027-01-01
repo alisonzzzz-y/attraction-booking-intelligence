@@ -6,9 +6,13 @@
 
 中文说明：线上网站的 38 秒演示，依次为填写日期、查看预约顺序、打开斗兽场页面核对官方规则、生成按天行程、查看地图和保存行程。点击画面可打开网站。
 
-This is a full-stack planning project for independent travellers visiting Rome. It helps users decide which attractions need advance booking, when to book, and which options are available for a chosen date.
+This tool tells independent travellers in Rome on which day to book each attraction, and then sends them to the official site.
 
-中文说明：这是一个面向独立旅行者的 Rome 全栈行程规划项目。它帮助用户判断哪些景点需要提前预约、何时处理预约，以及所选日期可参考哪些票务选项。
+1. Enter the dates of your stay. The home page shows at once what to book first.
+2. See a booking date for each of ten attractions, beside a map. The dates can be added to your calendar.
+3. Open an attraction to see why that date, the official rule and when we checked it, the closed days, and the official booking page.
+
+中文说明：这个工具告诉去罗马的独立旅行者每个景点哪一天订票，然后带他们去官网。分三步：填写停留日期，首页马上显示先订什么；在地图旁边查看 10 个景点的订票日期，并可以加入日历；打开景点，查看为什么是这一天、官方规则和核对日期、闭馆日和官方预订页。
 
 Public preview: <https://attraction-booking-intelligence.vercel.app/>
 
@@ -19,10 +23,10 @@ The repository currently contains the project foundation and a deployed public p
 - A Spring Boot modular monolith organised into the conventional `controller`, `service`, `repository`, and `entity` layers
 - MySQL persistence with Spring Data JPA and versioned Flyway migrations, plus Actuator, CORS, and OpenAPI configuration
 - MySQL, Flyway, health, and Trip API integration tests with Testcontainers
-- A responsive Vite and React app with home, methodology, date-planning, results and attraction pages
-- Exact or flexible Rome travel windows, attraction favourites, and saved trips
-- A Trip API that persists trip dates and ordered saved-attraction identifiers in MySQL
-- Maps with MapLibre and OpenFreeMap, which need no key or billing account
+- A responsive Vite and React app with a home page, a results page, attraction pages and a page on how the rules are checked
+- Booking dates as a calendar file, made in the browser
+- A Trip API that persists trip dates and ordered saved-attraction identifiers in MySQL. The website no longer uses it
+- A map with MapLibre and OpenFreeMap, which need no key or billing account
 - Vitest component tests and Playwright desktop and mobile smoke tests
 - Local infrastructure with Docker Compose and CI with GitHub Actions
 - Architecture notes, provider access notes, and ADRs
@@ -33,6 +37,10 @@ The repository currently contains the project foundation and a deployed public p
 - A documented historical-observation model and implementation gate that prevents Sandbox schedules from becoming false lead-time claims
 - A disabled-by-default, read-only Viator Basic Access Sandbox adapter for six verified Rome product paths
 - Public read-only Rome query endpoints for Pantheon, Borghese Gallery, Baths of Caracalla, Capitoline Museums, the composite Colosseum Archaeological Park group, and the combined Vatican Museums and Sistine Chapel group
+
+The website uses only the Booking Priority endpoint. The endpoints for saved trips, day plans, AI explanations, Google Places and Viator Sandbox tickets stay in the backend, but no page shows them.
+
+中文说明：网站只使用 Booking Priority 接口。保存行程、按天行程、AI 解释、Google Places 和 Viator Sandbox 票务的接口仍保留在后端，但页面不再展示。
 
 中文说明：后端现在包含 Provider 无关的 Java 契约，以及基于人工核对官方预约规则的 Rome Booking Priority 服务。该服务会为 10 个景点给出定性的预约顺序，但不会编造精确的提前购买天数。Viator adapter 默认关闭、只读且仅使用 Sandbox。
 
@@ -124,7 +132,7 @@ VIATOR_API_BASE_URL=https://api.sandbox.viator.com/partner
 VIATOR_API_KEY=your_local_sandbox_key
 ```
 
-中文说明：只有明确配置以上三个本地变量时，Viator Sandbox adapter 才会启用。真实 key 不得提交到 Git。Rome 查询端点会清楚返回 `SANDBOX` 环境；结果页会请求该端点，但不会公开 Sandbox 购买链接。
+中文说明：只有明确配置以上三个本地变量时，Viator Sandbox adapter 才会启用。真实 key 不得提交到 Git。Rome 查询端点会清楚返回 `SANDBOX` 环境。网站不请求该端点。
 
 The Google Places server client is also disabled by default. Enable it only
 with a server-side key that is restricted to Places API (New):
@@ -151,9 +159,13 @@ npm ci
 npm run dev
 ```
 
-The public home and methodology pages do not require the backend. The home page asks for exact dates directly and shows the booking order for them as a strip of photos, sized by the days until the next booking. Only its optional "Why this order" text needs the backend. The `/plan` page accepts exact dates of up to 31 days, or a flexible travel window, and keeps that choice in a shareable `/results` URL. The results page lists ten Rome attractions beside a map, with the earliest booking target first and walk-in attractions last. Users can save attractions, reopen their current trip and delete it. Each attraction has its own page at `/results/<attraction>`, which keeps three evidence areas separate: official booking guidance, Google Places location facts, and Viator Sandbox ticket evidence. The official website is the primary purchase reference. A third-party link is shown only when a traceable provider URL exists. The API returns a qualitative priority for each attraction, produced by versioned, deterministic rules from a manually reviewed official-policy catalogue. The priority rules do not claim a measured sell-out lead time. The frontend uses four booking-target formats: `Book by <date>`, `On sale <date>`, `Book now`, and `Walk in`. Their assumptions are explained in [booking-target-dates.md](docs/booking-target-dates.md). Google Places currently supplies nine component-level records, while Viator Sandbox supplies six verified product mappings. Either external provider can fail without erasing the official priority result or the other provider's evidence.
+The home page and the "How we check" page do not need the backend. The home page shows the booking order as a strip of photos, sized by the days until the next booking. A stay has at most 31 days, and its dates are kept in a shareable `/results` URL.
 
-中文说明：首页和 methodology 页面不依赖后端。首页可以直接填写确定日期，并用一排照片展示对应的预订顺序，照片大小代表距离下一次预订的天数；只有可选的 “Why this order” 说明需要后端。`/plan` 页面支持确定日期或最长 31 天的灵活日期范围，并把选择写入可分享的 `/results` URL。结果页在地图旁边按订票目标日期从早到晚列出 10 个 Rome 景点，无需预约的排在最后。用户可以收藏景点，保存、重新打开或删除当前行程。每个景点有自己的页面（`/results/<景点>`），严格分开三类证据：官方预约建议、Google Places 地点事实、Viator Sandbox 第三方票务证据。官方网站是首要购票参考；只有存在可追踪的 Provider URL 时才显示第三方链接。API 为每个景点返回定性的优先级。结论来自版本化的确定性规则和人工核对的官方政策目录。由于项目还没有可靠的历史余票观察，优先级规则不会声称经过测量的售罄提前期。前端统一使用四种订票目标格式：`Book by <日期>`、`On sale <日期>`、`Book now` 和 `Walk in`。规则与假设见 [booking-target-dates.md](docs/booking-target-dates.md)。Google Places 当前提供 9 条组件级地点记录，Viator Sandbox 当前提供 6 条经过核对的产品映射。任一外部 Provider 失败，都不会清空官方优先级或另一来源的证据。
+The results page lists ten attractions beside a map, with the earliest booking date first and walk-in attractions last. The dates show at once, because the browser knows the same date rules as the backend. The official details follow from the Booking Priority endpoint, which applies versioned, deterministic rules to a manually reviewed catalogue of official policies. When that request fails, the dates stay and the page says that the official details are missing.
+
+Each attraction has its own page at `/results/<attraction>`. Booking dates use four formats: `Book by <date>`, `On sale <date>`, `Book now`, and `Walk in`. They are planning estimates, not sell-out forecasts, and their assumptions are explained in [booking-target-dates.md](docs/booking-target-dates.md).
+
+中文说明：首页和 “How we check” 页面不需要后端。首页用一排照片展示预订顺序，照片大小代表距离下一次预订的天数。停留最长 31 天，日期保存在可分享的 `/results` URL 中。结果页在地图旁边列出 10 个景点，订票日期最早的排在最前，无需预约的排在最后。浏览器使用与后端相同的日期规则，因此日期会立即显示；官方说明随后由 Booking Priority 接口返回，它用版本化的确定性规则处理人工核对的官方政策目录。请求失败时日期仍然保留，页面会说明缺少官方信息。每个景点有自己的页面（`/results/<景点>`）。订票日期有四种格式：`Book by <日期>`、`On sale <日期>`、`Book now` 和 `Walk in`。它们是规划估算，不是售罄预测，假设见 [booking-target-dates.md](docs/booking-target-dates.md)。
 
 ## Tests and builds
 
@@ -191,11 +203,9 @@ The latest repeatable test results and the constrained-Agent evaluation cases ar
 
 Ticket evidence in this repository comes from authorised Viator Sandbox requests when the adapter is explicitly enabled, while automated tests use a local stub. Fixture, sandbox, or test-container data must never be described as real-time information. AI may explain structured facts, but it must not invent them.
 
-The results page can also draft a day plan that avoids published closing days. The rules do this without AI. Each day links to a walking route in Google Maps, and booking dates can be downloaded as a calendar file. When model mode is configured, travellers can ask for changes in their own words, and the server checks every plan before showing it.
+The day-plan and explanation endpoints stay in the backend, but no page uses them. Day plans are arranged by rules that avoid published closing days, and the server checks every plan that a model returns. The explanation endpoint does not accept an open-ended traveller prompt. When optional model mode is enabled, the server requires the model to call `get_rome_booking_facts`, validates the requested city and dates, then supplies only the deterministic booking-priority facts. Responses that contain prices, availability, URLs, or unsupported detail are rejected and replaced with the template fallback. See [ai-explanation.md](docs/ai-explanation.md).
 
-中文说明：结果页可以生成按天行程草稿，并避开已公布的闭馆日，这一步不需要 AI。每天的安排附有 Google Maps 步行路线链接，订票日期可以下载为日历文件。配置模型后，用户可以用自己的话提出修改，服务端会先检查每份草稿再展示。
-
-The Rome explanation endpoint does not accept an open-ended traveller prompt. When optional model mode is enabled, the server requires the model to call `get_rome_booking_facts`, validates the requested city and dates, then supplies only the deterministic booking-priority facts. Responses that contain prices, availability, URLs, or unsupported detail are rejected and replaced with the template fallback. See [ai-explanation.md](docs/ai-explanation.md).
+中文说明：按天行程和解释接口仍保留在后端，但页面不再使用。行程由规则安排并避开已公布的闭馆日，模型返回的每份安排都要通过服务端检查。
 
 The Viator Sandbox client has a three-second connection timeout, an eight-second response timeout, and at most one immediate retry after a timeout or upstream 5xx failure. It does not retry authentication or rate-limit failures. A failed product remains a provider error, while other verified product results are preserved.
 

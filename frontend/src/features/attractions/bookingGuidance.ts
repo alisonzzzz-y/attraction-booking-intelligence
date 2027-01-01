@@ -147,7 +147,12 @@ function releaseFor(
 export type BookingRule = Pick<
   RomeBookingPriority,
   'attractionId' | 'attractionName' | 'planningLeadDays' | 'priority'
-> & { officialEvidence?: RomeBookingPriority['officialEvidence'] }
+> & {
+  officialEvidence?: { bookingUrl?: string } & Pick<
+    RomeBookingPriority['officialEvidence'],
+    'policy'
+  >
+}
 
 export function bookingGuidance(
   priority: BookingRule,

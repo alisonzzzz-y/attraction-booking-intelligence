@@ -36,12 +36,10 @@ function stripPhoto(attractionId: string) {
 // screen a photo opens to its full width while the mouse is on it.
 export function BookingStrip({
   children,
-  highlightedAttractionId,
   stayStartDate,
   steps,
 }: {
   children?: ReactNode
-  highlightedAttractionId?: string
   stayStartDate: string
   steps: BookingStep[]
 }) {
@@ -62,7 +60,7 @@ export function BookingStrip({
 
   return (
     <div
-      className={`booking-strip${highlightedAttractionId ? ' booking-strip-small' : ''}`}
+      className="booking-strip"
       data-open={openAttractionId ? true : undefined}
       style={
         {
@@ -79,17 +77,11 @@ export function BookingStrip({
         onMouseLeave={() => setOpenAttractionId(undefined)}
       >
         {steps.map((step, index) => {
-          const isDimmed =
-            highlightedAttractionId &&
-            !step.bookings.some(
-              ({ priority }) =>
-                priority.attractionId === highlightedAttractionId,
-            )
           const widthPerPhoto =
             ((step.days / totalDays) * 1310) / photos[index].length
           return (
             <div
-              className={`strip-step${isDimmed ? ' strip-step-dimmed' : ''}${widthPerPhoto > 180 ? ' strip-step-wide' : ''}`}
+              className={`strip-step${widthPerPhoto > 180 ? ' strip-step-wide' : ''}`}
               // Not the date, so the photos glide when the stay changes.
               key={step.bookings[0].priority.attractionId}
               style={{ '--photos': photos[index].length } as CSSProperties}
@@ -102,11 +94,7 @@ export function BookingStrip({
                     className="strip-photo"
                     data-open={openAttractionId === attractionId || undefined}
                     key={attractionId}
-                    onMouseEnter={
-                      highlightedAttractionId
-                        ? undefined
-                        : () => setOpenAttractionId(attractionId)
-                    }
+                    onMouseEnter={() => setOpenAttractionId(attractionId)}
                     style={
                       {
                         '--days': days,
@@ -122,14 +110,12 @@ export function BookingStrip({
                       src={photo.src}
                       style={{ objectPosition: position }}
                     />
-                    {highlightedAttractionId ? null : (
-                      <p className="strip-caption">
-                        <span className="display">
-                          {shortAttractionName(attractionId, attractionName)}
-                        </span>
-                        {bookingDateText(guidance, stayStartDate)}
-                      </p>
-                    )}
+                    <p className="strip-caption">
+                      <span className="display">
+                        {shortAttractionName(attractionId, attractionName)}
+                      </span>
+                      {bookingDateText(guidance, stayStartDate)}
+                    </p>
                   </div>
                 )
               })}
@@ -142,43 +128,40 @@ export function BookingStrip({
         </div>
       </div>
 
-      {highlightedAttractionId ? null : (
-        <div className="strip-text">
-          <ol className="strip-labels">
-            {steps.map((step, index) => (
-              <li
-                className={`strip-label strip-label-${labels[index].align}`}
-                data-open={
-                  step.bookings.some(
-                    ({ priority }) =>
-                      priority.attractionId === openAttractionId,
-                  ) || undefined
-                }
-                key={step.bookings[0].priority.attractionId}
-                style={
-                  {
-                    '--row': labels[index].row,
-                    '--start': labels[index].start,
-                    '--top': `${labels[index].top}px`,
-                    '--width': labels[index].width,
-                  } as CSSProperties
-                }
-              >
-                <span className="display">
-                  {step.isNow
-                    ? 'Book now'
-                    : `${index === 0 ? 'Book by ' : ''}${formatDayMonth(step.date)}`}
-                </span>
-                <span>{stepNames(step).join(', ')}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="strip-notes">
-            {children}
-            <StripCredits photos={photos.flat().map(({ photo }) => photo)} />
-          </div>
+      <div className="strip-text">
+        <ol className="strip-labels">
+          {steps.map((step, index) => (
+            <li
+              className={`strip-label strip-label-${labels[index].align}`}
+              data-open={
+                step.bookings.some(
+                  ({ priority }) => priority.attractionId === openAttractionId,
+                ) || undefined
+              }
+              key={step.bookings[0].priority.attractionId}
+              style={
+                {
+                  '--row': labels[index].row,
+                  '--start': labels[index].start,
+                  '--top': `${labels[index].top}px`,
+                  '--width': labels[index].width,
+                } as CSSProperties
+              }
+            >
+              <span className="display">
+                {step.isNow
+                  ? 'Book now'
+                  : `${index === 0 ? 'Book by ' : ''}${formatDayMonth(step.date)}`}
+              </span>
+              <span>{stepNames(step).join(', ')}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="strip-notes">
+          {children}
+          <StripCredits photos={photos.flat().map(({ photo }) => photo)} />
         </div>
-      )}
+      </div>
     </div>
   )
 }

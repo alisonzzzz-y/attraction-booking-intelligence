@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../shared/useDocumentTitle'
 
-const LAST_UPDATED = '30 December 2026'
+const LAST_UPDATED = '1 January 2027'
 
 function LegalPage({
   children,
@@ -33,22 +33,6 @@ function ExternalLink({ children, href }: { children: string; href: string }) {
   )
 }
 
-function GoogleMapsTermsLink() {
-  return (
-    <ExternalLink href="https://maps.google.com/help/terms_maps/">
-      Google Maps End User Additional Terms of Service
-    </ExternalLink>
-  )
-}
-
-function GooglePrivacyLink() {
-  return (
-    <ExternalLink href="https://policies.google.com/privacy">
-      Google Privacy Policy
-    </ExternalLink>
-  )
-}
-
 export function TermsPage() {
   return (
     <LegalPage
@@ -69,22 +53,13 @@ export function TermsPage() {
         <p>
           Official rules are checked by hand and can change after we check them.
           Target dates are planning estimates, not official deadlines or
-          sell-out forecasts. Third-party ticket details come from a test
-          environment and are not live prices or availability.
+          sell-out forecasts. The site does not show live prices or
+          availability.
         </p>
         <p>
           Always confirm dates, prices and entry rules on the official website.
           The site is provided as it is, and it may be slow, unavailable or out
           of date.
-        </p>
-      </section>
-
-      <section>
-        <h2>Saved trip links</h2>
-        <p>
-          Trips are saved without an account. Anyone who has a trip link can
-          view, change and delete that trip, so share it only with people you
-          trust.
         </p>
       </section>
 
@@ -103,9 +78,7 @@ export function TermsPage() {
           <ExternalLink href="https://openfreemap.org/">
             OpenFreeMap
           </ExternalLink>
-          . Some location links and details come from Google Maps. Your use of
-          Google Maps is subject to the current versions of the{' '}
-          <GoogleMapsTermsLink /> and the <GooglePrivacyLink />.
+          .
         </p>
       </section>
 
@@ -133,32 +106,15 @@ export function PrivacyPage() {
       <section>
         <h2>What we store</h2>
         <p>
-          When you select &quot;Save trip&quot;, we store the city, your travel
-          dates, the attractions you selected, a random trip ID, and when the
-          trip was created and last updated. We use this only to reopen your
-          trip.
+          We do not store your dates. They appear in the page address and are
+          sent to our server to build your results.
         </p>
         <p>
-          If you do not save a trip, we do not add it to our database. Your
-          dates still appear in the page address and are sent to our server to
-          build your results.
-        </p>
-      </section>
-
-      <section>
-        <h2>Who can see a saved trip</h2>
-        <p>
-          Anyone who has the trip link can view, change and delete the trip. The
-          link is not password protected.
-        </p>
-      </section>
-
-      <section>
-        <h2>How long we keep it</h2>
-        <p>
-          Saved trips do not expire. Open your trip link and select &quot;Delete
-          saved trip&quot; to remove a trip from our database. Trips are not
-          linked to your name or an account.
+          Until January 2027, visitors could save a trip on this site. Those
+          trips are still in our database: the city, the travel dates, the
+          selected attractions, a random trip ID, and when the trip was created
+          and last updated. They are not linked to a name or an account, and the
+          site no longer shows them.
         </p>
       </section>
 
@@ -184,22 +140,6 @@ export function PrivacyPage() {
             .
           </li>
           <li>
-            Links to Google Maps open Google&apos;s own website, which is
-            covered by the <GooglePrivacyLink />.
-          </li>
-          <li>
-            An AI model from OpenAI may write the short &quot;Why this
-            order&quot; text. It receives the stay dates and our checked
-            official facts. It does not receive your trip link or selected
-            attractions. The page says whether AI wrote the text.
-          </li>
-          <li>
-            If the day planner offers a message box, the messages you send go to
-            OpenAI with your stay dates, selected attractions and current draft.
-            OpenAI handles them under its own policies. We do not store your
-            messages or drafts. Please do not include personal information.
-          </li>
-          <li>
             Vercel hosts the website, Render runs the server and Railway hosts
             the database. They may process technical data, such as IP addresses
             and request logs, to run their services.
@@ -215,7 +155,7 @@ export function PrivacyPage() {
             project&apos;s GitHub repository
           </ExternalLink>
           . Issues are public, so please do not include personal information or
-          your trip link.
+          the link of a saved trip.
         </p>
       </section>
 

@@ -2,8 +2,10 @@
 
 > 2026-09-16 更新：用户要求新增具体但允许不精确的订票目标。当前前端提供独立标注的产品规划估算，并结合已核实开售窗口，见 [预约日期规则](booking-target-dates.md)。这不是历史售罄预测，本文对生产数据、实时余票和统计预测的限制继续适用。
 
+> 2027-01-01 更新：网站回到核心功能，只保留填写日期、10 个景点的订票日期和地图、景点页和日历提醒。收藏、保存行程、按天行程、AI 说明、第三方门票和灵活日期已从网站移除，见 [路线图 Part 24](coding-roadmap.md)。本文中与此不同的描述是原计划。
+
 状态：MVP 开发范围已冻结 v0.6
-最后更新：2026-12-25
+最后更新：2027-01-01
 
 ## 1. 文档目的
 
@@ -143,14 +145,14 @@
 | --- | --- | --- | --- |
 | Public Home | `/` | 已存在 | 解释产品问题、范围和当前状态 |
 | Methodology | `/methodology` | 已存在 | 解释来源、新鲜度、未知状态和 AI 边界 |
-| Plan a City Stay | `/plan` | 已完成 | 收集 Rome 和最长 31 天的停留日期范围，也用于修改已保存行程的日期 |
-| Attraction Results | `/results` | 已上线；地点与 Sandbox 票务覆盖仍为部分映射 | 按订票目标日期展示 10 个景点，并分开展示官方、地点和第三方票务证据 |
-| Attraction Detail | `/attractions/:attractionId` | 待开发 | 展示位置、日期范围内的开放、排期、证据和跳转入口 |
-| Saved Trip | `/results?tripId={tripId}` | 已完成 | 通过 Trip API 保存并重新打开行程 |
-| Terms of Use | `/terms` | 已完成 | 说明使用限制和 Google Maps 条款 |
-| Privacy Policy | `/privacy` | 已完成 | 说明保存的数据、行程链接的访问范围和第三方服务 |
+| Plan a City Stay | `/plan` | 已移除（2027-01-01），转到首页 | 日期在首页填写，在结果页修改 |
+| Attraction Results | `/results` | 已完成 | 按订票目标日期展示 10 个景点和地图，提供日历提醒 |
+| Attraction Detail | `/results/:attractionId` | 已完成 | 展示订票日期和原因、闭馆日、官方规则和官方入口 |
+| Saved Trip | `/results?tripId={tripId}` | 已移除（2027-01-01） | 旧链接仍按其中的日期打开 |
+| Terms of Use | `/terms` | 已完成 | 说明使用限制和地图数据来源 |
+| Privacy Policy | `/privacy` | 已完成 | 说明保存的数据和第三方服务 |
 
-第一版的公开行程规划、结果和保存行程流程已经完成。景点详情仍在结果页对话框中展示。
+填写日期、查看结果和打开景点页的流程已经完成。
 
 ## 6. 页面需求
 

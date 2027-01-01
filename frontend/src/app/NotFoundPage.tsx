@@ -9,8 +9,8 @@ export function NotFoundPage() {
       <meta name="robots" content="noindex" />
       <h1>Page not found</h1>
       <p className="intro">This page does not exist or has been removed.</p>
-      <Link className="button" to="/plan">
-        Plan a Rome stay
+      <Link className="button" to="/">
+        Choose your dates
       </Link>
     </section>
   )

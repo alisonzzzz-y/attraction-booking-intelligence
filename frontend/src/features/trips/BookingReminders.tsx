@@ -1,27 +1,18 @@
 import { useState } from 'react'
-import type { RomeBookingPriority } from '../../shared/api/romeBookingPriorities'
+import type { BookingStep } from '../attractions/bookingTimeline'
 import { bookingReminders, calendarFile } from './calendarReminders'
 
+// Puts every booking date in the visitor's own calendar.
 export function BookingReminders({
-  priorities,
-  selectedAttractionIds,
   stayStartDate,
+  steps,
 }: {
-  priorities: RomeBookingPriority[]
-  selectedAttractionIds: string[]
   stayStartDate: string
+  steps: BookingStep[]
 }) {
-  const [downloaded, setDownloaded] = useState('')
-  const hasSelection = selectedAttractionIds.length > 0
-  const reminders = bookingReminders(
-    hasSelection
-      ? priorities.filter((priority) =>
-          selectedAttractionIds.includes(priority.attractionId),
-        )
-      : priorities,
-    stayStartDate,
-  )
-  const contents = reminders.map((reminder) => reminder.uid).join()
+  const [downloadedFor, setDownloadedFor] = useState('')
+  const reminders = bookingReminders(steps, stayStartDate)
+  if (reminders.length === 0) return null
 
   function download() {
     const url = URL.createObjectURL(
@@ -33,38 +24,23 @@ export function BookingReminders({
     link.click()
     // Some browsers read the file only after the click has finished.
     setTimeout(() => URL.revokeObjectURL(url), 1_000)
-    setDownloaded(contents)
+    setDownloadedFor(stayStartDate)
   }
 
   return (
-    <section
-      aria-labelledby="reminders-title"
-      className="page-section reminders"
-    >
-      <div>
-        <h2 id="reminders-title">Keep the dates close</h2>
-        <p className="soft">
-          {reminders.length > 0
-            ? `Add the booking dates for ${
-                hasSelection
-                  ? 'your saved attractions'
-                  : 'every attraction that needs a ticket'
-              } to your calendar. The file is made in your browser.`
-            : hasSelection
-              ? 'Your saved attractions have no booking date to remember.'
-              : 'There is no booking date to remember for these travel dates.'}
-        </p>
-        <p role="status">
-          {downloaded && downloaded === contents
-            ? `${reminders.length} ${reminders.length === 1 ? 'reminder' : 'reminders'} downloaded. Open the file to add them. If your travel dates change, delete the old reminders.`
-            : ''}
-        </p>
-      </div>
-      {reminders.length > 0 ? (
-        <button className="button" onClick={download} type="button">
-          Download calendar file
-        </button>
-      ) : null}
-    </section>
+    <div className="reminders">
+      <button
+        className="button button-secondary"
+        onClick={download}
+        type="button"
+      >
+        Add dates to calendar
+      </button>
+      <p className="soft" role="status">
+        {downloadedFor === stayStartDate
+          ? `${reminders.length} ${reminders.length === 1 ? 'reminder' : 'reminders'} downloaded. Open the file to add them.`
+          : ''}
+      </p>
+    </div>
   )
 }

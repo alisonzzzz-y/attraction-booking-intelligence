@@ -2,9 +2,9 @@
 
 详情页恢复展示后端 `officialEvidence.details.overview`。当接口失败或旧版本不提供此字段时，使用已有官方目录的一般性介绍。兜底内容不包含价格、余票或预约规则。它与图片均无需后端就绪即可展示。
 
-The attraction page shows the introduction supplied by the official catalogue. If the API is unavailable or an older response omits the field, a local general description is shown. The fallback contains no prices, availability or booking rules. Each of the ten attractions has two distinct local photographs.
+The attraction page shows the introduction supplied by the official catalogue. If the API is unavailable or an older response omits the field, a local general description is shown. The fallback contains no prices, availability or booking rules. Each of the ten attractions has two distinct local photographs. The page shows one of them.
 
-中文：景点详情页展示官方目录中的介绍。接口不可用或旧响应缺少该字段时，使用本地一般性介绍。兜底内容不包含价格、余票或预约规则。十个景点均有两张不同的本地照片。
+中文：景点详情页展示官方目录中的介绍。接口不可用或旧响应缺少该字段时，使用本地一般性介绍。兜底内容不包含价格、余票或预约规则。十个景点均有两张不同的本地照片，页面显示其中一张。
 
 ## 本地介绍及来源
 

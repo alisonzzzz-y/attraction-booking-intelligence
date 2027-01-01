@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   cleanup,
   fireEvent,
@@ -18,14 +17,12 @@ function CurrentAddress() {
 
 function renderHome(today = '2026-12-28') {
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <Routes>
-          <Route element={<HomePage today={today} />} path="/" />
-          <Route element={<CurrentAddress />} path="*" />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <Routes>
+        <Route element={<HomePage today={today} />} path="/" />
+        <Route element={<CurrentAddress />} path="*" />
+      </Routes>
+    </MemoryRouter>,
   )
 }
 
@@ -37,52 +34,6 @@ function bookingDates() {
   return within(bookingOrder())
     .getAllByRole('listitem')
     .map((step) => step.textContent)
-}
-
-// The backend lists the walk-in attractions too.
-const explainedNames = [
-  ['vatican-museums-sistine-chapel', 'Vatican Museums'],
-  ['colosseum-archaeological-park', 'Colosseum'],
-  ['borghese-gallery', 'Borghese Gallery'],
-  ['domus-aurea', 'Domus Aurea'],
-  ['castel-sant-angelo', "Castel Sant'Angelo"],
-  ['pantheon', 'Pantheon'],
-  ['capitoline-museums', 'Capitoline Museums'],
-  ['trevi-fountain', 'Trevi Fountain'],
-]
-
-function stubExplanation({
-  mode = 'MODEL',
-  order = explainedNames,
-  status = 200,
-}) {
-  const fetchExplanation = vi.fn(() =>
-    Promise.resolve(
-      new Response(
-        JSON.stringify({
-          mode,
-          summary: 'Start with the Vatican Museums.',
-          facts: order.map(([attractionId, attractionName]) => ({
-            attractionId,
-            attractionName,
-            factualBasis: `Checked rule for ${attractionName}.`,
-            checkedOn: '2026-12-22',
-          })),
-          boundaryNotice: 'No live availability.',
-        }),
-        { status, headers: { 'Content-Type': 'application/json' } },
-      ),
-    ),
-  )
-  vi.stubGlobal('fetch', fetchExplanation)
-  return fetchExplanation
-}
-
-async function openExplanation() {
-  const user = userEvent.setup()
-  const explanation = screen.getByRole('group', { name: 'Why this order' })
-  await user.click(within(explanation).getByText('Why this order'))
-  return explanation
 }
 
 afterEach(() => {
@@ -113,19 +64,28 @@ describe('HomePage', () => {
     )
   })
 
-  it('explains a stay that cannot be planned', async () => {
-    const user = userEvent.setup()
-    renderHome()
-    fireEvent.change(screen.getByLabelText('Departure date'), {
-      target: { value: '2027-06-19' },
-    })
-    await user.click(
-      screen.getByRole('button', { name: 'See my booking dates' }),
-    )
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Departure must be on or after arrival.',
-    )
-  })
+  it.each([
+    ['2027-06-20', '2027-06-19', 'Departure must be on or after arrival.'],
+    ['2026-12-27', '2026-12-29', 'Choose an arrival date today or later.'],
+    ['2027-06-20', '2027-07-21', 'Choose a Rome stay of 31 days or fewer.'],
+    ['', '2027-06-25', 'Choose both your arrival and departure dates.'],
+  ])(
+    'explains a stay that cannot be planned: %s to %s',
+    async (arrival, departure, problem) => {
+      const user = userEvent.setup()
+      renderHome()
+      fireEvent.change(screen.getByLabelText('Arrival date'), {
+        target: { value: arrival },
+      })
+      fireEvent.change(screen.getByLabelText('Departure date'), {
+        target: { value: departure },
+      })
+      await user.click(
+        screen.getByRole('button', { name: 'See my booking dates' }),
+      )
+      expect(screen.getByRole('alert')).toHaveTextContent(problem)
+    },
+  )
 
   it.each([
     ['2026-12-28', '20 to 25 June 2027'],
@@ -189,60 +149,11 @@ describe('HomePage', () => {
     expect(openNames()).toEqual([])
   })
 
-  it.each([
-    ['MODEL', 'Written by AI from our checked official facts.'],
-    ['TEMPLATE_FALLBACK', 'Generated from our booking rules, without AI.'],
-  ])(
-    'explains the order on request and says where the text came from: %s',
-    async (mode, label) => {
-      const fetchExplanation = stubExplanation({ mode })
-      renderHome()
-      expect(fetchExplanation).not.toHaveBeenCalled()
-
-      const explanation = await openExplanation()
-      expect(
-        await within(explanation).findByText('Start with the Vatican Museums.'),
-      ).toBeInTheDocument()
-      expect(fetchExplanation).toHaveBeenCalledOnce()
-      expect(explanation).toHaveTextContent(label)
-      expect(within(explanation).getAllByRole('listitem')).toHaveLength(8)
-    },
-  )
-
-  it.each([
-    ['describes a different order', { order: [...explainedNames].reverse() }],
-    ['fails', { status: 404 }],
-  ])('keeps the dates when the explanation %s', async (_, response) => {
-    stubExplanation(response)
+  it('works without the backend', () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
     renderHome()
-    const explanation = await openExplanation()
-    expect(
-      await within(explanation).findByText(/The explanation is not available/),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByText('Start with the Vatican Museums.'),
-    ).not.toBeInTheDocument()
     expect(bookingDates()).toHaveLength(5)
-  })
-
-  it('names the official site and check date of all ten attractions', () => {
-    renderHome()
-    const checks = within(
-      screen.getByRole('region', { name: 'Checked against the official page' }),
-    )
-    expect(checks.getAllByRole('listitem')).toHaveLength(9)
-    expect(
-      checks.getByRole('heading', { name: 'Colosseum and Domus Aurea' }),
-    ).toBeInTheDocument()
-    expect(checks.getByText('Checked 29 Oct 2026')).toBeInTheDocument()
-    expect(
-      checks.getByRole('link', { name: 'museivaticani.va' }),
-    ).toHaveAttribute('href', expect.stringMatching(/^https:/))
-    expect(
-      checks.getByText(/We do not show live prices or ticket availability/),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'My dates are flexible' }),
-    ).toHaveAttribute('href', '/plan?dateMode=flexible')
+    expect(fetch).not.toHaveBeenCalled()
   })
 })
