@@ -306,9 +306,7 @@
 }
 
 .reminders {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
   gap: 8px;
 }
 
@@ -318,7 +316,10 @@
   font-size: 16px;
 }
 
+/* As wide as the button, so the button stays where it was pressed. */
 .reminders p {
+  width: 0;
+  min-width: 100%;
   font-size: 15px;
 }
 
