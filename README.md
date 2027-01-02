@@ -1,10 +1,10 @@
 # Attraction Booking Intelligence
 
-[![Demo: enter Rome dates, see what to book first, open the Colosseum page, draft a day plan, see the map and save the trip](docs/images/demo.webp)](https://attraction-booking-intelligence.vercel.app/)
+[![Demo: enter Rome dates, see the booking date of each attraction beside a map, open the Colosseum page, change the dates and add them to a calendar](docs/images/demo.webp)](https://attraction-booking-intelligence.vercel.app/)
 
-*A 38-second tour of the live site, recorded on 28 December 2026. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Photo credits](docs/rome-local-image-attribution.md).*
+*A 27-second tour of the live site, recorded on 2 January 2027. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Photo credits](docs/rome-local-image-attribution.md).*
 
-中文说明：线上网站的 38 秒演示，依次为填写日期、查看预约顺序、打开斗兽场页面核对官方规则、生成按天行程、查看地图和保存行程。点击画面可打开网站。
+中文说明：线上网站的 27 秒演示，依次为填写日期、在地图旁边查看每个景点的订票日期、打开斗兽场页面核对官方规则、修改日期和下载日历提醒。点击画面可打开网站。
 
 This tool tells independent travellers in Rome on which day to book each attraction, and then sends them to the official site.
 
